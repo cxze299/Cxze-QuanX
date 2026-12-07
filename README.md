@@ -38,9 +38,9 @@ https://raw.githubusercontent.com/cxze299/Cxze-QuanX/main/Cxze.conf
 
 ## 三、 仓库结构
 
-- `Cxze.conf`：主配置文件
-- `rules/`：14 个预编译原生分流规则集（`Lan`, `AdBlock`, `YouTube`, `AI`, `Google`, `Telegram`, `Spotify`, `TikTok`, `Netflix`, `Disney`, `Apple`, `WeChat`, `China`, `ProxyGFW`）
-- `rewrites/`：22 个按 App 拆分的独立 `.snippet` 重写模块
+- `Cxze.conf`：主配置文件（已按实机 221 个已安装应用精准裁剪与定制）
+- `rules/`：预编译原生分流规则集，含定制的 `Direct_Apps`（群晖/Kimi/SteamCN/国内影音/网银）、`Finance`（汇丰/中银香港/ZA/PayPal/Wise/MetaMask）、`Social`（TG/X/IG/Threads/FB/WhatsApp/ProtonMail/Zoom）、`Steam`、`Microsoft`、`DevTools`（GitHub/Adobe/Obsidian/Tailscale/Termius）以及 `Lan`, `AdBlock`, `YouTube`, `AI`, `Google`, `Spotify`, `TikTok`, `Apple`, `WeChat`, `China`, `ProxyGFW` 等
+- `rewrites/`：22 个按 App 拆分的独立 `.snippet` 重写模块（未安装应用的重写默认关闭以省电省内存）
 - `scripts/`：自托管的全部上游 JS 脚本与静态 Mock JSON
-- `icons/`：18 个 Koolson/Qure 高清彩色策略组图标
+- `icons/`：23 个 Koolson/Qure 高清彩色策略组图标
 - `tools/sync-upstream.ps1`：上游同步、格式转换与白名单剔除脚本

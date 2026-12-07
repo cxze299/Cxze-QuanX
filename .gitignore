@@ -1,5 +1,6 @@
 # 本地含个人 MitM 证书私钥的配置（严禁提交到公开仓库）
 Cxze.local.conf
+applist_*.txt
 *.p12
 *.bak
 tmp/

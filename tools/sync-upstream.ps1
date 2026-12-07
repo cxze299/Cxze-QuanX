@@ -102,7 +102,8 @@ $icons = @(
   "Global.png", "Proxy.png", "Available.png", "Bot.png", "Auto.png",
   "Singapore.png", "United_States.png", "Hong_Kong.png", "Japan.png", "World_Map.png",
   "YouTube.png", "ChatGPT.png", "TikTok.png", "Netflix.png", "Disney+.png",
-  "Apple.png", "Advertising.png", "Final.png"
+  "Apple.png", "Advertising.png", "Final.png",
+  "PayPal.png", "Telegram.png", "Steam.png", "Microsoft.png", "GitHub.png"
 )
 foreach ($ic in $icons) {
   $enc = [System.Uri]::EscapeDataString($ic)
@@ -230,6 +231,17 @@ $multiRuleSources = @{
     policy = "MainProxy"; desc = "GFWList (ACL4SSR pre-compiled to QX native)"
     urls = @("https://raw.githubusercontent.com/ACL4SSR/ACL4SSR/master/Clash/ProxyGFWlist.list")
   }
+  "rules/Steam.list" = @{
+    policy = "Steam"; desc = "Steam Store & Community (blackmatrix7)"
+    urls = @("https://raw.githubusercontent.com/blackmatrix7/ios_rule_script/master/rule/QuantumultX/Steam/Steam.list")
+  }
+  "rules/Microsoft.list" = @{
+    policy = "Microsoft"; desc = "Microsoft & Authenticator (blackmatrix7 + ACL4SSR)"
+    urls = @(
+      "https://raw.githubusercontent.com/blackmatrix7/ios_rule_script/master/rule/QuantumultX/Microsoft/Microsoft.list",
+      "https://raw.githubusercontent.com/ACL4SSR/ACL4SSR/master/Clash/Ruleset/Microsoft.list"
+    )
+  }
 }
 
 foreach ($kv in $multiRuleSources.GetEnumerator()) {
@@ -302,7 +314,16 @@ $whitelist = @(
   "cmsv.space", "restinhim.online", "ovcm.net", "qzxypt.com", "qzxy.com",
   "wxh.wo.cn", "gate.lagou.com", "www.abchina.com.cn", "www.shanbay.com",
   "login-service.mobile-bank.psbc.com", "mobile-bank.psbc.com",
-  "easy-login.10099.com.cn", "open.e.189.cn"
+  "easy-login.10099.com.cn", "open.e.189.cn",
+  "synology.com", "synology.cn", "quickconnect.to", "quickconnect.cn",
+  "moonshot.cn", "kimi.moonshot.cn", "icbc.com.cn", "mybank.cn", "95516.com",
+  "unionpay.com", "zjrcu.com", "12306.cn", "zjzwfw.gov.cn", "122.gov.cn",
+  "chsi.com.cn", "todesk.com", "oray.com", "oray.net", "bambulab.cn",
+  "bambulab.com", "jlc.com", "szlcsc.com", "midea.com", "ruijie.com.cn",
+  "heytap.com", "5eplay.com", "pwesports.cn", "youpin898.com", "quark.cn",
+  "xunlei.com", "dingtalk.com", "wps.cn", "chaoxing.com", "zhihuishu.com",
+  "zerotier.com", "rustdesk.com", "hsbc.com.hk", "hsbc.com", "bochk.com",
+  "za.group", "alipayhk.com", "alipay.hk", "octopus.com.hk"
 )
 $adRaw = @()
 $adRaw += Fetch-Lines "https://raw.githubusercontent.com/TG-Twilight/AWAvenue-Ads-Rule/main/Filters/AWAvenue-Ads-Rule-QuantumultX.list"
@@ -471,4 +492,111 @@ $adLocalCustom = @(
 )
 $adRules = ConvertTo-QxRules ($adLocalCustom + $adRaw) "AdBlock" $whitelist
 Write-RuleFile "rules/AdBlock.list" "# Merged AdBlock + PCDN + HTTPDNS (personal whitelist excluded)" $adRules
+
+# Direct_Apps.list (Synology + SteamCN + BiliBili + ChinaMedia + installed CN apps)
+$directAppsRaw = @()
+$directAppsRaw += Fetch-Lines "https://raw.githubusercontent.com/blackmatrix7/ios_rule_script/master/rule/QuantumultX/Synology/Synology.list"
+$directAppsRaw += Fetch-Lines "https://raw.githubusercontent.com/blackmatrix7/ios_rule_script/master/rule/QuantumultX/SteamCN/SteamCN.list"
+$directAppsRaw += Fetch-Lines "https://raw.githubusercontent.com/blackmatrix7/ios_rule_script/master/rule/QuantumultX/BiliBili/BiliBili.list"
+$directAppsRaw += Fetch-Lines "https://raw.githubusercontent.com/blackmatrix7/ios_rule_script/master/rule/QuantumultX/ChinaMedia/ChinaMedia.list"
+$directAppsCustom = @(
+  "HOST-SUFFIX, moonshot.cn, direct",
+  "HOST-SUFFIX, icbc.com.cn, direct",
+  "HOST-SUFFIX, mybank.cn, direct",
+  "HOST-SUFFIX, 95516.com, direct",
+  "HOST-SUFFIX, unionpay.com, direct",
+  "HOST-SUFFIX, zjrcu.com, direct",
+  "HOST-SUFFIX, 12306.cn, direct",
+  "HOST-SUFFIX, zjzwfw.gov.cn, direct",
+  "HOST-SUFFIX, 122.gov.cn, direct",
+  "HOST-SUFFIX, chsi.com.cn, direct",
+  "HOST-SUFFIX, todesk.com, direct",
+  "HOST-SUFFIX, oray.com, direct",
+  "HOST-SUFFIX, oray.net, direct",
+  "HOST-SUFFIX, bambulab.cn, direct",
+  "HOST-SUFFIX, bambulab.com, direct",
+  "HOST-SUFFIX, jlc.com, direct",
+  "HOST-SUFFIX, szlcsc.com, direct",
+  "HOST-SUFFIX, midea.com, direct",
+  "HOST-SUFFIX, ruijie.com.cn, direct",
+  "HOST-SUFFIX, heytap.com, direct",
+  "HOST-SUFFIX, 5eplay.com, direct",
+  "HOST-SUFFIX, pwesports.cn, direct",
+  "HOST-SUFFIX, youpin898.com, direct",
+  "HOST-SUFFIX, quark.cn, direct",
+  "HOST-SUFFIX, xunlei.com, direct",
+  "HOST-SUFFIX, dingtalk.com, direct",
+  "HOST-SUFFIX, wps.cn, direct",
+  "HOST-SUFFIX, chaoxing.com, direct",
+  "HOST-SUFFIX, zhihuishu.com, direct",
+  "HOST-SUFFIX, zerotier.com, direct",
+  "HOST-SUFFIX, rustdesk.com, direct"
+)
+$directAppsRules = ConvertTo-QxRules ($directAppsCustom + $directAppsRaw) "direct"
+Write-RuleFile "rules/Direct_Apps.list" "# Direct Apps (Synology / SteamCN / BiliBili / ChinaMedia / Kimi / CN Banks & Tools)" $directAppsRules
+
+# Finance.list (PayPal + HK Banks + Wise + MetaMask/Web3)
+$financeRaw = Fetch-Lines "https://raw.githubusercontent.com/blackmatrix7/ios_rule_script/master/rule/QuantumultX/PayPal/PayPal.list"
+$financeCustom = @(
+  "HOST-SUFFIX, hsbc.com.hk, Finance",
+  "HOST-SUFFIX, hsbc.com, Finance",
+  "HOST-SUFFIX, bochk.com, Finance",
+  "HOST-SUFFIX, za.group, Finance",
+  "HOST-SUFFIX, alipayhk.com, Finance",
+  "HOST-SUFFIX, alipay.hk, Finance",
+  "HOST-SUFFIX, octopus.com.hk, Finance",
+  "HOST-SUFFIX, clubsim.com.hk, Finance",
+  "HOST-SUFFIX, pccw.com, Finance",
+  "HOST-SUFFIX, wise.com, Finance",
+  "HOST-SUFFIX, transferwise.com, Finance",
+  "HOST-SUFFIX, metamask.io, Finance",
+  "HOST-SUFFIX, infura.io, Finance",
+  "HOST-SUFFIX, alchemy.com, Finance",
+  "HOST-SUFFIX, etherscan.io, Finance",
+  "HOST-SUFFIX, coingecko.com, Finance"
+)
+$financeRules = ConvertTo-QxRules ($financeCustom + $financeRaw) "Finance"
+Write-RuleFile "rules/Finance.list" "# Cross-border Finance & HK Banks (PayPal / Wise / HSBC / BOCHK / ZA / Octopus / MetaMask)" $financeRules
+
+# Social.list (Telegram + Twitter/X + Instagram + Facebook + WhatsApp + ProtonMail + Zoom + Strava + Keybase + Delta Chat)
+$socialRaw = @()
+$socialRaw += Fetch-Lines "https://raw.githubusercontent.com/blackmatrix7/ios_rule_script/master/rule/QuantumultX/Telegram/Telegram.list"
+$socialRaw += Fetch-Lines "https://raw.githubusercontent.com/ACL4SSR/ACL4SSR/master/Clash/Telegram.list"
+$socialRaw += Fetch-Lines "https://raw.githubusercontent.com/blackmatrix7/ios_rule_script/master/rule/QuantumultX/Twitter/Twitter.list"
+$socialRaw += Fetch-Lines "https://raw.githubusercontent.com/blackmatrix7/ios_rule_script/master/rule/QuantumultX/Instagram/Instagram.list"
+$socialRaw += Fetch-Lines "https://raw.githubusercontent.com/blackmatrix7/ios_rule_script/master/rule/QuantumultX/Facebook/Facebook.list"
+$socialRaw += Fetch-Lines "https://raw.githubusercontent.com/blackmatrix7/ios_rule_script/master/rule/QuantumultX/Whatsapp/Whatsapp.list"
+$socialRaw += Fetch-Lines "https://raw.githubusercontent.com/blackmatrix7/ios_rule_script/master/rule/QuantumultX/Protonmail/Protonmail.list"
+$socialCustom = @(
+  "HOST-SUFFIX, threads.net, Social",
+  "HOST-SUFFIX, zoom.us, Social",
+  "HOST-SUFFIX, zoom.com, Social",
+  "HOST-SUFFIX, strava.com, Social",
+  "HOST-SUFFIX, keybase.io, Social",
+  "HOST-SUFFIX, delta.chat, Social"
+)
+$socialRules = ConvertTo-QxRules ($socialCustom + $socialRaw) "Social"
+Write-RuleFile "rules/Social.list" "# Overseas Social & Messaging (Telegram / X / Instagram / Threads / Facebook / WhatsApp / ProtonMail / Zoom)" $socialRules
+
+# DevTools.list (GitHub + Adobe + Obsidian + Termius + Tailscale + Brave + Bible + Chatbox + T3)
+$devRaw = @()
+$devRaw += Fetch-Lines "https://raw.githubusercontent.com/blackmatrix7/ios_rule_script/master/rule/QuantumultX/GitHub/GitHub.list"
+$devRaw += Fetch-Lines "https://raw.githubusercontent.com/blackmatrix7/ios_rule_script/master/rule/QuantumultX/Adobe/Adobe.list"
+$devCustom = @(
+  "HOST-SUFFIX, obsidian.md, MainProxy",
+  "HOST-SUFFIX, termius.com, MainProxy",
+  "HOST-SUFFIX, tailscale.com, MainProxy",
+  "HOST-SUFFIX, tailscale.io, MainProxy",
+  "HOST-SUFFIX, ts.net, MainProxy",
+  "HOST-SUFFIX, brave.com, MainProxy",
+  "HOST-SUFFIX, firsty.app, MainProxy",
+  "HOST-SUFFIX, firecore.com, MainProxy",
+  "HOST-SUFFIX, e-sword.net, MainProxy",
+  "HOST-SUFFIX, bible.com, MainProxy",
+  "HOST-SUFFIX, youversion.com, MainProxy",
+  "HOST-SUFFIX, chatboxai.app, MainProxy",
+  "HOST-SUFFIX, t3.gg, MainProxy"
+)
+$devRules = ConvertTo-QxRules ($devCustom + $devRaw) "MainProxy"
+Write-RuleFile "rules/DevTools.list" "# Overseas Dev & Productivity Tools (GitHub / Adobe / Obsidian / Termius / Tailscale / Brave / Bible)" $devRules
 Write-Host "`nAll upstream assets synced successfully."
