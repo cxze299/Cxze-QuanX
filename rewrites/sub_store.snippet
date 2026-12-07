@@ -1,0 +1,4 @@
+# Sub-Store 订阅管理
+hostname = sub.store
+^https?:\/\/sub\.store\/((download)|api\/(preview|sync|(utils\/node-info))) url script-analyze-echo-response https://raw.githubusercontent.com/cxze299/Cxze-QuanX/main/scripts/tools/sub-store-1.min.js
+^https?:\/\/sub\.store url script-analyze-echo-response https://raw.githubusercontent.com/cxze299/Cxze-QuanX/main/scripts/tools/sub-store-0.min.js

@@ -1,0 +1,8 @@
+# 杂项净化（包子漫画 / 小蚁摄像机 / Pinterest）
+hostname = static-tw.baozimh.com, *.baozimhcn.com, *.dzmanga.com, *.xiaoyi.com, api.pinterest.com
+^https?:\/\/static-tw\.baozimh\.com\/bzmhapp-data\/pics\/install_app_bar_baozimhappx\.jpg$ url reject
+^https?:\/\/api\.xiaoyi\.com\/v5\/app\/mobile\/ads url reject
+^https?:\/\/api\.xiaoyi\.com\/v5\/app\/config\?userid=.* url reject
+^https:\/\/api\.pinterest\.com\/v\d\/feeds\/home\/\? url jsonjq-response-body '.data |= map(select(.is_promoted == false or .is_promoted == "false"))'
+^https:\/\/api\.pinterest\.com\/v\d\/pins\/\d+\/related\/modules\/\? url jsonjq-response-body '.data |= map(select(.is_promoted == false or .is_promoted == "false"))'
+^https?:\/\/([a-zA-Z0-9-]+\.)*(baozimhcn|dzmanga)\.com\/.* url script-response-body https://raw.githubusercontent.com/cxze299/Cxze-QuanX/main/scripts/cleaner/baozimh.js

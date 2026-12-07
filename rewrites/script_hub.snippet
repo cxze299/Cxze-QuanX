@@ -1,0 +1,6 @@
+# Script-Hub 重写与规则集转换器（按需开启，平时关闭 0 耗电）
+hostname = script.hub, *.script.hub
+^https?:\/\/script\.hub\/($|edit\/|reload) url script-analyze-echo-response https://raw.githubusercontent.com/cxze299/Cxze-QuanX/main/scripts/tools/script-hub.js
+^https?:\/\/script\.hub\/file\/_start_\/.+type=(?:qx-rewrite|surge-module|shadowrocket-module|loon-plugin|all-module) url script-analyze-echo-response https://raw.githubusercontent.com/cxze299/Cxze-QuanX/main/scripts/tools/Rewrite-Parser.js
+^https?:\/\/script\.hub\/file\/_start_\/.+type=rule-set url script-analyze-echo-response https://raw.githubusercontent.com/cxze299/Cxze-QuanX/main/scripts/tools/rule-parser.js
+^https?:\/\/script\.hub\/convert\/ url script-analyze-echo-response https://raw.githubusercontent.com/cxze299/Cxze-QuanX/main/scripts/tools/script-converter.js

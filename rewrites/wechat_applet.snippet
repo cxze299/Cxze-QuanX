@@ -1,0 +1,235 @@
+# 微信小程序去广告无冲突版（已修复滴滴首页冲突、空主机名及重复项）
+hostname = apiproxy.zuche.com, wxapp.bestwehotel.com, service.haiersmarthomes.com, acs.m.shyhhema.com, res.hongyibo.com.cn, triangle.wearemanner.com, crm.scpgroup.com.cn, api.yisouti.com, minicap.caocaokeji.cn, supplier-api.imdada.cn, wx.maoyan.com, vod-movie.maoyan.com, api.maoyan.com, res.pizzahut.com.cn, cappapi.alittle-tea.com, ydmbpic.yundasys.com, mbpxapi.yundasys.com, smsp.epicc.com.cn, api.hengdianfilm.com, dsxcx.tencent-prod.pagoda.com.cn, eshop-api-wx-mini.eshop.tencent-prod.pagoda.com.cn, peppermall.meituan.com, api.kuaidihelp.com, gw.etczs.net, api.xibei.com.cn, wxproj.seeyouyima.com, consumer-api.quncrm.com, waimai-guide.ele.me, m.mallcoo.cn, wxs-weixin.sd.zhumanggroup.com, www.msccruises.com.cn, minifm.maxxipoint.com, apis.alenable.com, miniprogram.ishansong.com, 3pp.starbucks.com.cn, cn-acs.m.cainiao.com, aag.enmonster.com, mp.weixin.qq.com, webapi.qmai.cn, miniapp.qmai.cn, rms.meituan.com, meal.2dfire.com, api.jiahui.com, api.hellobike.com, newton.gumingnc.com, proservice.powerlong.com, r2.gzyct.com, m.ctrip.com, image.wjx.cn, kaoshi.wjx.top, dock.tenchii.com, tm-api.pin-dao.cn, hdgateway.zto.com, fscdn.zto.com, api.mcd.cn, a.sinopecsales.com, ocrifs.ejoy.sinopec.com, egw.ejoy.sinopec.com, applets.jtexpress.com.cn, mobile.laichon.com, shop.laichon.com, htwkop.xiaojukeji.com, ccmsupport-sz.tenpay.com, api.blibee.com, api-fouth-mem.huazhu.com, new.wwldz.com, app.zhuanzhuan.com, s.jiediankeji.com, m.sh.189.cn, apis.folidaymall.com, wx.17u.cn, *.sh.wxgateway.com, saas-ad.cloudpnr.com, mcsp.cloudpnr.com, passengerapi.saicmobility.com, plt.yorentown.com, lawsonapi.yorentown.com, *.youzan.com, capi.lkcoffee.com, as.xiaojukeji.com, daijia.kuaidadi.com, mec.yto.net.cn, webchatapp.fcbox.com, wx.mygolbs.com, ad.xiaotucc.com, mapi.xiaotucc.com, ucmp.sf-express.com, shopic.sf-express.com, wxapp.api.ke.com, wx.api.ke.com, api.m.jd.com, coco-com.e.verystar.net, customer-app.sto.cn, ife.etcp.cn, static.etcp.cn, wx.youhaosoft.com, chl.tf.cn, wechat.tf.cn, api.wandacm.com.cn, sg.teld.cn, member.lxjchina.com.cn, cdb.meituan.com, gateway.cotticoffee.com, minipro.95504.net, wx.bthhotels.com, app.homeinns.com, ec.ems.com.cn, ump.ems.com.cn, www-yxapp.feiniu.com, search-yxapp.feiniu.com, membase-yxapp.feiniu.com, cbd-gateway-service-applets.hualala.com, interface.mcake.com, lop-proxy.jd.com, miniapp.sexytea2013.com, tf*.istrongcloud.com, wxapi.csair.com, extra.csair.com, mapi.ghsmpwalmart.com, suyun-guest.daojia.com, wcmp.189.cn, xyk.cmbchina.com, weclub.ccc.cmbchina.com, e.weather.com.cn, api.yonghuivip.com, activity.yonghuivip.com, sauron-report.yonghuivip.com, www.deppon.com, clubmed.bd.clubmedmnp.com, api.songguo7.com, api-marketing.zhinengxiyifang.cn, capis*.didapinche.com, www.bahecloud.com, web.meituan.com, flow.dmall.com, npay.meituan.com, web-stable-cdn.ykccn.com, gw3.ykccn.com, passenger.t3go.cn, misc-api-prd-mx.wandafilm.com, wechat-api-dj.mstand.cn, gugongmini.dpm.org.cn, opss.qiye.ccbhome.cn, dynamicad.kfc.com.cn, res.kfc.com.cn, wx.ymiot.net, api-wanda.liepin.com, mapi.dianping.com, m.dianping.com, gw-passenger-wap.01zhuanche.com, mxsa.mxbc.net, creditcardapp.bankcomm.com, mobile-api.imlaidian.com, qapi.huolala.cn, appuser-static.huolala.cn, elife.icbc.com.cn
+^https?:\/\/m\.mallcoo\.cn\/api\/content\/Ads url reject
+^https?:\/\/aag\.enmonster\.com\/apa(\/index)?\/advert url reject
+^https?:\/\/api\.xibei\.com\.cn\/ad\/api\/Advert\/getAdvertList url reject
+^https?:\/\/m\.sh\.189\.cn\/business-appletapi\/packBinds\/getAadvertisement url reject
+^https?:\/\/creditcardapp\.bankcomm\.com\/cnsvPmpaMdbcardWeb\/page\/getGuidePageAds url reject
+^https?:\/\/fscdn\.zto\.com\/fs1 url reject
+^https?:\/\/ad\.xiaotucc\.com\/advert url reject
+^https?:\/\/wx\.17u\.cn\/xcxhomeapi\/((aggregator\/index)|(home\/(?:screen|banner|converge)))$ url reject
+^https?:\/\/api\.hengdianfilm\.com\/\/cinema\/queryAvailableBannerInfo\/1 url 302 https://raw.githubusercontent.com/cxze299/Cxze-QuanX/main/scripts/applet/hengdian.json
+^https?:\/\/ife\.etcp\.cn\/api\/v[0-9]\/advertisement url reject
+^https?:\/\/shopic\.sf-express\.com\/account\/coupon\/getUserCouponCnt url reject
+^https?:\/\/api-marketing\.zhinengxiyifang\.cn\/api\/v\d\/cloudcode\/wechat\/bid url reject
+^https?:\/\/sauron-report\.yonghuivip\.com\/collect url reject
+^https?:\/\/wx\.youhaosoft\.com\/prom\/Ad url reject
+^https?:\/\/mcsp\.cloudpnr\.com\/api\/miniapp\/popular\/T_MINIAPP$ url reject
+^https?:\/\/\w+\.ems\.com\.cn\/[A-Za-z-]+\/advert url reject
+^https?:\/\/minipro\.95504\.net\/app\/json\/ad\/get(?:Pop|Index)AdData url reject
+^https?:\/\/www\.bahecloud\.com\/webapi\.asmx\/api_GetAdvCmdCode url reject
+^https?:\/\/lop-proxy\.jd\.com\/index\/queryTabBubble url reject
+^https?:\/\/webchatapp\.fcbox\.com\/fcboxactivityweb\/api\/v\d\/clientPage url reject
+^https?:\/\/capis(-\d)?\.didapinche\.com\/adbase url reject
+^https?:\/\/flow\.dmall\.com\/app\/home\/pops url reject
+^https?:\/\/(mobile|shop)\.laichon\.com\/api\/(v\d\/goods\/goodsList|exposureAdvStatistics|getWebAdvList) url reject
+^https?:\/\/gateway\.cotticoffee\.com\/cotti-capi\/person\/homeLoginPrompt url reject
+^https?:\/\/shopic\.sf-express\.com\/index\/home\/get(?:Popup|Layout) url reject
+^https?:\/\/activity\.yonghuivip\.com\/api\/app\/fp\/homepage\/pop url reject
+^https?:\/\/activity\.yonghuivip\.com\/api\/\/web\/shensuan\/ad url reject
+^https?:\/\/ucmp\.sf-express\.com\/cx-wechat-query\/query\/info-flow\/reconsitution-list url reject
+^https?:\/\/ccmsupport-sz\.tenpay\.com\/cgi-bin\/common\/ccm_page_element.cgi url reject
+^https?:\/\/extra\.csair\.com\/extraClient\/data\/mytrip\/getTripAdvertisement url reject
+^https?:\/\/gw3\.ykccn\.com\/activityServer\/app\/commandAd url reject
+^https?:\/\/\w+\.ems\.com\.cn\/mailAd$ url reject
+^https?:\/\/api\.yonghuivip\.com\/api\/fp\/homepage\/pop url reject
+^https?:\/\/wxapi\.csair\.com\/mini\/api\/advertisement\/ url reject
+^https?:\/\/(?:webapi|miniapp)\.qmai\.cn\/web\/cmk-center\/marketing\/canvas\/advert url reject
+^https?:\/\/wx\.17u\.cn\/homemarketapi\/(aggregator\/index|search\/recommend) url reject-dict
+^https?:\/\/api-fouth-mem\.huazhu\.com\/api\/rights\/bannerList url reject-dict
+^https?:\/\/wx\.17u\.cn\/wireless\/monitor\/wx\/common\/compressevent url reject-dict
+^https?:\/\/applets\.jtexpress\.com\.cn url reject-dict
+^https?:\/\/image\.wjx\.cn\/joinnew\/js\/joinawardactivitymobo url reject-dict
+^https?:\/\/ydmbpic\.yundasys\.com\/opserver\/statics\/uniAppImage\/selfCenter\/rightsPop url reject-dict
+^https?:\/\/apis\.alenable\.com\/ycx\/v\d\/api\/adPut url reject-dict
+^https?:\/\/res\.kfc\.com\.cn\/CRM\/kfcad\/custom_v\d\/wxapp url reject-dict
+^https?:\/\/tm-api\.pin-dao\.cn\/activity\/.*\/pop url reject-dict
+^https?:\/\/3pp\.starbucks\.com\.cn\/wxmem\/popup url reject-dict
+^https?:\/\/search-yxapp\.feiniu\.com\/recommend\/memberIndexGoodsList url reject-dict
+^https?:\/\/wx\.17u\.cn\/mytourapi\/mytrip\/(?:blankflight|toptips) url reject-dict
+^https?:\/\/lop-proxy\.jd\.com\/home\/banner url reject-dict
+^https?:\/\/static\.etcp\.cn\/json\/advertisment url reject-dict
+^https?:\/\/eshop-api-wx-mini\.eshop\.tencent-prod\.pagoda\.com\.cn\/api\/v\d\/memberPage\/launchDialog url reject-dict
+^https?:\/\/ucmp-static\.sf-express\.com\/proxy\/wxbase\/wxTicket\/wxLiveStreamInfo\?pageNo url reject-dict
+^https?:\/\/passenger\.t3go\.cn\/passenger-activity-api\/notoken\/api\/v\d\/resource\/getSource url reject-dict
+^https?:\/\/ucmp\.sf-express\.com\/proxy\/operation-platform\/info-flow-adver\/query url reject-200
+^https?:\/\/ucmp\.sf-express\.com\/cx-wechat-query\/query\/module-config\/query url reject-dict
+^https?:\/\/wx\.maoyan\.com\/maoyansh\/myshow\/ajax\/recommend\/performances url reject-dict
+^https?:\/\/hdgateway\.zto\.com\/(?:getApolloConfig|track|getAdInfo|listJumperShow) url reject-dict
+^https?:\/\/minicap\.caocaokeji\.cn\/advert-bss\/pullAdvert url reject-dict
+^https?:\/\/wx\.maoyan\.com\/maoyansh\/myshow\/ajax\/performances\/rob\/main url reject-dict
+^https?:\/\/service\.haiersmarthomes\.com\/management\/banner\/getBannerList\?source=4 url reject-dict
+^https?:\/\/crm\.scpgroup\.com\.cn\/yinli-minapp\/api\/v\d\/ads url reject-dict
+^https?:\/\/miniprogram\.ishansong\.com\/cms\/faq\/query url reject-dict
+^https?:\/\/htwkop\.xiaojukeji\.com\/gateway\?api=cms\.htw\.delivery url reject-dict
+^https?:\/\/3pp\.starbucks\.com\.cn\/wxmem\/index\/(?:banner|global) url reject-dict
+^https?:\/\/sg\.teld\.cn\/api\/invoke\?SID=(?:CMS-GetMpAdList|OMP-Monitor-FrontendSend|CMS-GetMPBannerByType|ATMS-MissioncenterSlideshow) url reject-dict
+^https?:\/\/api\.blibee\.com\/cvsnotify-api\/cvs\/notify\/app\/banner\/v\d+$ url reject-200
+^https?:\/\/res\.hongyibo\.com\.cn\/os\/gs\/resapi\/activity url reject-dict
+^https?:\/\/dynamicad\.kfc\.com\.cn\/api url reject-dict
+^https?:\/\/cdb\.meituan\.com\/marketing\/source\/getPageSlotList url reject-dict
+^https?:\/\/wx\.maoyan\.com\/maoyansh\/myshow\/ajax\/movie\/wonderShow url reject-dict
+^https?:\/\/plt\.yorentown\.com\/pltapp\/v\d\/banner url reject-dict
+^https?:\/\/npay\.meituan\.com\/conch\/flow\/mypage-wallet-info url reject-dict
+^https?:\/\/wechat-api-dj\.mstand\.cn\/system\/dms\/dmsAdSetting\/issue url reject-dict
+^https?:\/\/wx\.17u\.cn\/vacation\/webapp\/tailor\/miniHomeConfig url reject-dict
+^https?:\/\/wx\.maoyan\.com\/maoyansh\/api\/mobile\/(?:hotMatchList|eSportsIps) url reject-dict
+^https?:\/\/gw-passenger-wap\.01zhuanche\.com\/gw-passenger-wap\/zhuanche-passenger-token\/commonSkipToken\/common\/getAdList url reject-dict
+^https?:\/\/mapi\.dianping\.com\/mapi\/mgw\/growth\/clipboardquery url reject-dict
+^https?:\/\/capi\.lkcoffee\.com\/resource\/market\/receiveCoupon\/receiveCouponPop url reject-dict
+^https?:\/\/wx\.17u\.cn\/mytourapi\/blankpage\/recommendList url reject-dict
+^https?:\/\/api\.kuaidihelp\.com\/g_order_core\/v\d\/mina\/User\/getBannerList url reject-dict
+^https?:\/\/mapi\.ghsmpwalmart\.com\/api\d\/ec\/navigation\/spread\/querySpreadList url reject-dict
+^https?:\/\/\w+\.sh\.wxgateway\.com\/xcxhomeapi\/((aggregator\/index)|(home\/(?:screen|banner|converge)))$ url reject-dict
+^https?:\/\/wx\.maoyan\.com\/maoyansh\/myshow\/ajax\/performances\/calendar\/0 url reject-dict
+^https?:\/\/mcs-mimp-web\.sf-express\.com\/mcs-mimp\/integralPlanet\/getCxAdvertiseList url reject-dict
+^https?:\/\/gw3\.ykccn\.com\/api\/omp\/mt\/appAdvertising\/ url reject-dict
+^https?:\/\/consumer-api\.quncrm\.com\/v\d\/ec\/(splashWeappPage|marketing\/visibleEnterStoreWelfares) url reject-dict
+^https?:\/\/res\.pizzahut\.com\.cn\/CRM url reject-dict
+^https?:\/\/vod-movie\.maoyan\.com\/vod\/video\/onlineMovies\.json url reject-dict
+^https?:\/\/api\.jiahui\.com\/app-rest\/app\/notice\/getMiniAppNotice url reject-dict
+^https?:\/\/mobile-api\.imlaidian\.com\/api\/args url reject-dict
+^https?:\/\/wx\.17u\.cn\/membermessageuserapi\/(message\/list|category\/getCategory) url reject-dict
+^https?:\/\/npay\.meituan\.com\/conch\/walletv\d\/wechat-pop-window url reject-dict
+^https?:\/\/m\.ctrip\.com\/restapi\/soa\d\/\d+\/(?:tripAds|queryWeChatHotEvent) url reject-dict
+^https?:\/\/aag\.enmonster\.com\/apa(\/discount)?\/activity url reject-dict
+^https?:\/\/passenger\.t3go\.cn\/(solution\-|common\-)?(passenger\-)?(activity\-|app\-)?api\/notoken\/(trip\/)?api\/(home\/|common\/)?(v\d\/)?(ad\/getNegativescreen|solution\/passenger\/open\/getHomeMenu|leftmenu|getHomeInfoGlobal) url reject-dict
+^https?:\/\/mp\.weixin\.qq\.com\/wapad\/reportaddata\?action=exposure_report url reject-200
+^https?:\/\/elife\.icbc\.com\.cn\/OFSTNEWBASE\/floorinfo\/(getStartupMantleFlatingFloor|getMantlePages) url reject-200
+^https?:\/\/m\.dianping\.com\/an\/gear\/dpmapp\/api\/readLionConfig\/config url reject-dict
+^https?:\/\/gw\.etczs\.net\/api\/marketing\/marketing_plan\/release\/get url reject-dict
+^https?:\/\/tm-api\.pin-dao\.cn\/home\/api\/resource\/config\/homeBannerNodes url reject-dict
+^https?:\/\/www\.deppon\.com\/gwapi\/memberService\/eco\/member\/grade\/commonInterface url reject-dict
+^https?:\/\/m\.sh\.189\.cn\/business-appletapi\/applet\/query\/(?:items|banners|getAdItemList) url reject-dict
+^https?:\/\/www\.msccruises\.com\.cn\/checkinapi\/common\/getPopUp url reject-200
+^https?:\/\/lop-proxy\.jd\.com\/smartmp\/querySmartDecision url reject-dict
+^https?:\/\/\w+\.youzan\.com\/wscshop\/shopad url reject-dict
+^https?:\/\/wechat\.tf\.cn\/mini-financial\/model\/queryPopup url reject-dict
+^https?:\/\/lop-proxy\.jd\.com\/search\/getQuestionnaireByOrderInfo url reject-dict
+^https?:\/\/wx\.bthhotels\.com\/miniapp\/weixin\/v\d\/home\/index_banner url reject-dict
+^https?:\/\/wx(app)?\.api\.ke\.com\/pt\/platform\/platform\/shellxcx\/homepage\/popup url reject-dict
+^https?:\/\/wxs-weixin\.sd\.zhumanggroup\.com\/api\/v\d\/ad url reject-dict
+^https?:\/\/htwkop\.xiaojukeji\.com\/gateway\?api=hm\.fa\.(?:combineHomepageInfo|mallRecommend) url reject-dict
+^https?:\/\/member\.lxjchina\.com\.cn\/mini-server\/home\/page\/banner url reject-dict
+^https?:\/\/api\.hengdianfilm\.com\/\/cinema\/queryAvailableBannerInfo\/4\?cid= url reject-dict
+^https?:\/\/lop-proxy\.jd\.com\/BeaconFireApi\/queryMarketingRecommendRuleConfigInfo url reject-dict
+^https?:\/\/r2\.gzyct\.com\/qrcode\/advert url reject-dict
+^https?:\/\/chl\.tf\.cn\/channelmg\/sys\/socso\/socsonew\/queryIsRealNameAdertInfo url reject-dict
+^https?:\/\/mapi\.ghsmpwalmart\.com\/api\d\/ec\/navigation\/user\/getAdvertisementPlayModuleInfo url reject-dict
+^https?:\/\/api\.mcd\.cn\/bff\/portal\/home\/hotActivity url reject-dict
+^https?:\/\/a\.sinopecsales\.com\/app\/cms url reject-dict
+^https?:\/\/wx\.17u\.cn\/platformpubapi\/customer\/lead\/getInfo url reject-dict
+^https?:\/\/web-stable-cdn\.ykccn\.com\/sp-img-2023\/common\/weCom-open url reject-img
+^https?:\/\/apiproxy\.zuche\.com\/resource\/carrctapi\/home\/page\/advertising url reject-dict
+^https?:\/\/wx\.maoyan\.com\/maoyansh\/myshow\/ajax\/celebrityBasicList\/query url reject-dict
+^https?:\/\/app\.homeinns\.com\/api\/v\d\/(?:index|local) url reject-dict
+^https?:\/\/api\.m\.jd\.com\/\?loginType=11 url reject-dict
+^https?:\/\/lop-proxy\.jd\.com\/csat\/getNPSQuestionnaire url reject-dict
+^https?:\/\/new\.wwldz\.com\/wechat\/ad\/ url reject-dict
+^https?:\/\/meal\.2dfire\.com\/shop\/dialog\/get_dialog_info_list url reject-dict
+^https?:\/\/appuser-static\.huolala\.cn\/imgs url reject-dict
+^https?:\/\/acs\.m\.shyhhema\.com\/h5\/mtop\.wdk\.fc\.recommend\.feeds url reject-dict
+^https?:\/\/rms\.meituan\.com\/api\/v\d\/rmsmina\/c\/selectpopuptoshow url reject-dict
+^https?:\/\/mec\.yto\.net\.cn\/api\/officalWeb\/content\/query url reject-dict
+^https?:\/\/api\.songguo7\.com\/(\w{3})?mp\/v\d\/misc\/(?:toast|user_operate_info|unlock_without_order|unlock_operate_info) url reject-dict
+^https?:\/\/api\.hengdianfilm\.com\/\/cinema\/queryAvailableBannerInfo\/2\?cid= url reject-dict
+^https?:\/\/customer-app\.sto\.cn\/api\/app\/banner\/banner url reject-dict
+^https?:\/\/suyun-guest\.daojia\.com\/api\/kuaigou\/banjia\/review url reject-dict
+^https?:\/\/web\.meituan\.com\/api\/miniprogram\/index\/aggregate url 302 https://raw.githubusercontent.com/cxze299/Cxze-QuanX/main/scripts/applet/mt_aggregate.json
+^https?:\/\/mxsa\.mxbc\.net\/api\/v\d\/adinfo\/adplace\/query url reject-dict
+^https?:\/\/ucmp\.sf-express\.com\/proxy\/esgcempcore\/memberManage\/memberEquity\/queryRecommendEquity url reject-dict
+^https?:\/\/wxapi\.csair\.com\/mini\/api\/adVerTiSing\/(?!getPersonalCenterAdList) url reject-dict
+^https?:\/\/ucmp\.sf-express\.com\/proxy\/esgcempcore\/memberGoods\/pointMallService\/goodsList url reject-dict
+^https?:\/\/daijia\.kuaidadi\.com\/gateway\?api=prado\.cms\.delivery\.batch&apiVe url reject-dict
+^https?:\/\/wx\.ymiot\.net\/Static\/\w+\/advert url reject-200
+^https?:\/\/wx\.17u\.cn\/mytourapi\/recommendation\/arriveCity url reject-dict
+^https?:\/\/clubmed\.bd\.clubmedmnp\.com\/miniorder\/api\/basic\/common url reject-dict
+^https?:\/\/\w+\.ems\.com\.cn\/[A-Za-z-]+\/adPlatform url reject-dict
+^https?:\/\/api\.mcd\.cn\/bff\/portal\/richpop url reject-dict
+^https?:\/\/api\.hellobike\.com\/api\?adx url reject-dict
+^https?:\/\/proservice\.powerlong\.com\/advertising url reject-dict
+^https?:\/\/web\.meituan\.com\/api\/miniprogram\/my\/(?:novelZone|resources) url reject-dict
+^https?:\/\/dock\.tenchii\.com\/DockCard\/api\/mini\/card\/list url reject-dict
+^https?:\/\/s\.jiediankeji\.com\/adv url reject-dict
+^https?:\/\/gateway\.cotticoffee\.com\/cotti-capi\/customer\/position\/adSortList url reject-dict
+^https?:\/\/capi\.lkcoffee\.com\/resource\/m\/aigc\/showAIButton url reject-dict
+^https?:\/\/apiproxy\.zuche\.com\/resource\/carrctapi\/home\/marketing url reject-dict
+^https?:\/\/web\.meituan\.com\/newUser\/returnMoney\/popWindow url reject-dict
+^https?:\/\/ucmp\.sf-express\.com\/proxy\/esgcempcore\/memberActLengthy\/fullGiveActivityService\/fullGiveInfo url reject-dict
+^https?:\/\/wechat-api-dj\.mstand\.cn\/scrm\/app\/mdm\/index\/listAdv\?types=(?!1&) url reject-dict
+^https?:\/\/mapi\.ghsmpwalmart\.com\/api\d\/ec\/navigation\/page\/getPageActivityTab url reject-dict
+^https?:\/\/www-yxapp\.feiniu\.com\/home\/popupWindow url reject-dict
+^https?:\/\/wx(app)?\.api\.ke\.com\/pt\/pt-xcx\/boot\/ping url reject-dict
+^https?:\/\/capi\.lkcoffee\.com\/resource\/m\/sys\/base\/getSubscribeTemplate url reject-dict
+^https?:\/\/mec\.yto\.net\.cn\/api\/market\/queryActivityPromotion url reject-dict
+^https?:\/\/tm-api\.pin-dao\.cn\/home\/api\/index\/activeConfig\/ url reject-dict
+^https?:\/\/m\.dianping\.com\/mapi\/mgw\/growth\/queryhaima url reject-dict
+^https?:\/\/lawsonapi\.yorentown\.com\/app\/v\d\/globalLaunch\/listAdvert url reject-dict
+^https?:\/\/m\.dianping\.com\/wxmapi\/shop\/friendslike url reject-dict
+^https?:\/\/capi\.lkcoffee\.com\/resource\/m\/order\/orderBanner url reject-dict
+^https?:\/\/mapi\.ghsmpwalmart\.com\/api\d\/ec\/user\/couponPackage\/couponPackageAccess url reject-dict
+^https?:\/\/dsxcx\.tencent-prod\.pagoda\.com\.cn\/exc\/wxapp\/homePage\/v\d\/get(?:HomeLaunchDialog|Floating) url reject-dict
+^https?:\/\/miniapp\.sexytea2013\.com\/cms\/slot\/byCode\?code=MALL_INDEX_SLOT url reject-dict
+^https?:\/\/cbd-gateway-service-applets\.hualala\.com\/arch\/api\/banner\/QueryBannerImgList url reject-dict
+^https?:\/\/apis\.alenable\.com\/mall\/v\d\/api\/mall\/skin\/user\/get url reject-dict
+^https?:\/\/newton\.gumingnc\.com\/newton-buyer\/newton\/buyer\/(ump|touch|external\/front) url reject-dict
+^https?:\/\/waimai-guide\.ele\.me\/h5\/mtop\.alsc\.eleme\.homepage\.miniapp\.popup url reject-dict
+^https?:\/\/wx\.maoyan\.com\/maoyansh\/myshow\/ajax\/ad\/detail url reject-dict
+^https?:\/\/cn-acs\.m\.cainiao\.com\/h5\/mtop\.cainiao\.guoguo\.tdwxgateway\.ads url reject-dict
+^https?:\/\/gw3\.ykccn\.com\/api\/omp\/mt\/charge\/activity\/package\/newest url reject-dict
+^https?:\/\/smsp\.epicc\.com\.cn\/WAS\/(?:pop|float)Windows\/ url reject-dict
+^https?:\/\/peppermall\.meituan\.com\/user\/popup\/list url reject-dict
+^https?:\/\/m\.sh\.189\.cn\/business-appletapi\/packageQuery\/(?:getUserAdvertising|getLiveSessionList|getTop|getssplabelinfo|getsspmaterielinfo|sspQueryOperationInfo) url reject-dict
+^https?:\/\/wxapp\.bestwehotel\.com\/\w+\/app-mini\/trip-hotel-banner\/activity\/getActivityInfo url reject-dict
+^https?:\/\/api\.maoyan\.com\/sns\/common\/feed\/channel\/v\d\/list\.json url reject-dict
+^https?:\/\/e\.weather\.com\.cn\/weChat\/typhoonNull\.json url reject-dict
+^https?:\/\/wx\.17u\.cn\/wxocbdapi\/adService url reject-dict
+^https?:\/\/mp\.weixin\.qq\.com\/wapad\/getaddata\?action=getad url reject-200
+^https?:\/\/ocrifs\.ejoy\.sinopec\.com\/advertitfs\/advert url reject-200
+^https?:\/\/wxproj\.seeyouyima\.com\/data\/today_tips url reject-dict
+^https?:\/\/as\.xiaojukeji\.com\/ep\/as\/conf\?ns=daijia-front&name= url reject-dict
+^https?:\/\/interface\.mcake\.com\/api\/popup\/ url reject-dict
+^https?:\/\/cappapi\.alittle-tea\.com\/open\?method=catering\.set\.ad\.initial url reject-dict
+^https?:\/\/lop-proxy\.jd\.com\/order\/getCarbonIntegral url reject-dict
+^https?:\/\/egw\.ejoy\.sinopec\.com\/api\/interface\/queryEffectiveBulletin url reject-dict
+^https?:\/\/supplier-api\.imdada\.cn\/fe\/public\/ad\/spot\?forwardServiceName=growth-activity url reject-dict
+^https?:\/\/qapi\.huolala\.cn\/(?:ads|home_new_user|get_service_list) url reject-dict
+^https?:\/\/gugongmini\.dpm\.org\.cn\/gugong_applet\/open-screen url reject-dict
+^https?:\/\/search-yxapp\.feiniu\.com\/recommend\/general\/FreshRecBuyAgain url reject-dict
+^https?:\/\/passengerapi\.saicmobility\.com\/(ad\/requestAd|pay\/v\d\/queryOpenedCouponPackages) url reject-dict
+^https?:\/\/api\.yisouti\.com\/popupAd url response-body data response-body zirawell
+^https?:\/\/waimai-guide\.ele\.me\/h5\/mtop\.alsc\.eleme\.miniapp\.homepage url response-body wechat_miniapp_scene_card_template response-body zirawell
+^https?:\/\/app\.zhuanzhuan\.com\/zz\/transfer\/getpersonalcenter url response-body pendantInfo response-body random_body
+^https?:\/\/wcmp\.189\.cn\/xcxApiService\/api\/gateway url response-body adItems response-body random_body
+^https?:\/\/wx(app)?\.api\.ke\.com\/pt\/pt-xcx-php\/index\/v\d\/home url jsonjq-response-body '.data.modules |= map(select(.type != "popup" and .type != "icon"))'
+^https?:\/\/chl\.tf\.cn\/channelmg\/sys\/socso\/order\/queryOrderInfo url response-body "imgUrl" response-body "imgUrl0"
+^https?:\/\/rms\.meituan\.com\/api\/v\d\/rmsmina\/c\/queryPortalInfo url jsonjq-response-body '.data.modules |= map(select(.data.advType != true and .name != "float-window"))'
+^https?:\/\/api-wanda\.liepin\.com\/api\/com\.liepin\.cbp\.baizhong\.op\.v\d-show-4pc url response-body adList response-body random_body
+^https?:\/\/api\.wandacm\.com\.cn\/wdmp\/common\/v\d\/xmt\/nsettingInfo url response-body popConfig response-body random_body
+^https?:\/\/membase-yxapp\.feiniu\.com\/misc\/memberIndex url response-body myADArray response-body myADArray0
+^https?:\/\/misc-api-prd-mx\.wandafilm\.com\/commend\/common_banner_batch\.api\?bannerInfos=%5B%7B%22cinemaI url response-body "WX_index_mp-&-boxAD" response-body "WX_index_mp-&-boxAD0"
+^https?:\/\/miniapp\.sexytea2013\.com\/cms\/slot\/queryByCodes\?codes=INDEX_TOP_BANNER url script-response-body https://raw.githubusercontent.com/cxze299/Cxze-QuanX/main/scripts/applet/wechatApplet.js
+^https?:\/\/web\.meituan\.com\/api\/miniprogram\/tabbar\/all\/query url script-response-body https://raw.githubusercontent.com/cxze299/Cxze-QuanX/main/scripts/applet/meituanwm.js
+^https?:\/\/lawsonapi\.yorentown\.com\/area\/sh-lawson\/app\/v\d url script-response-body https://raw.githubusercontent.com/cxze299/Cxze-QuanX/main/scripts/applet/wechatApplet.js
+^https?:\/\/triangle\.wearemanner\.com\/mp-api\/v\d\/ads url script-response-body https://raw.githubusercontent.com/cxze299/Cxze-QuanX/main/scripts/applet/manner.js
+^https?:\/\/wx\.mygolbs\.com\/WxBusServer\/ApiData\.do url script-response-body https://raw.githubusercontent.com/cxze299/Cxze-QuanX/main/scripts/applet/zsgj.js
+^https?:\/\/gateway\.cotticoffee\.com\/cotti-capi\/customer\/position\/list$ url script-request-body https://raw.githubusercontent.com/cxze299/Cxze-QuanX/main/scripts/applet/cotti.js
+^https?:\/\/(?:webapi|miniapp)\.qmai\.cn\/web\/(?:catering([0-9]-apiserver)?|cmk-center)\/advertising\/ad\/advertiseInfo url script-response-body https://raw.githubusercontent.com/cxze299/Cxze-QuanX/main/scripts/applet/qmai.js
+^https?:\/\/kaoshi\.wjx\.top\/wjx\/join\/completemobile url script-response-body https://raw.githubusercontent.com/cxze299/Cxze-QuanX/main/scripts/applet/wjx.js
+^https?:\/\/mbpxapi\.yundasys\.com(:\d+)?\/gateway\/interface url script-request-body https://raw.githubusercontent.com/cxze299/Cxze-QuanX/main/scripts/applet/yunda.js
+^https?:\/\/apis\.folidaymall\.com\/online\/capi\/component\/getPageComponents url script-response-body https://raw.githubusercontent.com/cxze299/Cxze-QuanX/main/scripts/applet/foliday.js
+^https?:\/\/minifm\.maxxipoint\.com\/banner\/list url script-response-body https://raw.githubusercontent.com/cxze299/Cxze-QuanX/main/scripts/applet/wechatApplet.js
+^https?:\/\/coco-com\.e\.verystar\.net\/v\d\/home\/info url script-response-body https://raw.githubusercontent.com/cxze299/Cxze-QuanX/main/scripts/applet/wechatApplet.js
+^https?:\/\/xyk\.cmbchina\.com\/WebAppConfigService\/get(Page)?ResourceBits url script-response-body https://raw.githubusercontent.com/cxze299/Cxze-QuanX/main/scripts/applet/cmbcc.js
+^https?:\/\/wechat-api-dj\.mstand\.cn\/scrm\/mini\/app\/index\/info url script-response-body https://raw.githubusercontent.com/cxze299/Cxze-QuanX/main/scripts/applet/wechatApplet.js
+^https?:\/\/weclub\.ccc\.cmbchina\.com\/SCRMMiniAppCenterNode\/resource\/gateway\/get-page-resource url script-response-body https://raw.githubusercontent.com/cxze299/Cxze-QuanX/main/scripts/applet/cmbcc.js
+^https?:\/\/htwkop\.xiaojukeji\.com\/gateway\?api=hm\.fa\.homeConfig url script-response-body https://raw.githubusercontent.com/cxze299/Cxze-QuanX/main/scripts/applet/wechatApplet.js
+^https?:\/\/acs\.m\.shyhhema\.com\/h5\/mtop\.wdk\.render\.query(?:index|my)page url script-response-body https://raw.githubusercontent.com/cxze299/Cxze-QuanX/main/scripts/applet/freshippo.js
+^https?:\/\/mapi\.xiaotucc\.com\/(mall\/main|\w+\/main_page\/index\/getActivity) url script-response-body https://raw.githubusercontent.com/cxze299/Cxze-QuanX/main/scripts/applet/wechatApplet.js
+^https?:\/\/saas-ad\.cloudpnr\.com\/huifuad-base-api\/api\/tactics\/ad url script-response-body https://raw.githubusercontent.com/cxze299/Cxze-QuanX/main/scripts/applet/wechatApplet.js
+^https?:\/\/\w+\.ems\.com\.cn\/[A-Za-z-]+\/redis\/pageInfoByChannel url script-response-body https://raw.githubusercontent.com/cxze299/Cxze-QuanX/main/scripts/applet/wechatApplet.js
+^https?:\/\/web\.meituan\.com\/api\/miniprogram\/index\/aggregate url script-response-body https://raw.githubusercontent.com/cxze299/Cxze-QuanX/main/scripts/applet/meituanwm.js
+^https?:\/\/tf\d+\.istrongcloud\.com\/data\/commonConfig\/typhoon-mp-config\/webModuleConfig url script-response-body https://raw.githubusercontent.com/cxze299/Cxze-QuanX/main/scripts/applet/tflj.js
+^https?:\/\/opss\.qiye\.ccbhome\.cn\/ccbhome-open\/home\/common url script-response-body https://raw.githubusercontent.com/cxze299/Cxze-QuanX/main/scripts/applet/ccbHome.js
+^https?:\/\/app\.zhuanzhuan\.com\/zz\/v\d\/zzlogic\/mywxcontinenthomepage url script-response-body https://raw.githubusercontent.com/cxze299/Cxze-QuanX/main/scripts/applet/zhuanzhuan.js
+^https?:\/\/tf\d+\.istrongcloud\.com\/member\/v[0-9.]+\/home url script-response-body https://raw.githubusercontent.com/cxze299/Cxze-QuanX/main/scripts/applet/tflj.js

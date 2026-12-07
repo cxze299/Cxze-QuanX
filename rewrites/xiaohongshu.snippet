@@ -1,0 +1,19 @@
+# 小红书去广告与无水印保存（搜索走原生 jsonjq，信息流走 QX 兼容脚本）
+hostname = edith.xiaohongshu.com, www.xiaohongshu.com, ci.xiaohongshu.com, rec.xiaohongshu.com, so.xiaohongshu.com, edith.rnote.com, www.rnote.com, ci.rnote.com, so.rnote.com, rec.rnote.com
+^https:\/\/edith\.xiaohongshu\.com\/api\/sns\/v1\/surprisebox\/(?:get_style|open|submit_action) url reject-dict
+^https:\/\/www\.xiaohongshu\.com\/api\/marketing\/box\/trigger\? url reject-dict
+^https:\/\/edith\.xiaohongshu\.com\/api\/sns\/(?:v2\/guide\/user_banner|v3\/note\/guide) url reject-dict
+^https:\/\/www\.xiaohongshu\.com\/api\/sns\/(?:v1\/ads\/resource|v2\/hey\/\w+\/hey_gallery) url reject-dict
+^https?:\/\/ci\.(xiaohongshu|rnote)\.com\/system_config\/watermark url reject-img
+^https:\/\/edith\.xiaohongshu\.com\/api\/sns\/v1\/search\/banner_list$ url jsonjq-response-body 'if (getpath([]) | has("data")) then (setpath(["data"]; {})) else . end'
+^https:\/\/edith\.xiaohongshu\.com\/api\/sns\/v1\/search\/hot_list$ url jsonjq-response-body 'if (getpath(["data"]) | has("items")) then (setpath(["data","items"]; [])) else . end'
+^https:\/\/edith\.xiaohongshu\.com\/api\/sns\/v4\/search\/hint url jsonjq-response-body 'if (getpath(["data"]) | has("hint_words")) then (setpath(["data","hint_words"]; [])) else . end'
+^https:\/\/edith\.xiaohongshu\.com\/api\/sns\/v4\/search\/trending\? url jsonjq-response-body '(if (getpath(["data"]) | has("queries")) then (setpath(["data","queries"]; [])) else . end) | (if (getpath(["data"]) | has("hint_word")) then (setpath(["data","hint_word"]; {})) else . end)'
+^https?:\/\/edith\.(xiaohongshu|rnote)\.com\/api\/sns\/v\d+\/system_service\/config\? url script-response-body https://raw.githubusercontent.com/cxze299/Cxze-QuanX/main/scripts/xiaohongshu/xiaohongshu.js
+^https?:\/\/edith\.(xiaohongshu|rnote)\.com\/api\/sns\/v\d+\/system_service\/splash_config url script-response-body https://raw.githubusercontent.com/cxze299/Cxze-QuanX/main/scripts/xiaohongshu/xiaohongshu.js
+^https?:\/\/edith\.(xiaohongshu|rnote)\.com\/api\/sns\/v\d+\/note\/widgets url script-response-body https://raw.githubusercontent.com/cxze299/Cxze-QuanX/main/scripts/xiaohongshu/xiaohongshu.js
+^https?:\/\/(so|edith)\.(xiaohongshu|rnote)\.com\/api\/sns\/v\d+\/search\/notes\? url script-response-body https://raw.githubusercontent.com/cxze299/Cxze-QuanX/main/scripts/xiaohongshu/xiaohongshu.js
+^https?:\/\/(edith|rec|www)\.(xiaohongshu|rnote)\.com\/api\/sns\/v\d+\/note\/(imagefeed|live_photo\/save) url script-response-body https://raw.githubusercontent.com/cxze299/Cxze-QuanX/main/scripts/xiaohongshu/xiaohongshu.js
+^https?:\/\/(edith|rec|www)\.(xiaohongshu|rnote)\.com\/api\/sns\/v\d+\/(followfeed|homefeed)\? url script-response-body https://raw.githubusercontent.com/cxze299/Cxze-QuanX/main/scripts/xiaohongshu/xiaohongshu.js
+^https?:\/\/(edith|rec|www)\.(xiaohongshu|rnote)\.com\/api\/sns\/(v2\/note\/feed|v3\/note\/videofeed)\? url script-response-body https://raw.githubusercontent.com/cxze299/Cxze-QuanX/main/scripts/xiaohongshu/xiaohongshu.js
+^https?:\/\/(edith|rec|www)\.(xiaohongshu|rnote)\.com\/api\/sns\/(v4\/note\/videofeed|v10\/note\/video\/save)\? url script-response-body https://raw.githubusercontent.com/cxze299/Cxze-QuanX/main/scripts/xiaohongshu/xiaohongshu.js

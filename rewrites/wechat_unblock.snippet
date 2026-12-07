@@ -1,0 +1,4 @@
+# 微信外链直达解锁 & Google.cn 302 跳转
+hostname = security.wechat.com, weixin110.qq.com
+^https?:\/\/(www\.)?(g|google)\.cn url 302 https://www.google.com
+^https:\/\/(weixin110\.qq|security\.wechat)\.com\/cgi-bin\/mmspamsupport-bin\/newredirectconfirmcgi\? url script-response-body https://raw.githubusercontent.com/cxze299/Cxze-QuanX/main/scripts/wechat/UnblockURLinWeChat.js

@@ -1,0 +1,33 @@
+name: Sync Upstream Rules & Scripts
+
+on:
+  schedule:
+    # 每天北京时间凌晨 04:25 自动同步上游规则与脚本源码
+    - cron: '25 20 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Sync upstream rules, scripts, and icons
+        shell: pwsh
+        run: pwsh -NoProfile -File ./tools/sync-upstream.ps1
+
+      - name: Commit and push updates if changed
+        run: |
+          if [[ -n "$(git status --porcelain)" ]]; then
+            git config user.name "github-actions[bot]"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git add .
+            git commit -m "chore(sync): auto-update upstream rules and scripts"
+            git push
+          else
+            echo "No upstream changes detected."
+          fi

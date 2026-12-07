@@ -1,0 +1,30 @@
+# 拼多多去广告与页面精简（20 条 reject-dict + 7 条原生 jsonjq + 扫码取件页净化）
+hostname = api.pinduoduo.com, m.pinduoduo.net
+(?i)^https:\/\/api\.pinduoduo\.com(?::443)?\/api\/aristotle\/unrated_order_for_unreceived_tab\/?(?:\?[^#]*)?$ url reject-dict
+(?i)^https:\/\/api\.pinduoduo\.com(?::443)?\/api\/aristotle\/query_order_list_tabs_element\/?(?:\?[^#]*)?$ url reject-dict
+(?i)^https:\/\/api\.pinduoduo\.com(?::443)?\/api\/aquarius\/hungary\/global\/homepage\/?(?:\?[^#]*)?$ url reject-dict
+(?i)^https:\/\/api\.pinduoduo\.com(?::443)?\/api\/caterham\/v3\/query\/order_express_group\/?(?:\?[^#]*)?$ url reject-dict
+(?i)^https:\/\/api\.pinduoduo\.com(?::443)?\/search_hotquery\/?(?:\?[^#]*)?$ url reject-dict
+(?i)^https:\/\/api\.pinduoduo\.com(?::443)?\/api\/zaire_biz\/chat\/resource\/get_list_data\/?(?:\?[^#]*)?$ url reject-dict
+(?i)^https:\/\/api\.pinduoduo\.com(?::443)?\/api\/caterham\/v3\/query\/new_chat_group\/?(?:\?[^#]*)?$ url reject-dict
+(?i)^https:\/\/api\.pinduoduo\.com(?::443)?\/api\/alexa\/goods\/back_up\/?(?:\?[^#]*)?$ url reject-dict
+(?i)^https:\/\/api\.pinduoduo\.com(?::443)?\/api\/caterham\/v3\/query\/personal\/?(?:\?[^#]*)?$ url reject-dict
+(?i)^https:\/\/api\.pinduoduo\.com(?::443)?\/api\/brand-olay\/goods_detail\/bybt_guide\/?(?:\?[^#]*)?$ url reject-dict
+(?i)^https:\/\/api\.pinduoduo\.com(?::443)?\/api\/engels\/reviews\/require\/append\/?(?:\?[^#]*)?$ url reject-dict
+(?i)^https:\/\/api\.pinduoduo\.com(?::443)?\/api\/caterham\/v3\/query\/my_order_group\/?(?:\?[^#]*)?$ url reject-dict
+(?i)^https:\/\/api\.pinduoduo\.com(?::443)?\/api\/caterham\/v3\/query\/likes\/?(?:\?[^#]*)?$ url reject-dict
+(?i)^https:\/\/api\.pinduoduo\.com(?::443)?\/api\/phantom\/gbdbpdv\/extra\/?(?:\?[^#]*)?$ url reject-dict
+(?i)^https:\/\/api\.pinduoduo\.com(?::443)?\/api\/manufacturer\/cross\/shortcut\/list\/?(?:\?[^#]*)?$ url reject-dict
+(?i)^https:\/\/api\.pinduoduo\.com(?::443)?\/api\/dunkirk\/liveactivity\/push\/create\/url\/report\/?(?:\?[^#]*)?$ url reject-dict
+(?i)^https:\/\/api\.pinduoduo\.com(?::443)?\/api\/growth\/nagato\/app\/index\/gather\/?(?:\?[^#]*)?$ url reject-dict
+(?i)^https:\/\/api\.pinduoduo\.com(?::443)?\/api\/engels\/wait\/receive\/review\/?(?:\?[^#]*)?$ url reject-dict
+(?i)^https:\/\/api\.pinduoduo\.com(?::443)?\/api\/buffon\/nasus\/recommend\/?(?:\?[^#]*)?$ url reject-dict
+(?i)^https:\/\/api\.pinduoduo\.com(?::443)?\/api\/caterham\/v2\/query\/goods_detail_with_tags\/?(?:\?[^#]*)?$ url reject-dict
+(?i)^https:\/\/api\.pinduoduo\.com(?::443)?\/api\/alexa\/homepage\/hub\/?(?:\?[^#]*)?$ url jsonjq-response-body '(. as $original | try (delpaths([["result","dy_module","irregular_banner_dy"]])) catch $original) | (. as $original | try (delpaths([["result","icon_set"]])) catch $original) | (. as $original | try (delpaths([["result","search_bar_hot_query"]])) catch $original) | (. as $original | try (if (.result.bottom_tabs | type) == "array" then .result.bottom_tabs |= map(. as $item | try (select(.link | IN("index.html", "chat_list.html", "personal.html"))) catch $item) else . end | if (.result.buffer_bottom_tabs | type) == "array" then .result.buffer_bottom_tabs |= map(. as $item | try (select(.link | IN("index.html", "chat_list.html", "personal.html"))) catch $item) else . end | if (.result.all_top_opts | type) == "array" then .result.all_top_opts |= map(if type == "object" then del(.selected_image,.image,.height,.width) else . end) else . end) catch $original)'
+(?i)^https:\/\/api\.pinduoduo\.com(?::443)?\/search\/?(?:\?[^#]*)?$ url jsonjq-response-body '(. as $original | try (delpaths([["expansion"]])) catch $original)'
+(?i)^https:\/\/api\.pinduoduo\.com(?::443)?\/api\/philo\/personal\/hub\/?(?:\?[^#]*)?$ url jsonjq-response-body '(. as $original | try (delpaths([["monthly_card_entrance"]])) catch $original) | (. as $original | try (delpaths([["personal_center_style_v2_vo"]])) catch $original) | (. as $original | try (delpaths([["icon_set","icons"]])) catch $original) | (. as $original | try (delpaths([["icon_set","top_personal_icons"]])) catch $original) | (. as $original | try (delpaths([["personal_banner"]])) catch $original)'
+(?i)^https:\/\/api\.pinduoduo\.com(?::443)?\/api\/oak\/integration\/render\/?(?:\?[^#]*)?$ url jsonjq-response-body '(. as $original | try (delpaths([["bottom_section_list"]])) catch $original) | (. as $original | try (delpaths([["ui","bottom_section"]])) catch $original) | (. as $original | try (delpaths([["ui","live_section","float_info"]])) catch $original)'
+(?i)^https:\/\/api\.pinduoduo\.com(?::443)?\/api\/caterham\/v3\/query\/order_detail_group\/?(?:\?[^#]*)?$ url jsonjq-response-body '(. as $original | try (delpaths([["data","goods_list"]])) catch $original)'
+(?i)^https:\/\/api\.pinduoduo\.com(?::443)?\/order\/ url jsonjq-response-body '(. as $original | try (delpaths([["marketing_banner_vo"]])) catch $original) | (. as $original | try (delpaths([["shipping","banner_above_recommend"]])) catch $original)'
+(?i)^https:\/\/api\.pinduoduo\.com(?::443)?\/api\/aristotle\/order_list_v4\/?(?:\?[^#]*)?$ url jsonjq-response-body '(. as $original | try (if (.orders | type) == "array" then .orders |= map(. as $order | try (if (.order_buttons | type) == "array" then .order_buttons |= map(if type == "object" then del(.order_growth_tip) else . end) else . end) catch $order) else . end) catch $original)'
+(?i)^https:\/\/m\.pinduoduo\.net(?::443)?\/mdkd\/package\/?\?(?:[^#?&]+&)*from_app_scan(?:=[^&#]*)?(?:&[^#]*)?$ url script-response-body https://raw.githubusercontent.com/cxze299/Cxze-QuanX/main/scripts/pinduoduo/pinduoduo.js

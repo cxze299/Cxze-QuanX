@@ -1,0 +1,34 @@
+# 百度网盘 v13.36 定制纯净页面重写（金刚区精简 + 原生 jsonjq）
+hostname = pan.baidu.com, ndstatic.cdn.bcebos.com, staticsns.cdn.bcebos.com, issuecdn.baidupcs.com, update.pan.baidu.com, rp.hpplay.cn
+^https?:\/\/pan\.baidu\.com\/rest\/[\d.]+\/pcs\/ad(?:x|v)? url reject-dict
+^https?:\/\/pan\.baidu\.com\/buy\/ad\/(?:conf|get) url reject-dict
+^https?:\/\/pan\.baidu\.com\/rest\/[\d.]+\/membership\/advertise\/dsp url reject-dict
+^https?:\/\/issuecdn\.baidupcs\.com\/issue\/netdisk\/(?:guanggao|ts_ad)\/ url reject-200
+^https?:\/\/pan\.baidu\.com\/recommend\/searchbox\/bottom url reject-dict
+^https?:\/\/pan\.baidu\.com\/act\/api\/activityentry url reject-dict
+^https?:\/\/pan\.baidu\.com\/act\/v\d+\/(?:bchannel|welfare)\/list url reject-dict
+^https?:\/\/pan\.baidu\.com\/api\/useractivity\/activity url reject-dict
+^https?:\/\/pan\.baidu\.com\/coins\/center\/notice url reject-dict
+^https?:\/\/pan\.baidu\.com\/feed\/hotlist url reject-dict
+^https?:\/\/pan\.baidu\.com\/queryintent\/queryhint url reject-dict
+^https?:\/\/pan\.baidu\.com\/recommend\/yunyiduo\/personal url reject-dict
+^https?:\/\/pan\.baidu\.com\/aisearch\/agent\/memorycenter\/getrecommendcards url reject-dict
+^https?:\/\/pan\.baidu\.com\/act\/v2\/ipcultivate\/noticelist url reject-dict
+^https?:\/\/pan\.baidu\.com\/act\/v2\/gamecenter\/ url reject-dict
+^https?:\/\/pan\.baidu\.com\/operation\/activitys\/gamecenter url reject-200
+^https?:\/\/pan\.baidu\.com\/shop\/product\/list url reject-dict
+^https?:\/\/pan\.baidu\.com\/act\/v2\/pointmall\/ url reject-dict
+^https?:\/\/pan\.baidu\.com\/act\/v2\/membergrowv2\/ url reject-dict
+^https?:\/\/pan\.baidu\.com\/act\/public\/union\/home url reject-dict
+^https?:\/\/pan\.baidu\.com\/pmall\/order\/privilege\/info url reject-dict
+^https?:\/\/pan\.baidu\.com\/rest\/[\d.]+\/membership\/proxy\/guide url reject-dict
+^https?:\/\/pan\.baidu\.com\/rest\/[\d.]+\/membership\/guide\/config url reject-dict
+^https?:\/\/pan\.baidu\.com\/api\/certuser\/get url reject-dict
+^https?:\/\/pan\.baidu\.com\/component\/view\/(?:1510|1130)\?vip url reject-200
+^https?:\/\/ndstatic\.cdn\.bcebos\.com\/activity\/welfare\/ url reject-200
+^https?:\/\/staticsns\.cdn\.bcebos\.com\/amis\/.+\/banner\.png url reject-img
+^https?:\/\/update\.pan\.baidu\.com\/statistics url reject-200
+^https?:\/\/rp\.hpplay\.cn\/logouts url reject-200
+^https?:\/\/pan\.baidu\.com\/feed\/kingkongdistrict url jsonjq-response-body 'if (.data.data? | type) == "array" then .data.data |= map(select(.id == 1 or .id == 2 or .id == 3 or .id == 5 or .id == 4 or .id == 7)) else . end'
+^https?:\/\/pan\.baidu\.com\/feed\/cardinfos url jsonjq-response-body 'if type == "object" then (if has("data") then .data = {} else . end | if has("list") then .list = [] else . end) else . end'
+^https?:\/\/pan\.baidu\.com\/api\/getsyscfg url jsonjq-response-body 'if type == "object" then (if (.enable_router_list.cfg_list? | type) == "array" then .enable_router_list.cfg_list = [] else . end | if (.smart_device_area.cfg_list? | type) == "array" then .smart_device_area.cfg_list = [] else . end) else . end'

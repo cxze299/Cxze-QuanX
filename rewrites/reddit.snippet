@@ -1,0 +1,5 @@
+# Reddit 去广告与解除 NSFW 提示（纯原生 jsonjq）
+hostname = gql.reddit.com, gql-fed.reddit.com
+^https?:\/\/gql(-fed)?\.reddit\.com url jsonjq-response-body 'walk(if type == "object" then (if .isNsfw == true then .isNsfw = false else . end) | (if .isNsfwMediaBlocked == true then .isNsfwMediaBlocked = false else . end) | (if .isNsfwContentShown == false then .isNsfwContentShown = true else . end) | (if (.commentsPageAds | type == "array") then (.commentsPageAds = []) else . end) | (if ((.node | type == "object") and (.node.cells | type == "array") and (.node.cells | any(.__typename? == "AdMetadataCell" or .isAdPost? == true))) then empty else . end) | (if (.node | type == "object") and (.node.adPayload | type == "object") then empty else . end) | (if .__typename == "AdPost" then empty else . end) else . end)'
+;^https:\/\/gql(-fed)?\.reddit\.com\/ url request-header (\r\n)x-reddit-translations:[^\r\n]+(\r\n) request-header $1$2
+;^https:\/\/gql(-fed)?\.reddit\.com\/ url request-header ^(POST|GET) ([^\r\n]+)\r\n request-header $1 $2\r\nx-reddit-translations: enabled, seo, zh-hans\r\n

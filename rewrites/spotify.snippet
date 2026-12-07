@@ -1,0 +1,14 @@
+# Spotify Premium 配置、去广告与双语歌词（默认注释高频切歌心跳接口以省电）
+hostname = spclient.wg.spotify.com, *spclient.spotify.com, *-spclient.wg.spotify.com
+^https:\/\/(?:[A-Za-z0-9-]+-)?spclient(?:\.wg)?\.spotify\.com(?::443)?\/(?:user-customization-service\/v1\/customize|nebula\/v1\/configuration\/attributes|remote-config-resolver\/v3\/configuration)\/?(?:\?[^#]*)?$ url request-header (\r\n)if-none-match:[^\r\n]+(\r\n) request-header $1$2
+^https:\/\/(spclient\.wg|.*-spclient)\.spotify\.com(:443)?\/pendragon url reject
+^https:\/\/.*-spclient\.spotify\.com(:443)?\/pam-view-service\/ url reject
+^https:\/\/.*37i9dQZF1EYkqdzj48dyYq url reject
+^https:\/\/(.*-spclient\.spotify\.com(:443)?|spclient\.wg\.spotify\.com)\/gabo-receiver-service url reject-200
+^https:\/\/(?:[A-Za-z0-9-]+-)?spclient(?:\.wg)?\.spotify\.com(?::443)?\/casita\/v1\/home\/default\/?(?:\?[^#]*)?$ url script-response-body https://raw.githubusercontent.com/cxze299/Cxze-QuanX/main/scripts/spotify/Spotify-home.js
+^https:\/\/(spclient\.wg\.spotify\.com|.*-spclient\.spotify\.com(:443)?)\/browsita\/v.\/browse url script-response-body https://raw.githubusercontent.com/cxze299/Cxze-QuanX/main/scripts/spotify/Spotify-search.js
+^https:\/\/(?:[A-Za-z0-9-]+-)?spclient(?:\.wg)?\.spotify\.com(?::443)?\/color-lyrics\/v2\/track\/[A-Za-z0-9]{22}(?:\/image\/[^/?#]+)?\/?(?:\?[^#]*)?$ url script-response-body https://raw.githubusercontent.com/cxze299/Cxze-QuanX/main/scripts/spotify/Spotify-lyrics.js
+^https:\/\/(?:[A-Za-z0-9-]+-)?spclient(?:\.wg)?\.spotify\.com(?::443)?\/(?:extended-metadata\/v0\/extended-metadata|metadata\/4\/track\/[a-fA-F0-9]{32})(?:\?[^#]*)?$ url script-response-body https://raw.githubusercontent.com/cxze299/Cxze-QuanX/main/scripts/spotify/Spotify-lyrics.js
+^https:\/\/(?:[A-Za-z0-9-]+-)?spclient(?:\.wg)?\.spotify\.com(?::443)?\/(?:bootstrap\/v1\/bootstrap|user-customization-service\/v1\/customize|nebula\/v1\/configuration\/attributes|remote-config-resolver\/v3\/configuration)\/?(?:\?[^#]*)?$ url script-response-body https://raw.githubusercontent.com/cxze299/Cxze-QuanX/main/scripts/spotify/Spotify-proto.js
+;^https:\/\/(?:[A-Za-z0-9-]+-)?spclient(?:\.wg)?\.spotify\.com(?::443)?\/scrollsita\/v[0-9]+\/scroll\/spotify:[^?#]+(?:\?[^#]*)?$ url script-response-body https://raw.githubusercontent.com/cxze299/Cxze-QuanX/main/scripts/spotify/Spotify-lyrics.js
+;^https:\/\/(?:[A-Za-z0-9-]+-)?spclient(?:\.wg)?\.spotify\.com(?::443)?\/connect-state\/v1\/devices\/[^/?#]+\/?(?:\?[^#]*)?$ url script-response-body https://raw.githubusercontent.com/cxze299/Cxze-QuanX/main/scripts/spotify/Spotify-lyrics.js

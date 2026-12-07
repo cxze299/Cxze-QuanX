@@ -1,0 +1,3 @@
+# X (Twitter) 网页版去广告
+hostname = x.com
+^https?:\/\/x\.com\/i\/api\/graphql\/[^\/]+\/(HomeTimeline|HomeLatestTimeline|TweetDetail) url script-response-body https://raw.githubusercontent.com/cxze299/Cxze-QuanX/main/scripts/x/X_ads.js

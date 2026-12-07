@@ -1,0 +1,14 @@
+# 淘宝开屏与弹窗净化（剔除高耗电商品图片 CDN 解密）
+hostname = acs.m.taobao.com, guide-acs.m.taobao.com, poplayer.template.alibaba.com
+(?i)^https:\/\/acs\.m\.taobao\.com(?::443)?\/gw\/mtop\.fliggy\.crm\.screen\.(allresource|predict)(?:\/|\?|$) url reject-dict
+(?i)^https:\/\/acs\.m\.taobao\.com(?::443)?\/gw\/mtop\.alibaba\.advertisementservice\.getadv(?:\/|\?|$) url reject-dict
+(?i)^https:\/\/acs\.m\.taobao\.com(?::443)?\/gw\/mtop\.alimama\.etao\.config\.query\/.+?etao_advertise url reject-dict
+(?i)^https:\/\/acs\.m\.taobao\.com(?::443)?\/gw\/mtop\.alimusic\.common\.mobileservice\.startinit(?:\/|\?|$) url reject-dict
+(?i)^https:\/\/acs\.m\.taobao\.com(?::443)?\/gw\/mtop\.etao\.noah\.query\/.+tao_splash url reject-dict
+(?i)^https:\/\/acs\.m\.taobao\.com(?::443)?\/gw\/mtop\.film\.mtopadvertiseapi\.queryadvertise(?:\/|\?|$) url reject-dict
+(?i)^https:\/\/acs\.m\.taobao\.com(?::443)?\/gw\/mtop\.o2o\.ad\.gateway\.get(?:\/|\?|$) url reject-dict
+(?i)^https:\/\/acs\.m\.taobao\.com(?::443)?\/gw\/mtop\.taobao\.idle\.home\.welcome(?:\/|\?|$) url reject-dict
+(?i)^https:\/\/acs\.m\.taobao\.com(?::443)?\/gw\/mtop\.trip\.activity\.querytmsresources(?:\/|\?|$) url reject-dict
+(?i)^https:\/\/guide-acs\.m\.taobao\.com(?::443)?\/gw\/mtop\.taobao\.(volvo\.secondfloor\.getconfig|wireless\.home\.newface\.awesome\.get)(?:\/|\?|$) url reject-dict
+(?i)^https:\/\/guide-acs\.m\.taobao\.com(?::443)?\/gw\/mtop\.taobao\.(cloudvideo\.video\.query|wireless\.home\.splash\.awesome\.get)(?:\/|\?|$) url script-response-body https://raw.githubusercontent.com/cxze299/Cxze-QuanX/main/scripts/taobao/taobao.js
+(?i)^https:\/\/poplayer\.template\.alibaba\.com(?::443)?\/[\w-]+\.json(?:\?[^#]*)?$ url script-response-body https://raw.githubusercontent.com/cxze299/Cxze-QuanX/main/scripts/taobao/taobao.js

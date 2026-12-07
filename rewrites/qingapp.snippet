@@ -1,0 +1,18 @@
+# Qing 净化增强（默认开启去开屏与禁 HTTPDNS，其余增强功能默认注释防空转耗电，按需取消注释）
+hostname = api.qing2000.com, api.qing2000.net, api.qing2000.cc, api.qing2000.cn, apmplus.volces.com, gator.volces.com, api.share.mob.com, *.zztfly.com, *.flysleep.cn
+^https?:\/\/api\.qing2000\.(com|net|cc|cn)\/api\/app\/splash\/exposures url reject-dict
+^https?:\/\/223\.5\.5\.5\/resolve\?name=qingapp\.bilifans\.com url reject-200
+^https?:\/\/[^\/]+\/(116314\/ss|v2\/d\?id=116314) url reject-200
+^https?:\/\/apmplus\.volces\.com\/(apm|monitor)\/ url reject-dict
+^https?:\/\/gator\.volces\.com\/service\/2\/(app_log|abtest_config|log_settings|device_register|app_alert_check) url reject-dict
+^https?:\/\/(cfgc|upc|fdl|errc|devc)\.(zztfly\.com|flysleep\.cn)\/(v\d\/gcf|v\d\/gcl|suba\/list|dm|privacy\/) url reject-dict
+^https?:\/\/api\.share\.mob\.com\/(conn|conf5|snsconf) url reject-dict
+^https?:\/\/api\.qing2000\.(com|net|cc|cn)\/api\/users\/app\/config url jsonjq-response-body '.data.splash_config = [] | .data.http_dns_disabled = true | .data.hide_in_review_features = false'
+;^https?:\/\/api\.qing2000\.(com|net|cc|cn)\/api\/app\/config\/version-update url jsonjq-response-body '.data.update = false | .data.is_latest_version = true | .data.mode = "" | .data.title = "" | .data.message = "" | .data.update_url = ""'
+;^https?:\/\/api\.qing2000\.(com|net|cc|cn)\/api\/users\/profile\/(details|basic) url jsonjq-response-body '.data.is_vip = true | .data.sensitive_date_blocked = false | if (.data | has("hidden_fields")) then .data.hidden_fields = [] else . end | if .data.user_usage_config then (.data.user_usage_config.max_chat_video_duration = 3600 | .data.user_usage_config.max_moments_video_duration = 3600 | .data.user_usage_config.max_moments_video_cover_duration = 180) else . end'
+;^https?:\/\/api\.qing2000\.(com|net|cc|cn)\/api\/users\/login\/auto url jsonjq-response-body '.data.user_profile_visible_level = 4 | .data.requires_invite_code = false'
+;^https?:\/\/api\.qing2000\.(com|net|cc|cn)\/api\/me\/default_page_info url jsonjq-response-body '.data.true_sight = true'
+;^https?:\/\/api\.qing2000\.(com|net|cc|cn)\/api\/users\/chat\/invisible_msg\/quota url jsonjq-response-body '.data.max_count = 999 | .data.remain_count = 999'
+;^https?:\/\/api\.qing2000\.(com|net|cc|cn)\/api\/vibes\/nearby\/config url jsonjq-response-body 'if (.data | type == "object") and (.data | has("daily_switch_location_limit")) then (.data.daily_switch_location_limit = 20) else . end'
+;^https?:\/\/api\.qing2000\.(com|net|cc|cn)\/api\/vibes\/nearby\/list url jsonjq-response-body 'if (.data.list | type == "array") then (.data.list |= map(if (.user_last_active_at == 0 and .last_active_at > 0) then (.user_last_active_at = .last_active_at | .user_last_active_at_str = "👁️隐身活跃") else . end)) else . end'
+;^https?:\/\/api\.qing2000\.(com|net|cc|cn)\/api\/feeds\/moments\/ url jsonjq-response-body 'walk(if type == "object" and has("allow_download_medias") then .allow_download_medias = true else . end)'

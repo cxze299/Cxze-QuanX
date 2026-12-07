@@ -1,0 +1,4 @@
+# 百度贴吧去广告（JSON + Protobuf 双脚本）
+hostname = tiebac.baidu.com
+^https?:\/\/(tiebac|c\.tieba)\.baidu\.com\/(c\/(s\/sync|f\/(ad\/getSplashAd|frs\/(page|threadlist|generalTabList)|pb\/(pic)?page|excellent\/personalized))$|tiebaads\/commonbatch\?) url script-response-body https://raw.githubusercontent.com/cxze299/Cxze-QuanX/main/scripts/tieba/tieba-json.js
+^https?:\/\/(tiebac|c\.tieba)\.baidu\.com\/c\/(b\/ad\/adBid|f\/(frs\/(page|threadlist|generalTabList)|ad\/getFeedAd|pb\/page|excellent\/personalized))\?cmd url script-response-body https://raw.githubusercontent.com/cxze299/Cxze-QuanX/main/scripts/tieba/tieba-proto.js

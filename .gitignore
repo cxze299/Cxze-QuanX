@@ -1,0 +1,7 @@
+# 本地含个人 MitM 证书私钥的配置（严禁提交到公开仓库）
+Cxze.local.conf
+*.p12
+*.bak
+tmp/
+.DS_Store
+Thumbs.db

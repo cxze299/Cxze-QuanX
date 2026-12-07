@@ -1,0 +1,6 @@
+# 美团开屏与资源包广告拦截（已剔除商家图片 CDN 解密）
+hostname = wmapi.meituan.com, flowplus.meituan.net, s3plus.meituan.net
+^http:\/\/wmapi\.meituan\.com(?::80)?\/api\/v7\/(?:loadInfo|openscreen|startpicture) url reject-dict
+^https:\/\/flowplus\.meituan\.net(?::443)?\/v1\/mss_\w+\/linglong\/\d+\.jpg url reject-dict
+^https:\/\/s3plus\.meituan\.net(?::443)?\/ocean-blk-index\/index\/blk_conf_\d+\.json url reject-dict
+^https:\/\/s3plus\.meituan\.net(?::443)?\/v1\/mss_\w+\/(?:brandcpt-vedio|waimai-alita)\/\w+\.zip(?:\?[^#]*)?$ url reject-dict

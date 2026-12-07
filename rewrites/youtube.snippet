@@ -1,0 +1,6 @@
+# YouTube 极速精简增强（仅解密 API 控制面，不解密 *.googlevideo.com 视频流以防 4K 发烫）
+hostname = youtubei.googleapis.com, www.youtube.com, s.youtube.com
+^https:\/\/youtubei\.googleapis\.com\/youtubei\/v1\/(?:browse|next|player|search|reel\/reel_watch_sequence|guide|account\/get_setting|get_watch)(?:\?.*)?$ url script-response-body https://raw.githubusercontent.com/cxze299/Cxze-QuanX/main/scripts/youtube/youtube.response.js
+^https?:\/\/(www|s)\.youtube\.com\/api\/stats\/ads url reject-200
+^https?:\/\/(www|s)\.youtube\.com\/(pagead|ptracking) url reject-200
+^https?:\/\/s\.youtube\.com\/api\/stats\/qoe\?adcontext url reject-200
