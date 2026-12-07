@@ -10,6 +10,12 @@ host-suffix, firecore.com, MainProxy
 host-suffix, e-sword.net, MainProxy
 host-suffix, bible.com, MainProxy
 host-suffix, youversion.com, MainProxy
+host-suffix, wedevote.com, MainProxy
+host-suffix, wd.bible, MainProxy
+host-suffix, wdbook.com, MainProxy
+host-suffix, wdbible.com, MainProxy
+host-suffix, weibible.com, MainProxy
+user-agent, *WeDevote*, MainProxy
 host-suffix, chatboxai.app, MainProxy
 host-suffix, t3.gg, MainProxy
 host-suffix, atom.io, MainProxy

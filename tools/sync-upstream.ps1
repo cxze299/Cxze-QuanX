@@ -324,7 +324,8 @@ $whitelist = @(
   "xunlei.com", "dingtalk.com", "wps.cn", "chaoxing.com", "zhihuishu.com",
   "zerotier.com", "rustdesk.com", "hsbc.com.hk", "hsbc.com", "bochk.com",
   "za.group", "alipayhk.com", "alipay.hk", "octopus.com.hk",
-  "ynuf.alipay.com", "sdk.open-track.alipay.com", "mdap.alipay.com", "amdc.alipay.com"
+  "ynuf.alipay.com", "sdk.open-track.alipay.com", "mdap.alipay.com", "amdc.alipay.com",
+  "wedevote.com", "wd.bible", "wdbook.com"
 )
 $adRaw = @()
 $adRaw += Fetch-Lines "https://raw.githubusercontent.com/TG-Twilight/AWAvenue-Ads-Rule/main/Filters/AWAvenue-Ads-Rule-QuantumultX.list"
@@ -594,6 +595,12 @@ $devCustom = @(
   "HOST-SUFFIX, e-sword.net, MainProxy",
   "HOST-SUFFIX, bible.com, MainProxy",
   "HOST-SUFFIX, youversion.com, MainProxy",
+  "HOST-SUFFIX, wedevote.com, MainProxy",
+  "HOST-SUFFIX, wd.bible, MainProxy",
+  "HOST-SUFFIX, wdbook.com, MainProxy",
+  "HOST-SUFFIX, wdbible.com, MainProxy",
+  "HOST-SUFFIX, weibible.com, MainProxy",
+  "USER-AGENT, *WeDevote*, MainProxy",
   "HOST-SUFFIX, chatboxai.app, MainProxy",
   "HOST-SUFFIX, t3.gg, MainProxy"
 )
