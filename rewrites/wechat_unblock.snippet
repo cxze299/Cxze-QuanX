@@ -1,4 +1,5 @@
-# 微信外链直达解锁 & Google.cn 302 跳转
-hostname = security.wechat.com, weixin110.qq.com
+# 微信外链直达解锁、公众号去广告 & Google.cn 302 跳转
+hostname = security.wechat.com, weixin110.qq.com, mp.weixin.qq.com
 ^https?:\/\/(www\.)?(g|google)\.cn url 302 https://www.google.com
+^https?:\/\/mp\.weixin\.qq\.com\/mp\/(getappmsgad|cps_product_info) url reject-dict
 ^https:\/\/(weixin110\.qq|security\.wechat)\.com\/cgi-bin\/mmspamsupport-bin\/newredirectconfirmcgi\? url script-response-body https://raw.githubusercontent.com/cxze299/Cxze-QuanX/main/scripts/wechat/UnblockURLinWeChat.js

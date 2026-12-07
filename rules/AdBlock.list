@@ -55,7 +55,6 @@ host-suffix, ad-dr.com, AdBlock
 host, sdk-open-ad.talk-plus.com, AdBlock
 host-suffix, vartrack.com, AdBlock
 host, loadstart.logg.aerogx.com, AdBlock
-host, sdk.open-track.alipay.com, AdBlock
 host, m-stat.m.shopee.tw, AdBlock
 host, shopee-tracker-sign-in.shopeemobile.com, AdBlock
 host-suffix, shujupie.com, AdBlock
@@ -2705,7 +2704,6 @@ host-suffix, adtrack.ucweb.com, AdBlock
 host-suffix, utp-dmp.ucweb.com, AdBlock
 host-suffix, utp.ucweb.com, AdBlock
 host-suffix, huichuan.sm.cn, AdBlock
-host-suffix, ynuf.alipay.com, AdBlock
 host-suffix, pdds.ucweb.com, AdBlock
 host-suffix, js.union-wifi.com, AdBlock
 host-suffix, qmlog.cn, AdBlock

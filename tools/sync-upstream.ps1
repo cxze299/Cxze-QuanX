@@ -323,7 +323,8 @@ $whitelist = @(
   "heytap.com", "5eplay.com", "pwesports.cn", "youpin898.com", "quark.cn",
   "xunlei.com", "dingtalk.com", "wps.cn", "chaoxing.com", "zhihuishu.com",
   "zerotier.com", "rustdesk.com", "hsbc.com.hk", "hsbc.com", "bochk.com",
-  "za.group", "alipayhk.com", "alipay.hk", "octopus.com.hk"
+  "za.group", "alipayhk.com", "alipay.hk", "octopus.com.hk",
+  "ynuf.alipay.com", "sdk.open-track.alipay.com", "mdap.alipay.com", "amdc.alipay.com"
 )
 $adRaw = @()
 $adRaw += Fetch-Lines "https://raw.githubusercontent.com/TG-Twilight/AWAvenue-Ads-Rule/main/Filters/AWAvenue-Ads-Rule-QuantumultX.list"
@@ -390,7 +391,6 @@ $adLocalCustom = @(
   "HOST, sdk-open-ad.talk-plus.com, AdBlock",
   "HOST-SUFFIX, vartrack.com, AdBlock",
   "HOST, loadstart.logg.aerogx.com, AdBlock",
-  "HOST, sdk.open-track.alipay.com, AdBlock",
   "HOST, m-stat.m.shopee.tw, AdBlock",
   "HOST, shopee-tracker-sign-in.shopeemobile.com, AdBlock",
   "HOST-SUFFIX, shujupie.com, AdBlock",
