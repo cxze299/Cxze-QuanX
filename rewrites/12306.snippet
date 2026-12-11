@@ -1,0 +1,4 @@
+# 铁路12306零秒去开屏与首页横幅（配合本地 ad.12306.cn 直连）
+hostname = ad.12306.cn, mobile.12306.cn
+^https?:\/\/ad\.12306\.cn\/ad\/ser\/getAdList url script-analyze-echo-response https://raw.githubusercontent.com/cxze299/Cxze-QuanX/main/scripts/12306/12306.js
+^https?:\/\/mobile\.12306\.cn\/otsmobile\/app\/mgs\/mgw\.htm$ url script-response-header https://raw.githubusercontent.com/cxze299/Cxze-QuanX/main/scripts/12306/mgw.js

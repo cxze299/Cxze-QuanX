@@ -154,6 +154,16 @@ $scripts = @{
   "scripts/tools/rule-parser.js"             = "https://raw.githubusercontent.com/Script-Hub-Org/Script-Hub/main/rule-parser.js"
   "scripts/tools/script-converter.js"        = "https://raw.githubusercontent.com/Script-Hub-Org/Script-Hub/main/script-converter.js"
   "scripts/tools/subscribe.js"               = "https://raw.githubusercontent.com/huskydsb/Shadowrocket/main/Scripts/subscribe.js"
+  "scripts/tools/IP_API.js"                  = "https://raw.githubusercontent.com/KOP-XIAO/QuantumultX/master/Scripts/IP_API.js"
+  "scripts/tools/streaming-ui-check.js"      = "https://raw.githubusercontent.com/KOP-XIAO/QuantumultX/master/Scripts/streaming-ui-check.js"
+  "scripts/adunion/adsense.js"               = "https://raw.githubusercontent.com/zirawell/R-Store/main/Res/Scripts/AntiAd/adsense.js"
+  "scripts/12306/12306.js"                   = "https://raw.githubusercontent.com/ddgksf2013/Scripts/master/12306.js"
+  "scripts/12306/mgw.js"                     = "https://raw.githubusercontent.com/zirawell/R-Store/main/Res/Scripts/AntiAd/mgw.js"
+  "scripts/zhihu/zhihu.js"                   = "https://raw.githubusercontent.com/zirawell/R-Store/main/Res/Scripts/AntiAd/zhihu.js"
+  "scripts/weibo/weibo.js"                   = "https://raw.githubusercontent.com/zirawell/R-Store/main/Res/Scripts/AntiAd/weibo.js"
+  "scripts/jd/jingdong.js"                   = "https://raw.githubusercontent.com/fmz200/wool_scripts/main/Scripts/jingdong/jingdong.js"
+  "scripts/cainiao/cainiao.js"               = "https://raw.githubusercontent.com/zirawell/R-Store/main/Res/Scripts/AntiAd/cainiao.js"
+  "scripts/netease/163youdao.js"             = "https://raw.githubusercontent.com/zirawell/R-Store/main/Res/Scripts/AntiAd/163youdao.js"
 }
 foreach ($kv in $scripts.GetEnumerator()) {
   Download-Asset $kv.Value $kv.Key
@@ -275,6 +285,7 @@ $aiRaw += Fetch-Lines "https://raw.githubusercontent.com/blackmatrix7/ios_rule_s
 $aiRaw += Fetch-Lines "https://raw.githubusercontent.com/blackmatrix7/ios_rule_script/master/rule/QuantumultX/Gemini/Gemini.list"
 $aiRaw += Fetch-Lines "https://raw.githubusercontent.com/fmz200/wool_scripts/main/Loon/rule/AI.list"
 $aiRaw += Fetch-Lines "https://raw.githubusercontent.com/ACL4SSR/ACL4SSR/master/Clash/Ruleset/AI.list"
+$aiRaw += Fetch-Lines "https://raw.githubusercontent.com/ddgksf2013/Filter/master/AppleIntelligence.list"
 $aiCustom = @(
   "HOST-SUFFIX, chatgpt.com, AI",
   "HOST-SUFFIX, openai.com, AI",
@@ -325,13 +336,35 @@ $whitelist = @(
   "zerotier.com", "rustdesk.com", "hsbc.com.hk", "hsbc.com", "bochk.com",
   "za.group", "alipayhk.com", "alipay.hk", "octopus.com.hk",
   "ynuf.alipay.com", "sdk.open-track.alipay.com", "mdap.alipay.com", "amdc.alipay.com",
-  "wedevote.com", "wd.bible", "wdbook.com"
+  "wedevote.com", "wd.bible", "wdbook.com",
+  "ad.12306.cn", "sdkapp.uve.weibo.com", "adgw.alipay.com", "mobiledc.stable.alipay.net",
+  "rtms.alipay.com", "loggw.alipay.com", "dns.weixin.qq.com.cn", "dns.weixin.qq.com",
+  "analytics.95516.com", "tysdk.95516.com", "apm.abchina.com.cn", "firefly.abchina.com.cn",
+  "imc.abchina.com.cn", "mb.cdn-static.abchina.com.cn", "mobileapm.icbc.com.cn",
+  "pageviewp.icbc.com.cn", "adv.ccb.com", "app.adjust.com", "app.appsflyer.com",
+  "bdtj.tagtic.cn", "log.mmstat.com", "sycm.mmstat.com", "bilivideo.cn", "bilivideo.com",
+  "blog.google", "googletraveladservices.com", "clientservices.googleapis.com",
+  "update.googleapis.com", "dl.google.com", "dl.l.google.com", "mtalk.google.com",
+  "alt1-mtalk.google.com", "alt2-mtalk.google.com", "alt3-mtalk.google.com",
+  "alt4-mtalk.google.com", "alt5-mtalk.google.com", "alt6-mtalk.google.com",
+  "alt7-mtalk.google.com", "alt8-mtalk.google.com", "fairplay.l.qq.com",
+  "livew.l.qq.com", "vd.l.qq.com", "vi.l.qq.com", "analytics.strava.com",
+  "msg.umeng.com", "msg.umengcloud.com"
 )
+foreach ($ul in (Fetch-Lines "https://raw.githubusercontent.com/ddgksf2013/Filter/master/Unbreak.list")) {
+  $trimmed = $ul.Trim()
+  if ($trimmed -eq '' -or $trimmed.StartsWith('#')) { continue }
+  $parts = $trimmed -split ','
+  if ($parts.Count -ge 2 -and ($parts[0].Trim() -match '^(?i)DOMAIN(-SUFFIX)?$')) {
+    $whitelist += $parts[1].Trim()
+  }
+}
 $adRaw = @()
 $adRaw += Fetch-Lines "https://raw.githubusercontent.com/TG-Twilight/AWAvenue-Ads-Rule/main/Filters/AWAvenue-Ads-Rule-QuantumultX.list"
 $adRaw += Fetch-Lines "https://raw.githubusercontent.com/fmz200/wool_scripts/main/QuantumultX/filter/filter.list"
 $adRaw += Fetch-Lines "https://raw.githubusercontent.com/zirawell/R-Store/main/Rule/QuanX/Adblock/All/filter/wechatAdBlock.list"
 $adRaw += Fetch-Lines "https://raw.githubusercontent.com/zirawell/R-Store/main/Rule/QuanX/Adblock/All/filter/alipayAdBlock.list"
+$adRaw += Fetch-Lines "https://raw.githubusercontent.com/zirawell/R-Store/main/Rule/QuanX/Adblock/All/filter/appAdBlock.list"
 $adRaw += Fetch-Lines "https://raw.githubusercontent.com/app2smile/rules/master/rule/bilibili-ad-qx.list"
 $adRaw += Fetch-Lines "https://raw.githubusercontent.com/app2smile/rules/master/rule/tieba-ad-qx.list"
 
@@ -489,7 +522,24 @@ $adLocalCustom = @(
   "HOST, smarket.dian.so, AdBlock",
   "HOST, tracker-prd.aldi.com.cn, AdBlock",
   "HOST-SUFFIX, ad.duoduo.link, AdBlock",
-  "HOST-SUFFIX, wxsmsdy.video.qq.com, AdBlock"
+  "HOST-SUFFIX, wxsmsdy.video.qq.com, AdBlock",
+  "HOST-SUFFIX, iyes.youku.com, AdBlock",
+  "HOST-SUFFIX, jzt.jd.com, AdBlock",
+  "HOST-SUFFIX, img-x.jd.com, AdBlock",
+  "HOST-SUFFIX, du.jd.com, AdBlock",
+  "HOST-SUFFIX, c-nfa.jd.com, AdBlock",
+  "HOST-SUFFIX, cm.jd.com, AdBlock",
+  "HOST-SUFFIX, jddebug.com, AdBlock",
+  "HOST-SUFFIX, policy.jd.com, AdBlock",
+  "HOST-SUFFIX, kepler.jd.com, AdBlock",
+  "HOST-SUFFIX, bdsp.x.jd.com, AdBlock",
+  "HOST-SUFFIX, bdsp-x.jd.com, AdBlock",
+  "HOST-SUFFIX, dsp-x.jd.com, AdBlock",
+  "HOST-SUFFIX, keplerapi.jd.com, AdBlock",
+  "HOST-SUFFIX, ad.3.cn, AdBlock",
+  "HOST-SUFFIX, jd.c-ptsp.com.cn, AdBlock",
+  "HOST, dns.jd.com, AdBlock",
+  "IP-CIDR, 101.124.19.122/32, AdBlock"
 )
 $adRules = ConvertTo-QxRules ($adLocalCustom + $adRaw) "AdBlock" $whitelist
 Write-RuleFile "rules/AdBlock.list" "# Merged AdBlock + PCDN + HTTPDNS (personal whitelist excluded)" $adRules

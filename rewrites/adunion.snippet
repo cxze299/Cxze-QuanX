@@ -1,0 +1,18 @@
+# 广告联盟去开屏精简版（腾讯优量汇 / 百度 / 拼多多 / 网易 / 阿里 ABTest，已剔除网页与高耗电图床 CDN）
+hostname = splashqqlive.gtimg.com, qzonestyle.gtimg.cn, bla.gtimg.com, mmgr.gtimg.com, mi.gdt.qq.com, fcvbjbcebos.baidu.com, cover.baidu.com, issuecdn.baidupcs.com, video-dsp.pddpic.com, t-dsp.pinduoduo.com, yixiu-abtest.alicdn.com, nex.163.com, g1.163.com, c.m.163.com, cdn.api.fotoable.com, cloud.bluecardsoft.com
+^https?:\/\/splashqqlive\.gtimg\.com\/website\/\d{6} url reject-img
+^https?:\/\/qzonestyle\.gtimg\.cn\/qzone\/biz\/gdt\/mob\/sdk\/ios\/v\d\/ url reject-img
+^https?:\/\/bla\.gtimg\.com\/qqlive\/\d{6}.+?\.png url reject-img
+^https?:\/\/mmgr\.gtimg\.com\/gjsmall\/(?:qiantu\/upload\/|qqpim\/public\/ios\/splash\/.+?\/\d{4}_\d{4}) url reject-img
+^https?:\/\/mi\.gdt\.qq\.com\/gdt_mview url script-response-body https://raw.githubusercontent.com/cxze299/Cxze-QuanX/main/scripts/adunion/adsense.js
+^https?:\/\/fcvbjbcebos\.baidu\.com\/.+\.mp4 url reject
+^https?:\/\/cover\.baidu\.com\/cover\/page\/dspSwitchAds\/ url reject
+^https?:\/\/issuecdn\.baidupcs\.com\/issue\/netdisk\/guanggao\/ url reject-200
+^https?:\/\/video-dsp\.pddpic\.com\/market-dsp-video\/ url reject
+^https?:\/\/t-dsp\.pinduoduo\.com\/dspcb\/i\/mrk_union url reject
+^https?:\/\/yixiu-abtest\.alicdn\.com\/ut-abtest\/config url reject-dict
+^https?:\/\/nex\.163\.com\/q url reject
+^https?:\/\/g1\.163\.com\/madfeedback url reject
+^https?:\/\/c\.m\.163\.com\/nc\/gl\/ url reject
+^https?:\/\/cdn\.api\.fotoable\.com\/Advertise\/ url reject-200
+^https?:\/\/cloud\.bluecardsoft\.com\/yuntingad\/ url reject-dict

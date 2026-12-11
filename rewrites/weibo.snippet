@@ -1,0 +1,20 @@
+# 微博与微博轻享版二合一去广告（配合本地 sdkapp.uve.weibo.com 直连实现 0 秒跳过开屏）
+hostname = api.weibo.cn, mapi.weibo.com, weibointl.api.weibo.cn, bootrealtime.uve.weibo.com, bootpreload.uve.weibo.com, sdkapp.uve.weibo.com, wbapp.uve.weibo.com, card.weibo.com, weibo.com, new.vip.weibo.cn
+# 开屏与轻享版原生拦截
+^https?:\/\/bootrealtime\.uve\.weibo\.com\/v[23]\/ad\/realtime url reject-dict
+^https?:\/\/sdkapp\.uve\.weibo\.com\/interface\/sdk\/(?:get-lbs-cell-info\.php|sdkconfig\.php) url reject
+^https?:\/\/api\.weibo\.cn\/2\/(?:!\/live\/media_homelist|comments\/bullet_screens|photo\/info|statuses\/container_positive|statuses\/push_info|vote\/get_vote_detail|!\/chaohua\/discovery\/home_bottom\/switch|!\/huati\/discovery_home_bottom_getdotinfo|!\/huati\/mobile_discovery_searchchange|!\/was\/finder\/searchbarchange|search\/container_discover|hot\/hours_spotlight|video\/redpacket)\? url reject-dict
+^https?:\/\/api\.weibo\.cn\/2\/!\/wbox\/\w+\/(?:home_bottom_modal|interest_category)\? url reject-dict
+^https?:\/\/api\.weibo\.cn\/!\/sug\/list\/finderchange\? url reject-dict
+^https?:\/\/api\.weibo\.cn\/2\/logservice\/service\? url reject
+^https?:\/\/(?:card\.)?weibo\.com\/(?:article|ttarticle\/x)\/m\/aj\/(?:reward|uvead)\? url reject-dict
+^https?:\/\/weibointl\.api\.weibo\.cn\/portal\.php\?(?:a=get_searching_info&|ct=feed&a=search_topic&) url reject-dict
+^https?:\/\/api\.weibo\.cn\/2\/ad\/weibointl\? url reject-dict
+^https?:\/\/weibointl\.api\.weibo\.cn\/portal\.php\?a=get_coopen_ads& url jsonjq-response-body '.data |= . + {"ad_list":[],"pic_ad":[],"gdt_video_ad_ios":[],"display_ad":0,"ad_ios_id":null,"app_ad_ios_id":null,"reserve_ad_ios_id":"","reserve_app_ad_ios_id":"","ad_duration":604800,"ad_cd_interval":604800}'
+# 正版微博信息流与详情页净化
+^https?:\/\/bootpreload\.uve\.weibo\.com\/v[12]\/ad\/preload url script-response-body https://raw.githubusercontent.com/cxze299/Cxze-QuanX/main/scripts/weibo/weibo.js
+^https?:\/\/sdkapp\.uve\.weibo\.com\/interface\/sdk\/sdkad\.php url script-response-body https://raw.githubusercontent.com/cxze299/Cxze-QuanX/main/scripts/weibo/weibo.js
+^https?:\/\/wbapp\.uve\.weibo\.com\/(?:preload\/get_ad|wbapplua\/wbpullad\.lua)\? url script-response-body https://raw.githubusercontent.com/cxze299/Cxze-QuanX/main/scripts/weibo/weibo.js
+^https?:\/\/api\.weibo\.cn\/2\/(?:cardlist|page|comments\/build_comments|container\/asyn|flowlist|flowpage|video\/tiny_stream_video_list|!\/huati\/discovery_home_bottom_channels|direct_messages\/user_list|messageflow\/notice|search\/container_timeline|search\/finder|searchall)\? url script-response-body https://raw.githubusercontent.com/cxze299/Cxze-QuanX/main/scripts/weibo/weibo.js
+^https?:\/\/api\.weibo\.cn\/2\/statuses\/(?:container_timeline(?:_hot|_topic|_topicpage|_unread)?|unread_hot_timeline|extend|show)\? url script-response-body https://raw.githubusercontent.com/cxze299/Cxze-QuanX/main/scripts/weibo/weibo.js
+^https?:\/\/api\.weibo\.cn\/2\/profile\/(?:container_timeline|dealatt|me|statuses\/tab|userinfo)\? url script-response-body https://raw.githubusercontent.com/cxze299/Cxze-QuanX/main/scripts/weibo/weibo.js

@@ -185,3 +185,14 @@ host-suffix, grazie.ai, AI
 host-suffix, grazie.aws.intellij.net, AI
 host-suffix, jetbrains.ai, AI
 host-suffix, makersuite.google.com, AI
+host-suffix, gateway.icloud.com, AI
+host-suffix, apple-relay.apple.com, AI
+host-suffix, apple-relay.fastly-edge.com, AI
+host-suffix, apple-relay.cloudflare.com, AI
+host-suffix, guzzoni.apple.com, AI
+host-suffix, cp4.cloudflare.com, AI
+host-suffix, gspe1-ssl.ls.apple.com, AI
+host-suffix, smoot.apple.com, AI
+host-suffix, apple-relay.akamaized.net, AI
+host-suffix, apple-relay.mask.apple-dns.net, AI
+host-suffix, api-siri-prod.apple.com, AI

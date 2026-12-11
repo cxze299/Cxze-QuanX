@@ -27,7 +27,7 @@ https://raw.githubusercontent.com/cxze299/Cxze-QuanX/main/Cxze.conf
    - `.github/workflows/sync-upstream.yml` 每天北京时间 **04:25** 自动运行 `tools/sync-upstream.ps1`，从上游同步并自动提交更新（也支持在 GitHub Actions 页面手动一键触发）。
 2. **全原生分流规则，0 解析器脚本开销**：
    - 所有上游规则（含 `ACL4SSR/ProxyGFWlist`、`fmz200/AI`、`AWAvenue`、`blackmatrix7`）在入库时已预编译为纯正 QX 原生语法并剔除个人白名单，无需 `opt-parser`。
-3. **22 个按 App 独立拆分的重写模块（动态启停 MitM）**：
+3. **33 个按 App 独立拆分的重写模块（动态启停 MitM）**：
    - 每个 App 的重写与精简 `hostname` 独立封装在 `rewrites/*.snippet` 中。在圈 X 界面关闭任意不常用的模块时，其对应的 MitM 域名也会同步停止 TLS 解密。
 4. **移动网络与 iOS 50MB 内存深度优化**：
    - **高耗电 CDN 剔除**：不解密 `*.googlevideo.com`、淘宝 `gw.alicdn.com`/`heic.alicdn.com`、美团 `img.meituan.net` 等大流量音视频/图片 CDN。
@@ -40,7 +40,7 @@ https://raw.githubusercontent.com/cxze299/Cxze-QuanX/main/Cxze.conf
 
 - `Cxze.conf`：主配置文件（已按实机 221 个已安装应用精准裁剪与定制）
 - `rules/`：预编译原生分流规则集，含定制的 `Direct_Apps`（群晖/Kimi/SteamCN/国内影音/网银）、`Finance`（汇丰/中银香港/ZA/PayPal/Wise/MetaMask）、`Social`（TG/X/IG/Threads/FB/WhatsApp/ProtonMail/Zoom）、`Steam`、`Microsoft`、`DevTools`（GitHub/Adobe/Obsidian/Tailscale/Termius）以及 `Lan`, `AdBlock`, `YouTube`, `AI`, `Google`, `Spotify`, `TikTok`, `Apple`, `WeChat`, `China`, `ProxyGFW` 等
-- `rewrites/`：22 个按 App 拆分的独立 `.snippet` 重写模块（未安装应用的重写默认关闭以省电省内存）
+- `rewrites/`：33 个按 App 拆分的独立 `.snippet` 重写模块（未安装应用的重写默认关闭以省电省内存）
 - `scripts/`：自托管的全部上游 JS 脚本与静态 Mock JSON
 - `icons/`：23 个 Koolson/Qure 高清彩色策略组图标
 - `tools/sync-upstream.ps1`：上游同步、格式转换与白名单剔除脚本
