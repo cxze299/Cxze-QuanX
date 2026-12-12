@@ -3931,6 +3931,7 @@ host, serveraddr.service.kugou.com, AdBlock
 host, shark-tracer.netease.com, AdBlock
 host, smartop-sdkapi-ipv6.jiguang.cn, AdBlock
 host, smartop-sdkapi.jiguang.cn, AdBlock
+host, sodefaultwordapi.paas.cmbchina.com, AdBlock
 host, sofire.baidu.com, AdBlock
 host, spider-tracker.xiaohongshu.com, AdBlock
 host, splashimgbssdl.yun.kugou.com, AdBlock
