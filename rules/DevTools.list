@@ -18,6 +18,17 @@ host-suffix, weibible.com, MainProxy
 user-agent, *WeDevote*, MainProxy
 host-suffix, chatboxai.app, MainProxy
 host-suffix, t3.gg, MainProxy
+host-suffix, t3.chat, MainProxy
+host-suffix, youversionapi.com, MainProxy
+host-suffix, fuyin.tv, MainProxy
+host-suffix, themoviedb.org, MainProxy
+host-suffix, tmdb.org, MainProxy
+host-suffix, thetvdb.com, MainProxy
+host-suffix, fanart.tv, MainProxy
+host-suffix, opensubtitles.org, MainProxy
+host-suffix, trakt.tv, MainProxy
+host-suffix, blackmagicdesign.com, MainProxy
+host-suffix, sony.net, MainProxy
 host-suffix, atom.io, MainProxy
 host-suffix, dependabot.com, MainProxy
 host-suffix, ghcr.io, MainProxy

@@ -1,0 +1,16 @@
+# 餐饮茶饮纯原生净化（瑞幸咖啡 / 麦当劳 / 肯德基 / 小蚕惠生活，0 JS 耗电，零图床 CDN）
+hostname = capi.lkcoffee.com, ecapi.lkcoffee.com, m.lkcoffee.com, api.mcd.cn, res.kfc.com.cn, gw.xiaocantech.com, web2.realtech-inc.com
+# 瑞幸咖啡
+^https?:\/\/capi\.lkcoffee\.com\/resource\/m\/sys\/app\/adposNew url reject
+^https?:\/\/(?:ec|c)api\.lkcoffee\.com\/resource\/m\/eorder\/product\/popAppTagProductList url reject-200
+^https?:\/\/m\.lkcoffee\.com\/ecapi\/resource\/m\/member\/exchange\/page url response-body \{.+\} response-body {"status":"SUCCESS"}
+^https?:\/\/m\.lkcoffee\.com\/capi\/resource\/m\/growUp\/main url response-body "popTitle":".+?" response-body "popTitle":""
+# 麦当劳
+^https?:\/\/api\.mcd\.cn\/bff\/portal\/(?:home\/splash|richpop) url reject-200
+# 肯德基
+^https?:\/\/res\.kfc\.com\.cn\/CRM\/kfcad\/apphome5\/apphome url reject-200
+^https?:\/\/res\.kfc\.com\.cn\/CRM\/kfcad\/apphome6\/\w+\.json\? url reject-dict
+^https?:\/\/res\.kfc\.com\.cn\/advertisement\/ url reject
+# 小蚕惠生活
+^https?:\/\/gw\.xiaocantech\.com\/rpc (?:Popup|Banner|BatchMatchPlacement|WaitClaimedPoints) url-and-header reject-dict
+^https?:\/\/web2\.realtech-inc\.com\/oss\/xc-app-assets\/configs\/common\/theme url reject-dict

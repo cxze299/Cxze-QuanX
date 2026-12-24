@@ -1,0 +1,21 @@
+# 大众点评与转转净化（已剔除裸 IP 与美团图床 CDN，复用自托管 zhuanzhuan.js）
+hostname = mapi.dianping.com, catdot.dianping.com, catfront.dianping.com, p.meituan.com, rms.meituan.com, www.dpfile.com, awp-assets.meituan.net, s3plus.meituan.net, app.zhuanzhuan.com
+# 大众点评（纯原生 0 JS）
+^https?:\/\/catdot\.dianping\.com\/broker-service\/hijack url reject
+^https?:\/\/mapi\.dianping\.com\/mapi\/operating\/(?:indexopsmodules|loadsplashconfig) url reject
+^https?:\/\/mapi\.dianping\.com\/mapi\/intelliindex url reject-dict
+^https?:\/\/mapi\.dianping\.com\/wdrpreload\/userprediction url reject
+^https?:\/\/mapi\.dianping\.com\/adshopping url reject
+^https?:\/\/p\.meituan\.com\/api\/privacy\/config url reject
+^https?:\/\/rms\.meituan\.com\/api\/v\d\/rmsmina\/c\/queryWechatAdvertisement url reject-dict
+^https?:\/\/www\.dpfile\.com\/app\/fecommonservice-lottie\/ugc-write-done\/media url reject
+^https?:\/\/www\.dpfile\.com\/picasso\/picasso-qa\/src\/AnswerList\/AnswerList-bundle url reject
+^https?:\/\/www\.dpfile\.com\/sc\/indexpromotion url reject
+^https?:\/\/catfront\.dianping\.com\/api\/metric\?v=\d&p=rn_gcbu_mrn-joy-poidetail url reject
+^https?:\/\/awp-assets\.meituan\.net\/hfe\/fep\/\w+\.json url reject
+^https?:\/\/s3plus\.meituan\.net\/ocean-blk-index\/index\/blk_conf url reject
+# 转转
+^https?:\/\/app\.zhuanzhuan\.com\/zzx\/transfer\/getConfigInfo url reject-dict
+^https?:\/\/app\.zhuanzhuan\.com\/zz\/transfer\/userred\?scene=homePage url reject-dict
+^https?:\/\/app\.zhuanzhuan\.com\/zz\/v\d\/zzinfoshow\/getchoicegoodsinfos url response-body infoData response-body random_body
+^https?:\/\/app\.zhuanzhuan\.com\/zz\/transfer\/getmyprofilev url script-response-body https://raw.githubusercontent.com/cxze299/Cxze-QuanX/main/scripts/applet/zhuanzhuan.js

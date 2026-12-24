@@ -1,5 +1,5 @@
 # 出行与办公纯原生净化（WPS / 飞猪 / 去哪儿 / 同程 / 驾考宝典 / 慢慢买，0 JS 耗电）
-hostname = ios.wps.cn, *.kingsoft-office-service.com, tiance.wps.cn, ovs-shopwindow-server*.wps.com, acs.m.taobao.com, qde.qunar.com, homefront.qunar.com, client.qunar.com, slugger.qunar.com, wx.17u.cn, tcmobileapi.17usoft.com, m.ly.com, mobileapi.ly.com, mobile-api2011.elong.com, mobilehotelapi.elong.com, *.kakamobi.cn, cheyouquan.kakamobi.com, mcbd.maiche.com, apapia-sqk.manmanbuy.com
+hostname = ios.wps.cn, *.kingsoft-office-service.com, tiance.wps.cn, ovs-shopwindow-server*.wps.com, acs.m.taobao.com, qde.qunar.com, homefront.qunar.com, client.qunar.com, slugger.qunar.com, wx.17u.cn, tcmobileapi.17usoft.com, m.ly.com, mobileapi.ly.com, mobile-api2011.elong.com, mobilehotelapi.elong.com, *.kakamobi.cn, cheyouquan.kakamobi.com, mcbd.maiche.com, apapia-sqk.manmanbuy.com, cloud.189.cn, zt-app.go189.cn, appkefu.189.cn, portal.zjzwfw.gov.cn, learn.chaoxing.com, list-app-m.i4.cn
 # WPS Office
 ^https?:\/\/ios\.wps\.cn\/ad-statistics-service url reject
 ^https?:\/\/\w+\.kingsoft-office-service\.com\/ad url reject-200
@@ -40,3 +40,13 @@ hostname = ios.wps.cn, *.kingsoft-office-service.com, tiance.wps.cn, ovs-shopwin
 ^https?:\/\/mcbd\.maiche\.com\/api\/open\/v\d\/jiakao-business\/get-naben-advert url reject-dict
 # 慢慢买
 ^https?:\/\/apapia-sqk\.manmanbuy\.com\/index_json\.ashx$ url reject-dict
+# 中国电信
+^https?:\/\/cloud\.189\.cn\/include\/splash\/ url reject
+^https?:\/\/zt-app\.go189\.cn\/zt-app\/welcome\/.*?Animation url reject-img
+^https?:\/\/appkefu\.189\.cn(:\d+)?\/query\/myWallet\/ url reject-dict
+# 浙里办（仅拦截开屏图接口，不影响政务办理）
+^https?:\/\/portal\.zjzwfw\.gov\.cn\/app_api\/appHome\/selectStartPic url reject-200
+# 学习通
+^https?:\/\/learn\.chaoxing\.com\/apis\/service\/appConfig\? url reject
+# 爱思全能版
+^https?:\/\/list-app-m\.i4\.cn\/(?:adclickcb|getHotSearchList|getopfstadinfo)\.xhtml url reject

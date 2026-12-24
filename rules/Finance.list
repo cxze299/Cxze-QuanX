@@ -15,6 +15,10 @@ host-suffix, infura.io, Finance
 host-suffix, alchemy.com, Finance
 host-suffix, etherscan.io, Finance
 host-suffix, coingecko.com, Finance
+host-suffix, octopuscards.com, Finance
+host-suffix, cslmobile.com, Finance
+host-suffix, hkcsl.com, Finance
+host-suffix, mtr.com.hk, Finance
 host-suffix, account-paypal.info, Finance
 host-suffix, account-paypal.net, Finance
 host-suffix, account-paypal.org, Finance

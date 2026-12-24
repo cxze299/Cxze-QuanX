@@ -164,6 +164,7 @@ $scripts = @{
   "scripts/jd/jingdong.js"                   = "https://raw.githubusercontent.com/fmz200/wool_scripts/main/Scripts/jingdong/jingdong.js"
   "scripts/cainiao/cainiao.js"               = "https://raw.githubusercontent.com/zirawell/R-Store/main/Res/Scripts/AntiAd/cainiao.js"
   "scripts/netease/163youdao.js"             = "https://raw.githubusercontent.com/zirawell/R-Store/main/Res/Scripts/AntiAd/163youdao.js"
+  "scripts/quark/quark.js"                   = "https://raw.githubusercontent.com/zirawell/R-Store/main/Res/Scripts/AntiAd/quark.js"
 }
 foreach ($kv in $scripts.GetEnumerator()) {
   Download-Asset $kv.Value $kv.Key
@@ -349,7 +350,11 @@ $whitelist = @(
   "alt4-mtalk.google.com", "alt5-mtalk.google.com", "alt6-mtalk.google.com",
   "alt7-mtalk.google.com", "alt8-mtalk.google.com", "fairplay.l.qq.com",
   "livew.l.qq.com", "vd.l.qq.com", "vi.l.qq.com", "analytics.strava.com",
-  "msg.umeng.com", "msg.umengcloud.com"
+  "msg.umeng.com", "msg.umengcloud.com",
+  "zj96596.com", "uuremote.com", "day.app", "hzmetro.com", "dtdream.com",
+  "msmartlife.com", "maimemo.com", "mubu.com", "95fenapp.com", "xiaocantech.com",
+  "realtech-inc.com", "alltuu.com", "baibaoshu.net", "baibaoshu.com", "jdbible.com",
+  "dji.com", "djicdn.com", "eufylife.com", "anker.com", "igpsport.com", "usmile.com"
 )
 foreach ($ul in (Fetch-Lines "https://raw.githubusercontent.com/ddgksf2013/Filter/master/Unbreak.list")) {
   $trimmed = $ul.Trim()
@@ -539,7 +544,32 @@ $adLocalCustom = @(
   "HOST-SUFFIX, ad.3.cn, AdBlock",
   "HOST-SUFFIX, jd.c-ptsp.com.cn, AdBlock",
   "HOST, dns.jd.com, AdBlock",
-  "IP-CIDR, 101.124.19.122/32, AdBlock"
+  "IP-CIDR, 101.124.19.122/32, AdBlock",
+  "HOST, ma-adx.ctrip.com, AdBlock",
+  "HOST-SUFFIX, cupid.iqiyi.com, AdBlock",
+  "HOST, t7z.cupid.iqiyi.com, AdBlock",
+  "HOST, t7z.cupid.ptqy.gitv.tv, AdBlock",
+  "HOST-SUFFIX, ad.m.iqiyi.com, AdBlock",
+  "HOST-SUFFIX, afp.iqiyi.com, AdBlock",
+  "HOST-SUFFIX, api.cupid.iqiyi.com, AdBlock",
+  "HOST-SUFFIX, api.cupid.qiyi.com, AdBlock",
+  "HOST-SUFFIX, cloudpush.iqiyi.com, AdBlock",
+  "HOST-SUFFIX, gamecenter.iqiyi.com, AdBlock",
+  "HOST-SUFFIX, mbdlog.iqiyi.com, AdBlock",
+  "HOST-SUFFIX, msg.iqiyi.com, AdBlock",
+  "HOST-SUFFIX, msg.video.qiyi.com, AdBlock",
+  "HOST-SUFFIX, msg2.video.qiyi.com, AdBlock",
+  "HOST, iqiyim.adtrack.enlightent.cn, AdBlock",
+  "HOST, ef-dongfeng.tanx.com, AdBlock",
+  "HOST-SUFFIX, da.mgtv.com, AdBlock",
+  "HOST-SUFFIX, cmop.mgtv.com, AdBlock",
+  "HOST, dflow.bz.mgtv.com, AdBlock",
+  "HOST, encounter.bz.mgtv.com, AdBlock",
+  "HOST, floor.bz.mgtv.com, AdBlock",
+  "HOST, layer.bz.mgtv.com, AdBlock",
+  "HOST, mob.bz.mgtv.com, AdBlock",
+  "HOST, rc-topic-api.bz.mgtv.com, AdBlock",
+  "HOST, vip.bz.mgtv.com, AdBlock"
 )
 $adRules = ConvertTo-QxRules ($adLocalCustom + $adRaw) "AdBlock" $whitelist
 Write-RuleFile "rules/AdBlock.list" "# Merged AdBlock + PCDN + HTTPDNS (personal whitelist excluded)" $adRules
@@ -581,7 +611,38 @@ $directAppsCustom = @(
   "HOST-SUFFIX, chaoxing.com, direct",
   "HOST-SUFFIX, zhihuishu.com, direct",
   "HOST-SUFFIX, zerotier.com, direct",
-  "HOST-SUFFIX, rustdesk.com, direct"
+  "HOST-SUFFIX, rustdesk.com, direct",
+  "HOST-SUFFIX, zj96596.com, direct",
+  "HOST-SUFFIX, uuremote.com, direct",
+  "HOST-SUFFIX, day.app, direct",
+  "HOST-SUFFIX, hzmetro.com, direct",
+  "HOST-SUFFIX, dtdream.com, direct",
+  "HOST-SUFFIX, mi.com, direct",
+  "HOST-SUFFIX, xiaomi.com, direct",
+  "HOST-SUFFIX, xiaomi.net, direct",
+  "HOST-SUFFIX, mi-img.com, direct",
+  "HOST-SUFFIX, miot-spec.org, direct",
+  "HOST-SUFFIX, msmartlife.com, direct",
+  "HOST-SUFFIX, dji.com, direct",
+  "HOST-SUFFIX, djicdn.com, direct",
+  "HOST-SUFFIX, skypixel.com, direct",
+  "HOST-SUFFIX, eufylife.com, direct",
+  "HOST-SUFFIX, anker.com, direct",
+  "HOST-SUFFIX, usmile.com, direct",
+  "HOST-SUFFIX, tailg.com.cn, direct",
+  "HOST-SUFFIX, igpsport.com, direct",
+  "HOST-SUFFIX, maimemo.com, direct",
+  "HOST-SUFFIX, mubu.com, direct",
+  "HOST-SUFFIX, xiaoe-tech.com, direct",
+  "HOST-SUFFIX, xiaoeknow.com, direct",
+  "HOST-SUFFIX, wakeup.fun, direct",
+  "HOST-SUFFIX, alltuu.com, direct",
+  "HOST-SUFFIX, 95fenapp.com, direct",
+  "HOST-SUFFIX, xiaocantech.com, direct",
+  "HOST-SUFFIX, realtech-inc.com, direct",
+  "HOST-SUFFIX, baibaoshu.net, direct",
+  "HOST-SUFFIX, baibaoshu.com, direct",
+  "HOST-SUFFIX, jdbible.com, direct"
 )
 $directAppsRules = ConvertTo-QxRules ($directAppsCustom + $directAppsRaw) "direct"
 Write-RuleFile "rules/Direct_Apps.list" "# Direct Apps (Synology / SteamCN / BiliBili / ChinaMedia / Kimi / CN Banks & Tools)" $directAppsRules
@@ -604,7 +665,11 @@ $financeCustom = @(
   "HOST-SUFFIX, infura.io, Finance",
   "HOST-SUFFIX, alchemy.com, Finance",
   "HOST-SUFFIX, etherscan.io, Finance",
-  "HOST-SUFFIX, coingecko.com, Finance"
+  "HOST-SUFFIX, coingecko.com, Finance",
+  "HOST-SUFFIX, octopuscards.com, Finance",
+  "HOST-SUFFIX, cslmobile.com, Finance",
+  "HOST-SUFFIX, hkcsl.com, Finance",
+  "HOST-SUFFIX, mtr.com.hk, Finance"
 )
 $financeRules = ConvertTo-QxRules ($financeCustom + $financeRaw) "Finance"
 Write-RuleFile "rules/Finance.list" "# Cross-border Finance & HK Banks (PayPal / Wise / HSBC / BOCHK / ZA / Octopus / MetaMask)" $financeRules
@@ -652,7 +717,18 @@ $devCustom = @(
   "HOST-SUFFIX, weibible.com, MainProxy",
   "USER-AGENT, *WeDevote*, MainProxy",
   "HOST-SUFFIX, chatboxai.app, MainProxy",
-  "HOST-SUFFIX, t3.gg, MainProxy"
+  "HOST-SUFFIX, t3.gg, MainProxy",
+  "HOST-SUFFIX, t3.chat, MainProxy",
+  "HOST-SUFFIX, youversionapi.com, MainProxy",
+  "HOST-SUFFIX, fuyin.tv, MainProxy",
+  "HOST-SUFFIX, themoviedb.org, MainProxy",
+  "HOST-SUFFIX, tmdb.org, MainProxy",
+  "HOST-SUFFIX, thetvdb.com, MainProxy",
+  "HOST-SUFFIX, fanart.tv, MainProxy",
+  "HOST-SUFFIX, opensubtitles.org, MainProxy",
+  "HOST-SUFFIX, trakt.tv, MainProxy",
+  "HOST-SUFFIX, blackmagicdesign.com, MainProxy",
+  "HOST-SUFFIX, sony.net, MainProxy"
 )
 $devRules = ConvertTo-QxRules ($devCustom + $devRaw) "MainProxy"
 Write-RuleFile "rules/DevTools.list" "# Overseas Dev & Productivity Tools (GitHub / Adobe / Obsidian / Termius / Tailscale / Brave / Bible)" $devRules

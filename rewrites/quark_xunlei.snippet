@@ -1,0 +1,9 @@
+# 夸克网盘与迅雷净化（iKeLee quark.js + 迅雷原生去广告）
+hostname = huichuan.sm.cn, stars.shuqireader.com, open-cms-api.quark.cn, open-cms-api.uc.cn, images.client.vip.xunlei.com, api-shoulei-ssl.xunlei.com
+# 夸克网盘
+^https?:\/\/huichuan\.sm\.cn\/nativead url reject
+^https?:\/\/stars\.shuqireader\.com\/kkios\/render\/load\/resource\/appConfig url reject-dict
+^https?:\/\/open-cms-api\.(?:uc|quark)\.cn\/open-cms url script-response-body https://raw.githubusercontent.com/cxze299/Cxze-QuanX/main/scripts/quark/quark.js
+# 迅雷
+^https?:\/\/images\.client\.vip\.xunlei\.com(?:\/.+)?\/advert\/ url reject-200
+^https?:\/\/api-shoulei-ssl\.xunlei\.com\/flowhub\/v\d\/slots:batchGet url reject-200

@@ -1,0 +1,18 @@
+# 淘宝闪购(饿了么)、盒马与一淘净化（已剔除图床 CDN，复用自托管 freshippo.js）
+hostname = amdc.m.ele.me, nr-op.elemecdn.com, acs.m.taobao.com, acs-m.freshippo.com, trade-acs.m.taobao.com
+# 淘宝闪购 (饿了么)
+^https?:\/\/amdc\.m\.ele\.me\/amdc\/mobileDispatch url reject-dict
+^https?:\/\/nr-op\.elemecdn\.com\/eleme\/transformer\/templates\/\w_eleme_home_yolo_popup url reject
+# 一淘
+^https?:\/\/acs\.m\.taobao\.com\/gw\/mtop\.etao\.noah\.query\/.+tao_splash url reject
+^https?:\/\/acs\.m\.taobao\.com\/gw\/mtop\.alimama\.etao\.config\.query\/.+?etao_advertise url reject
+# 盒马
+^https?:\/\/acs(?:\.|-)m\.(?:taobao|freshippo)\.com\/gw\/mtop\.alibaba\.emas\.publish\.update\.get url reject-dict
+^https?:\/\/acs(?:\.|-)m\.(?:taobao|freshippo)\.com\/gw\/mtop\.wdk\.hippotown\.tabbar\.info url reject
+^https?:\/\/acs(?:\.|-)m\.(?:taobao|freshippo)\.com\/gw\/mtop\.wdk\.sg\.querysinglescene url reject-dict
+^https?:\/\/acs(?:\.|-)m\.(?:taobao|freshippo)\.com\/gw\/mtop\.wdk\.render\.querysinglepage url reject-200
+^https?:\/\/acs(?:\.|-)m\.(?:taobao|freshippo)\.com\/gw\/mtop\.wdk\.fc\.recommend\.feedscommondservice url reject-dict
+^https?:\/\/acs(?:\.|-)m\.(?:taobao|freshippo)\.com\/gw\/mtop\.wdk\.crm\.platform\.ma\.recommend url reject-dict
+^https?:\/\/acs(?:\.|-)m\.(?:taobao|freshippo)\.com\/gw\/mtop\.wdk\.mimir\.recommend(?!\.hgitems) url reject-dict
+^https?:\/\/acs(?:\.|-)m\.(?:taobao|freshippo)\.com\/gw\/mtop\.wdk\.render\.query(?:indexpage|mypage|tabfeedstream) url script-response-body https://raw.githubusercontent.com/cxze299/Cxze-QuanX/main/scripts/applet/freshippo.js
+^https?:\/\/trade-acs\.m\.taobao\.com\/gw\/mtop\.trade\.query\.bag url script-response-body https://raw.githubusercontent.com/cxze299/Cxze-QuanX/main/scripts/applet/freshippo.js
