@@ -283,7 +283,28 @@ $gfwCustom = @(
   "HOST-SUFFIX, cdnutc.cc, MainProxy",
   "HOST-SUFFIX, cdnutc.me, MainProxy",
   "HOST-SUFFIX, cdngwc.net, MainProxy",
-  "HOST-SUFFIX, cdngwc.club, MainProxy"
+  "HOST-SUFFIX, cdngwc.club, MainProxy",
+  "HOST-SUFFIX, missav.ws, MainProxy",
+  "HOST-SUFFIX, missav.ai, MainProxy",
+  "HOST-SUFFIX, missav.live, MainProxy",
+  "HOST-SUFFIX, jable.tv, MainProxy",
+  "HOST-SUFFIX, javdb.com, MainProxy",
+  "HOST-SUFFIX, javbus.com, MainProxy",
+  "HOST-SUFFIX, supjav.com, MainProxy",
+  "HOST-SUFFIX, netflav.com, MainProxy",
+  "HOST-SUFFIX, njav.tv, MainProxy",
+  "HOST-SUFFIX, javday.tv, MainProxy",
+  "HOST-SUFFIX, hanime1.me, MainProxy",
+  "HOST-SUFFIX, rou.video, MainProxy",
+  "HOST-SUFFIX, rouman5.com, MainProxy",
+  "HOST-SUFFIX, wnacg.com, MainProxy",
+  "HOST-SUFFIX, wnacg.org, MainProxy",
+  "HOST-SUFFIX, manhuapica.com, MainProxy",
+  "HOST-SUFFIX, hitomi.la, MainProxy",
+  "HOST-SUFFIX, spankbang.com, MainProxy",
+  "HOST-SUFFIX, eporner.com, MainProxy",
+  "HOST-SUFFIX, avple.tv, MainProxy",
+  "HOST-SUFFIX, xchina.co, MainProxy"
 )
 $gfwRules = ConvertTo-QxRules ($gfwCustom + $gfwRaw) "MainProxy"
 Write-RuleFile "rules/ProxyGFW.list" "# GFWList (ACL4SSR + 18comic/JMComic mirrors pre-compiled to QX native)" $gfwRules
@@ -660,7 +681,32 @@ $adLocalCustom = @(
   "HOST-SUFFIX, popads.net, AdBlock",
   "HOST-SUFFIX, popcash.net, AdBlock",
   "HOST-SUFFIX, trafficjunky.net, AdBlock",
-  "HOST-SUFFIX, trafficjunky.com, AdBlock"
+  "HOST-SUFFIX, trafficjunky.com, AdBlock",
+  "HOST-SUFFIX, trafficfactory.biz, AdBlock",
+  "HOST-SUFFIX, clickadu.com, AdBlock",
+  "HOST-SUFFIX, clckadu.com, AdBlock",
+  "HOST-SUFFIX, clickaine.com, AdBlock",
+  "HOST-SUFFIX, propellerads.com, AdBlock",
+  "HOST-SUFFIX, adspyglass.com, AdBlock",
+  "HOST-SUFFIX, asg.vidcdn.net, AdBlock",
+  "HOST-SUFFIX, hilltopads.net, AdBlock",
+  "HOST-SUFFIX, hilltopads.com, AdBlock",
+  "HOST-SUFFIX, eroadvertising.com, AdBlock",
+  "HOST-SUFFIX, ero-advertising.com, AdBlock",
+  "HOST-SUFFIX, plugrush.com, AdBlock",
+  "HOST-SUFFIX, adxpansion.com, AdBlock",
+  "HOST-SUFFIX, xlivrdr.com, AdBlock",
+  "HOST-SUFFIX, xlviirdr.com, AdBlock",
+  "HOST-SUFFIX, myavlive.com, AdBlock",
+  "HOST-SUFFIX, rmhfrtnd.com, AdBlock",
+  "HOST-SUFFIX, adxadserv.com, AdBlock",
+  "HOST-SUFFIX, rtmark.net, AdBlock",
+  "HOST-SUFFIX, holmesmind.com, AdBlock",
+  "HOST-SUFFIX, adsterra.com, AdBlock",
+  "HOST-SUFFIX, highperformanceformat.com, AdBlock",
+  "HOST-SUFFIX, profitablecpmrate.com, AdBlock",
+  "HOST-SUFFIX, bngpt.com, AdBlock",
+  "HOST-SUFFIX, bcprm.com, AdBlock"
 )
 $adRules = ConvertTo-QxRules ($adLocalCustom + $adRaw) "AdBlock" $whitelist
 Write-RuleFile "rules/AdBlock.list" "# Merged AdBlock + PCDN + HTTPDNS (personal whitelist excluded)" $adRules
