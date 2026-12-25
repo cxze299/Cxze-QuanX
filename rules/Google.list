@@ -718,3 +718,8 @@ host-suffix, youtube-nocookie.com, Google
 host-suffix, youtube.com, Google
 host-suffix, yt.be, Google
 host-suffix, ytimg.com, Google
+host-suffix, earth.google.com, Google
+host-suffix, kh.google.com, Google
+host-suffix, khm.google.com, Google
+host-suffix, khmdb.google.com, Google
+host-suffix, fitness.googleapis.com, Google

@@ -1,0 +1,18 @@
+# > 海外网站与海外应用增强净化（C 原生 302 / jsonjq / 本地 0-RTT 外链直跳，零轮询零证书固定冲突）
+
+# 1. Google 搜索与地图 .cn 毫秒级直跳全球站（不解密 www.google.com，零验证码风险）
+^https?:\/\/(www\.)?(g|google)\.cn\/?(.*)$ url 302 https://www.google.com/$3
+^https?:\/\/(ditu|maps)\.google\.cn\/?(.*)$ url 302 https://maps.google.com/$2
+
+# 2. Instagram / Threads / Facebook / Reddit 外链中转页本地 0-RTT 秒跳直达并剥离跟踪参数
+^https?:\/\/(?:l\.instagram\.com|l\.threads\.(?:net|com)|l(?:m)?\.facebook\.com|out\.reddit\.com)\/[^\s]*[?&](?:u|url)=https?(?:%3A%2F%2F|%3a%2f%2f|:\/\/)[^\s]+ url script-analyze-echo-response https://raw.githubusercontent.com/cxze299/Cxze-QuanX/main/scripts/cleaner/link_unwrap.js
+
+# 3. Reddit 信息流/评论区去广告与解除 NSFW 遮罩（纯 C 原生 jsonjq，0 JS 内存开销）
+^https?:\/\/(?:www|sh)\.reddit\.com\/svc\/shreddit\/(?:ads|events) url reject-200
+^https?:\/\/gql(-fed)?\.reddit\.com url jsonjq-response-body 'walk(if type == "object" then (if .isNsfw == true then .isNsfw = false else . end) | (if .isNsfwMediaBlocked == true then .isNsfwMediaBlocked = false else . end) | (if .isNsfwContentShown == false then .isNsfwContentShown = true else . end) | (if (.commentsPageAds | type == "array") then (.commentsPageAds = []) else . end) | (if ((.node | type == "object") and (.node.cells | type == "array") and (.node.cells | any(.__typename? == "AdMetadataCell" or .isAdPost? == true))) then empty else . end) | (if (.node | type == "object") and (.node.adPayload | type == "object") then empty else . end) | (if .__typename == "AdPost" then empty else . end) else . end)'
+
+# 4. Pinterest 瀑布流与相关推荐去推广（纯 C 原生 jsonjq，0 JS 内存开销）
+^https:\/\/api\.pinterest\.com\/v\d\/feeds\/home\/\? url jsonjq-response-body '.data |= map(select(.is_promoted == false or .is_promoted == "false"))'
+^https:\/\/api\.pinterest\.com\/v\d\/pins\/\d+\/related\/modules\/\? url jsonjq-response-body '.data |= map(select(.is_promoted == false or .is_promoted == "false"))'
+
+hostname = g.cn, www.g.cn, google.cn, www.google.cn, ditu.google.cn, maps.google.cn, l.instagram.com, l.threads.net, l.threads.com, l.facebook.com, lm.facebook.com, out.reddit.com, gql.reddit.com, gql-fed.reddit.com, www.reddit.com, sh.reddit.com, api.pinterest.com

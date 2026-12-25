@@ -651,8 +651,6 @@ host, h5.analytics.126.net, AdBlock
 host, h5.hpplay.com.cn, AdBlock
 host, hanlanad.com, AdBlock
 host, hc-ssp.sm.cn, AdBlock
-host, heads-ak.spotify.com.edgesuite.net, AdBlock
-host, heads-fa.spotify.com, AdBlock
 host, hexagon-analytics.com, AdBlock
 host, hlog.bigda.com, AdBlock
 host, hm.baidu.com, AdBlock
@@ -1329,7 +1327,6 @@ host, advertising.apple.com, AdBlock
 host, apple.comscoreresearch.com, AdBlock
 host, banners.itunes.apple.com, AdBlock
 host, iadworkbench.apple.com, AdBlock
-host, launch.apple.com, AdBlock
 host, metrics.apple.com, AdBlock
 host, qwapi.apple.com, AdBlock
 host, webproxy-advp.iad-apple.com, AdBlock
@@ -1702,7 +1699,6 @@ host-suffix, mobile-pubt.ele.me, AdBlock
 host-suffix, newton-api.ele.me, AdBlock
 host-suffix, facebookma.cn, AdBlock
 host-suffix, atdmt.com, AdBlock
-host-suffix, staticxx.facebook.com, AdBlock
 host, i-lq.snssdk.com, AdBlock
 host, is-lq.snssdk.com, AdBlock
 host, ug-sinfonlinea.bytedance.com, AdBlock
@@ -2134,7 +2130,6 @@ host-suffix, traffic.mogujie.com, AdBlock
 host-suffix, pub.mop.com, AdBlock
 host-suffix, union.mop.com, AdBlock
 host-suffix, c.msn.com.cn, AdBlock
-host-suffix, crl.microsoft.com, AdBlock
 host-suffix, ieonline.microsoft.com, AdBlock
 host-suffix, rad.microsoft.com, AdBlock
 host-suffix, watson.microsoft.com, AdBlock
@@ -2543,7 +2538,6 @@ host-suffix, d.turn.com, AdBlock
 host-suffix, ads-twitter.com, AdBlock
 host-suffix, p.twitter.com, AdBlock
 host-suffix, scribe.twitter.com, AdBlock
-host-suffix, syndication.twitter.com, AdBlock
 host-suffix, syndication-o.twitter.com, AdBlock
 host-suffix, urls.api.twitter.com, AdBlock
 host-suffix, adjust.com, AdBlock
@@ -3929,7 +3923,6 @@ host, richmanmain.ksedt.com, AdBlock
 host, richmanrules.ksedt.com, AdBlock
 host, rmonitor.qq.com, AdBlock
 host, rprain.bz.mgtv.com, AdBlock
-host, s.youtube.com, AdBlock
 host, s3a.pstatp.com, AdBlock
 host, sdfp.snssdk.com, AdBlock
 host, sdk.tianmu.mobi, AdBlock
@@ -4082,7 +4075,6 @@ host-suffix, gen.alicdn.com, AdBlock
 host-suffix, gentags.net, AdBlock
 host-suffix, ggmmqq.com, AdBlock
 host-suffix, gma.alicdn.com, AdBlock
-host-suffix, graph.facebook.com, AdBlock
 host-suffix, gw5.push.mcp.weibo.cn, AdBlock
 host-suffix, gw6.push.mcp.weibo.cn, AdBlock
 host-suffix, hiaiabc.com, AdBlock
@@ -4104,7 +4096,6 @@ host-suffix, jqmt.qq.com, AdBlock
 host-suffix, jsqmt.qq.com, AdBlock
 host-suffix, kgstaticdlbssdlbig.tx.kugou.com, AdBlock
 host-suffix, kuaishouzt.com, AdBlock
-host-suffix, l.google.com, AdBlock
 host-suffix, l.qq.com, AdBlock
 host-suffix, l.youku.com, AdBlock
 host-suffix, legopic2-dk.tdnsv6.com, AdBlock
@@ -4529,7 +4520,6 @@ host, ads.viber.com, AdBlock
 host, ads-d.viber.com, AdBlock
 host, ads.aws.viber.com, AdBlock
 host, adbs.ximalaya.com, AdBlock
-host, 118.89.204.198, AdBlock
 host, apppv.zol.com.cn, AdBlock
 host, pvnapp.zol.com.cn, AdBlock
 HOST-SUFFIX, clickadu.com, AdBlock
@@ -4551,3 +4541,28 @@ HOST-SUFFIX, highperformanceformat.com, AdBlock
 HOST-SUFFIX, profitablecpmrate.com, AdBlock
 HOST-SUFFIX, bngpt.com, AdBlock
 HOST-SUFFIX, bcprm.com, AdBlock
+host-suffix, taboola.com, AdBlock
+host-suffix, taboolasyndication.com, AdBlock
+host-suffix, indexww.com, AdBlock
+host-suffix, chartbeat.com, AdBlock
+host-suffix, chartbeat.net, AdBlock
+host-suffix, revcontent.com, AdBlock
+host-suffix, vungle.com, AdBlock
+host-suffix, ads.x.com, AdBlock
+host-suffix, ads-api.x.com, AdBlock
+host-suffix, analytics.x.com, AdBlock
+host-suffix, ads.tiktok.com, AdBlock
+host-suffix, ads-api.tiktok.com, AdBlock
+host-suffix, ads-sg.tiktok.com, AdBlock
+host-suffix, ads-us.tiktok.com, AdBlock
+host-suffix, analytics-sg.tiktok.com, AdBlock
+host-suffix, log.byteoversea.com, AdBlock
+host-suffix, mon.byteoversea.com, AdBlock
+host-suffix, rtlog.byteoversea.com, AdBlock
+host-suffix, ads.reddit.com, AdBlock
+host-suffix, d.reddit.com, AdBlock
+host-suffix, w3-reporting.reddit.com, AdBlock
+host-suffix, ads.pinterest.com, AdBlock
+host-suffix, trk.pinterest.com, AdBlock
+host-suffix, ct.pinterest.com, AdBlock
+host-suffix, gliacloud.com, AdBlock

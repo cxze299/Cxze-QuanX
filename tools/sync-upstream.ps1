@@ -1,6 +1,7 @@
 ﻿#!/usr/bin/env pwsh
 $ErrorActionPreference = 'Stop'
 $ProgressPreference = 'SilentlyContinue'
+[Net.ServicePointManager]::SecurityProtocol = [Net.SecurityProtocolType]::Tls12
 
 $repoRoot = Split-Path -Parent $PSScriptRoot
 $utf8NoBom = [System.Text.UTF8Encoding]::new($false)
@@ -14,33 +15,45 @@ function Ensure-Dir([string]$path) {
 function Download-Asset([string]$url, [string]$relPath) {
   $dest = Join-Path $repoRoot $relPath
   Ensure-Dir (Split-Path -Parent $dest)
-  try {
-    $tmp = "$dest.tmp"
-    Invoke-WebRequest -Uri $url -OutFile $tmp -UseBasicParsing -TimeoutSec 25
-    $len = (Get-Item $tmp).Length
-    if ($len -lt 10) {
-      Remove-Item $tmp -Force -ErrorAction SilentlyContinue
-      throw "Empty file ($len bytes)"
+  $lastErr = $null
+  for ($attempt = 1; $attempt -le 2; $attempt++) {
+    try {
+      $tmp = "$dest.tmp"
+      Invoke-WebRequest -Uri $url -OutFile $tmp -UseBasicParsing -TimeoutSec 25
+      $len = (Get-Item $tmp).Length
+      if ($len -lt 10) {
+        Remove-Item $tmp -Force -ErrorAction SilentlyContinue
+        throw "Empty file ($len bytes)"
+      }
+      Move-Item -Path $tmp -Destination $dest -Force
+      Write-Host "[OK] $relPath ($len B)"
+      return
+    } catch {
+      $lastErr = $_
+      if ($attempt -lt 2) { Start-Sleep -Milliseconds 400 }
     }
-    Move-Item -Path $tmp -Destination $dest -Force
-    Write-Host "[OK] $relPath ($len B)"
-  } catch {
-    if (Test-Path $dest) {
-      Write-Warning "[WARN] Skip updating $relPath (keep existing local copy): $($_.Exception.Message)"
-    } else {
-      throw "Failed initial download $url -> $relPath : $($_.Exception.Message)"
-    }
+  }
+  if (Test-Path $dest) {
+    Write-Warning "[WARN] Skip updating $relPath (keep existing local copy): $($lastErr.Exception.Message)"
+  } else {
+    throw "Failed initial download $url -> $relPath : $($lastErr.Exception.Message)"
   }
 }
 
 function Fetch-Lines([string]$url) {
-  try {
-    $content = (Invoke-WebRequest -Uri $url -UseBasicParsing -TimeoutSec 25).Content
-    return ($content -split "`r?`n")
-  } catch {
-    Write-Warning "[WARN] Failed to fetch $url : $($_.Exception.Message)"
-    return @()
+  for ($attempt = 1; $attempt -le 2; $attempt++) {
+    try {
+      $content = (Invoke-WebRequest -Uri $url -UseBasicParsing -TimeoutSec 25).Content
+      return ($content -split "`r?`n")
+    } catch {
+      if ($attempt -lt 2) {
+        Start-Sleep -Milliseconds 400
+      } else {
+        Write-Warning "[WARN] Failed to fetch $url : $($_.Exception.Message)"
+      }
+    }
   }
+  return @()
 }
 
 function ConvertTo-QxRules([string[]]$rawLines, [string]$policyName, [string[]]$excludeDomains = @()) {
@@ -78,7 +91,9 @@ function ConvertTo-QxRules([string[]]$rawLines, [string]$policyName, [string[]]$
     if ($val -eq '') { continue }
     if ($excludeSet.Contains($val)) { continue }
 
-    if ($qxType -in @("ip-cidr", "ip6-cidr", "ip-asn")) {
+    if ($qxType -eq "host" -and $val -match '^\d{1,3}(\.\d{1,3}){3}$') {
+      $formatted = "ip-cidr, $val/32, $policyName, no-resolve"
+    } elseif ($qxType -in @("ip-cidr", "ip6-cidr", "ip-asn")) {
       $formatted = "$qxType, $val, $policyName, no-resolve"
     } else {
       $formatted = "$qxType, $val, $policyName"
@@ -90,15 +105,38 @@ function ConvertTo-QxRules([string[]]$rawLines, [string]$policyName, [string[]]$
   return $out
 }
 
-function Write-RuleFile([string]$relPath, [string]$header, [string[]]$rules) {
+function Write-RuleFile([string]$relPath, [string]$header, [string[]]$rules, [string[]]$excludeDomains = @()) {
   $dest = Join-Path $repoRoot $relPath
   if ($rules.Count -eq 0 -and (Test-Path $dest)) {
     Write-Warning "[WARN] 0 rules merged for $relPath, keeping existing file."
     return
   }
-  $text = ($header.TrimEnd() + "`n" + ($rules -join "`n") + "`n")
+  $finalRules = $rules
+  if (Test-Path $dest) {
+    $existingLines = [System.IO.File]::ReadAllLines($dest, $utf8NoBom) | Where-Object { $_ -ne '' -and -not $_.StartsWith('#') }
+    if ($existingLines.Count -gt 50 -and $rules.Count -lt [int]($existingLines.Count * 0.8)) {
+      Write-Warning "[WARN] Upstream fetch partial ($($rules.Count) < 80% of $($existingLines.Count)) for $relPath; merging with existing rules safely."
+      $excludeSet = [System.Collections.Generic.HashSet[string]]::new([StringComparer]::OrdinalIgnoreCase)
+      foreach ($d in $excludeDomains) { [void]$excludeSet.Add($d) }
+      $seen = [System.Collections.Generic.HashSet[string]]::new([StringComparer]::OrdinalIgnoreCase)
+      $merged = [System.Collections.Generic.List[string]]::new()
+      foreach ($line in ($rules + $existingLines)) {
+        $parts = $line -split ','
+        if ($parts.Count -ge 2) {
+          $val = $parts[1].Trim()
+          if ($excludeSet.Contains($val)) { continue }
+          if ($parts[0].Trim().ToLowerInvariant() -eq "host" -and $val -match '^\d{1,3}(\.\d{1,3}){3}$') {
+            $line = "ip-cidr, $val/32, $($parts[2].Trim()), no-resolve"
+          }
+        }
+        if ($seen.Add($line.Trim())) { $merged.Add($line.Trim()) }
+      }
+      $finalRules = $merged.ToArray()
+    }
+  }
+  $text = ($header.TrimEnd() + "`n" + ($finalRules -join "`n") + "`n")
   [System.IO.File]::WriteAllText($dest, $text, $utf8NoBom)
-  Write-Host "[RULE] $relPath -> $($rules.Count) rules"
+  Write-Host "[RULE] $relPath -> $($finalRules.Count) rules"
 }
 
 # 1. Sync Koolson/Qure icons
@@ -249,12 +287,30 @@ $multiRuleSources = @{
   }
 }
 
+$googleCustom = @(
+  "HOST-SUFFIX, earth.google.com, Google",
+  "HOST-SUFFIX, kh.google.com, Google",
+  "HOST-SUFFIX, khm.google.com, Google",
+  "HOST-SUFFIX, khmdb.google.com, Google",
+  "HOST-SUFFIX, fitness.googleapis.com, Google",
+  "HOST-SUFFIX, 1e100.net, Google",
+  "HOST-SUFFIX, gvt1.com, Google",
+  "HOST-SUFFIX, gvt2.com, Google",
+  "HOST-SUFFIX, xn--ngstr-lra8j.com, Google",
+  "HOST-SUFFIX, googleapis.cn, Google",
+  "HOST-SUFFIX, gstatic.cn, Google"
+)
+
 foreach ($kv in $multiRuleSources.GetEnumerator()) {
   $raw = @()
+  if ($kv.Key -eq "rules/Google.list") { $raw += $googleCustom }
   foreach ($u in $kv.Value.urls) {
     $raw += Fetch-Lines $u
   }
   $rules = ConvertTo-QxRules $raw $kv.Value.policy
+  if ($kv.Key -eq "rules/China.list") {
+    $rules = @($rules | Where-Object { $_ -ne "host-suffix, cn, direct" }) + @("host-suffix, cn, direct")
+  }
   Write-RuleFile $kv.Key "# $($kv.Value.desc)" $rules
 }
 
@@ -304,7 +360,39 @@ $gfwCustom = @(
   "HOST-SUFFIX, spankbang.com, MainProxy",
   "HOST-SUFFIX, eporner.com, MainProxy",
   "HOST-SUFFIX, avple.tv, MainProxy",
-  "HOST-SUFFIX, xchina.co, MainProxy"
+  "HOST-SUFFIX, xchina.co, MainProxy",
+  "HOST-SUFFIX, nytimes.com, MainProxy",
+  "HOST-SUFFIX, nyt.com, MainProxy",
+  "HOST-SUFFIX, wsj.com, MainProxy",
+  "HOST-SUFFIX, bloomberg.com, MainProxy",
+  "HOST-SUFFIX, reuters.com, MainProxy",
+  "HOST-SUFFIX, ft.com, MainProxy",
+  "HOST-SUFFIX, economist.com, MainProxy",
+  "HOST-SUFFIX, bbc.com, MainProxy",
+  "HOST-SUFFIX, bbc.co.uk, MainProxy",
+  "HOST-SUFFIX, bbci.co.uk, MainProxy",
+  "HOST-SUFFIX, theguardian.com, MainProxy",
+  "HOST-SUFFIX, cnn.com, MainProxy",
+  "HOST-SUFFIX, theverge.com, MainProxy",
+  "HOST-SUFFIX, wired.com, MainProxy",
+  "HOST-SUFFIX, techcrunch.com, MainProxy",
+  "HOST-SUFFIX, arstechnica.com, MainProxy",
+  "HOST-SUFFIX, macrumors.com, MainProxy",
+  "HOST-SUFFIX, 9to5mac.com, MainProxy",
+  "HOST-SUFFIX, rottentomatoes.com, MainProxy",
+  "HOST-SUFFIX, goodreads.com, MainProxy",
+  "HOST-SUFFIX, patreon.com, MainProxy",
+  "HOST-SUFFIX, ko-fi.com, MainProxy",
+  "HOST-SUFFIX, gumroad.com, MainProxy",
+  "HOST-SUFFIX, linktr.ee, MainProxy",
+  "HOST-SUFFIX, bit.ly, MainProxy",
+  "HOST-SUFFIX, tinyurl.com, MainProxy",
+  "HOST-SUFFIX, mega.nz, MainProxy",
+  "HOST-SUFFIX, mega.io, MainProxy",
+  "HOST-SUFFIX, mediafire.com, MainProxy",
+  "HOST-SUFFIX, dropbox.com, MainProxy",
+  "HOST-SUFFIX, dropboxusercontent.com, MainProxy",
+  "HOST-SUFFIX, 1drv.ms, MainProxy"
 )
 $gfwRules = ConvertTo-QxRules ($gfwCustom + $gfwRaw) "MainProxy"
 Write-RuleFile "rules/ProxyGFW.list" "# GFWList (ACL4SSR + 18comic/JMComic mirrors pre-compiled to QX native)" $gfwRules
@@ -334,7 +422,16 @@ $ytCustom = @(
   "HOST-SUFFIX, youtube.com, YouTube",
   "HOST-SUFFIX, ytimg.com, YouTube",
   "HOST-SUFFIX, youtu.be, YouTube",
-  "HOST-SUFFIX, ggpht.com, YouTube"
+  "HOST-SUFFIX, ggpht.com, YouTube",
+  "HOST, music.youtube.com, YouTube",
+  "HOST-SUFFIX, youtubemusic.com, YouTube",
+  "HOST-SUFFIX, youtube-nocookie.com, YouTube",
+  "HOST-SUFFIX, youtubeeducation.com, YouTube",
+  "HOST-SUFFIX, youtubekids.com, YouTube",
+  "HOST-SUFFIX, yt3.ggpht.com, YouTube",
+  "HOST-SUFFIX, youtubeembeddedplayer.googleapis.com, YouTube",
+  "HOST-SUFFIX, yt-video-upload.l.google.com, YouTube",
+  "HOST-SUFFIX, widevine.com, YouTube"
 )
 $ytRules = ConvertTo-QxRules ($ytCustom + $ytRaw) "YouTube"
 Write-RuleFile "rules/YouTube.list" "# YouTube (blackmatrix7 + ACL4SSR + core)" $ytRules
@@ -396,7 +493,42 @@ $aiCustom = @(
   "HOST-SUFFIX, robinfrontend-pa.googleapis.com, AI",
   "HOST-SUFFIX, makersuite.google.com, AI",
   "HOST-SUFFIX, jules.google, AI",
-  "HOST-SUFFIX, jules.google.com, AI"
+  "HOST-SUFFIX, jules.google.com, AI",
+  "HOST-SUFFIX, scone-pa.googleapis.com, AI",
+  "HOST-SUFFIX, bard.google.com, AI",
+  "HOST-SUFFIX, gemini.google, AI",
+  "HOST-SUFFIX, gemini.googleapis.com, AI",
+  "HOST-SUFFIX, notebooklm-pa.googleapis.com, AI",
+  "HOST-SUFFIX, notebooklm.googleapis.com, AI",
+  "HOST-SUFFIX, opal.google.com, AI",
+  "HOST-SUFFIX, idx.google.com, AI",
+  "HOST-SUFFIX, firebase.studio, AI",
+  "HOST-SUFFIX, stitch.withgoogle.com, AI",
+  "HOST-SUFFIX, mariner.google, AI",
+  "HOST-SUFFIX, ai.google.dev, AI",
+  "HOST-SUFFIX, makersuite-pa.clients6.google.com, AI",
+  "HOST-SUFFIX, api.x.ai, AI",
+  "HOST-SUFFIX, grok.x.com, AI",
+  "HOST-SUFFIX, assets.grok.com, AI",
+  "HOST-SUFFIX, imagine.grok.com, AI",
+  "HOST-SUFFIX, pplx.ai, AI",
+  "HOST-SUFFIX, openaiapi-site.azureedge.net, AI",
+  "HOST-SUFFIX, cursor.sh, AI",
+  "HOST-SUFFIX, cursor.com, AI",
+  "HOST-SUFFIX, cursorapi.com, AI",
+  "HOST-SUFFIX, codeium.com, AI",
+  "HOST-SUFFIX, windsurf.com, AI",
+  "HOST-SUFFIX, v0.dev, AI",
+  "HOST-SUFFIX, lovable.dev, AI",
+  "HOST-SUFFIX, bolt.new, AI",
+  "HOST-SUFFIX, poe.com, AI",
+  "HOST-SUFFIX, poecdn.net, AI",
+  "HOST-SUFFIX, elevenlabs.io, AI",
+  "HOST-SUFFIX, suno.com, AI",
+  "HOST-SUFFIX, suno.ai, AI",
+  "HOST-SUFFIX, midjourney.com, AI",
+  "HOST-SUFFIX, civitai.com, AI",
+  "HOST-SUFFIX, dify.ai, AI"
 )
 $aiRules = ConvertTo-QxRules ($aiCustom + $aiRaw) "AI"
 Write-RuleFile "rules/AI.list" "# AI Aggregated (OpenAI / Claude / Gemini / Grok / Perplexity / ACL4SSR)" $aiRules
@@ -443,7 +575,12 @@ $whitelist = @(
   "client-api.arkoselabs.com", "intercom.io", "intercomcdn.com",
   "firebaseinstallations.googleapis.com", "fcm.googleapis.com", "fcmtoken.googleapis.com",
   "safebrowsing.googleapis.com", "csi.gstatic.com", "fonts.gstatic.com", "fonts.gstatic.cn",
-  "ts.net"
+  "ts.net",
+  "graph.facebook.com", "staticxx.facebook.com", "connect.facebook.net",
+  "l.google.com", "googleapis.cn", "gstatic.cn",
+  "s.youtube.com", "syndication.twitter.com", "cdn.syndication.twimg.com",
+  "heads-fa.spotify.com", "heads-ak.spotify.com.edgesuite.net",
+  "crl.microsoft.com", "launch.apple.com"
 )
 foreach ($ul in (Fetch-Lines "https://raw.githubusercontent.com/ddgksf2013/Filter/master/Unbreak.list")) {
   $trimmed = $ul.Trim()
@@ -706,10 +843,56 @@ $adLocalCustom = @(
   "HOST-SUFFIX, highperformanceformat.com, AdBlock",
   "HOST-SUFFIX, profitablecpmrate.com, AdBlock",
   "HOST-SUFFIX, bngpt.com, AdBlock",
-  "HOST-SUFFIX, bcprm.com, AdBlock"
+  "HOST-SUFFIX, bcprm.com, AdBlock",
+  "HOST-SUFFIX, taboola.com, AdBlock",
+  "HOST-SUFFIX, taboolasyndication.com, AdBlock",
+  "HOST-SUFFIX, criteo.com, AdBlock",
+  "HOST-SUFFIX, criteo.net, AdBlock",
+  "HOST-SUFFIX, amazon-adsystem.com, AdBlock",
+  "HOST-SUFFIX, adnxs.com, AdBlock",
+  "HOST-SUFFIX, adsrvr.org, AdBlock",
+  "HOST-SUFFIX, rubiconproject.com, AdBlock",
+  "HOST-SUFFIX, smartadserver.com, AdBlock",
+  "HOST-SUFFIX, moatads.com, AdBlock",
+  "HOST-SUFFIX, teads.tv, AdBlock",
+  "HOST-SUFFIX, indexww.com, AdBlock",
+  "HOST-SUFFIX, 3lift.com, AdBlock",
+  "HOST-SUFFIX, sharethrough.com, AdBlock",
+  "HOST-SUFFIX, gumgum.com, AdBlock",
+  "HOST-SUFFIX, quantserve.com, AdBlock",
+  "HOST-SUFFIX, quantcount.com, AdBlock",
+  "HOST-SUFFIX, chartbeat.com, AdBlock",
+  "HOST-SUFFIX, chartbeat.net, AdBlock",
+  "HOST-SUFFIX, mgid.com, AdBlock",
+  "HOST-SUFFIX, revcontent.com, AdBlock",
+  "HOST-SUFFIX, adroll.com, AdBlock",
+  "HOST-SUFFIX, applovin.com, AdBlock",
+  "HOST-SUFFIX, applvn.com, AdBlock",
+  "HOST-SUFFIX, vungle.com, AdBlock",
+  "HOST-SUFFIX, chartboost.com, AdBlock",
+  "HOST-SUFFIX, ironsrc.com, AdBlock",
+  "HOST-SUFFIX, unityads.unity3d.com, AdBlock",
+  "HOST-SUFFIX, ads.x.com, AdBlock",
+  "HOST-SUFFIX, ads-api.x.com, AdBlock",
+  "HOST-SUFFIX, analytics.x.com, AdBlock",
+  "HOST-SUFFIX, ads.tiktok.com, AdBlock",
+  "HOST-SUFFIX, ads-api.tiktok.com, AdBlock",
+  "HOST-SUFFIX, ads-sg.tiktok.com, AdBlock",
+  "HOST-SUFFIX, ads-us.tiktok.com, AdBlock",
+  "HOST-SUFFIX, analytics-sg.tiktok.com, AdBlock",
+  "HOST-SUFFIX, log.byteoversea.com, AdBlock",
+  "HOST-SUFFIX, mon.byteoversea.com, AdBlock",
+  "HOST-SUFFIX, rtlog.byteoversea.com, AdBlock",
+  "HOST-SUFFIX, ads.reddit.com, AdBlock",
+  "HOST-SUFFIX, d.reddit.com, AdBlock",
+  "HOST-SUFFIX, w3-reporting.reddit.com, AdBlock",
+  "HOST-SUFFIX, ads.pinterest.com, AdBlock",
+  "HOST-SUFFIX, trk.pinterest.com, AdBlock",
+  "HOST-SUFFIX, ct.pinterest.com, AdBlock",
+  "HOST-SUFFIX, gliacloud.com, AdBlock"
 )
 $adRules = ConvertTo-QxRules ($adLocalCustom + $adRaw) "AdBlock" $whitelist
-Write-RuleFile "rules/AdBlock.list" "# Merged AdBlock + PCDN + HTTPDNS (personal whitelist excluded)" $adRules
+Write-RuleFile "rules/AdBlock.list" "# Merged AdBlock + PCDN + HTTPDNS (personal whitelist excluded)" $adRules $whitelist
 
 # Direct_Apps.list (Synology + SteamCN + BiliBili + ChinaMedia + installed CN apps)
 $directAppsRaw = @()
@@ -886,7 +1069,45 @@ $socialCustom = @(
   "HOST-SUFFIX, spiraledge.com, Social",
   "HOST-SUFFIX, opengym.app, Social",
   "HOST-SUFFIX, peakwatch.co, Social",
-  "HOST-SUFFIX, mimi.io, Social"
+  "HOST-SUFFIX, mimi.io, Social",
+  "HOST-SUFFIX, x.com, Social",
+  "HOST-SUFFIX, twimg.com, Social",
+  "HOST-SUFFIX, t.co, Social",
+  "HOST-SUFFIX, cdninstagram.com, Social",
+  "HOST-SUFFIX, ig.me, Social",
+  "HOST-SUFFIX, fbcdn.net, Social",
+  "HOST-SUFFIX, fbsbx.com, Social",
+  "HOST-SUFFIX, wa.me, Social",
+  "HOST-SUFFIX, reddit.com, Social",
+  "HOST-SUFFIX, redd.it, Social",
+  "HOST-SUFFIX, redditmedia.com, Social",
+  "HOST-SUFFIX, redditstatic.com, Social",
+  "HOST-SUFFIX, redditinc.com, Social",
+  "HOST-SUFFIX, discord.com, Social",
+  "HOST-SUFFIX, discordapp.com, Social",
+  "HOST-SUFFIX, discordapp.net, Social",
+  "HOST-SUFFIX, discord.gg, Social",
+  "HOST-SUFFIX, discord.media, Social",
+  "HOST-SUFFIX, discordcdn.com, Social",
+  "HOST-SUFFIX, pinterest.com, Social",
+  "HOST-SUFFIX, pinimg.com, Social",
+  "HOST-SUFFIX, pin.it, Social",
+  "HOST-SUFFIX, pixiv.net, Social",
+  "HOST-SUFFIX, pximg.net, Social",
+  "HOST-SUFFIX, fanbox.cc, Social",
+  "HOST-SUFFIX, twitch.tv, Social",
+  "HOST-SUFFIX, ttvnw.net, Social",
+  "HOST-SUFFIX, jtvnw.net, Social",
+  "HOST-SUFFIX, medium.com, Social",
+  "HOST-SUFFIX, substack.com, Social",
+  "HOST-SUFFIX, substackcdn.com, Social",
+  "HOST-SUFFIX, quora.com, Social",
+  "HOST-SUFFIX, quoracdn.net, Social",
+  "HOST-SUFFIX, producthunt.com, Social",
+  "HOST-SUFFIX, ycombinator.com, Social",
+  "HOST-SUFFIX, tumblr.com, Social",
+  "HOST-SUFFIX, disqus.com, Social",
+  "HOST-SUFFIX, disquscdn.com, Social"
 )
 $socialRules = ConvertTo-QxRules ($socialCustom + $socialRaw) "Social"
 Write-RuleFile "rules/Social.list" "# Overseas Social & Messaging (X / Instagram / Threads / Facebook / WhatsApp / ProtonMail / Zoom)" $socialRules
@@ -946,7 +1167,69 @@ $devCustom = @(
   "HOST-SUFFIX, opensubtitles.org, GitHub",
   "HOST-SUFFIX, trakt.tv, GitHub",
   "HOST-SUFFIX, blackmagicdesign.com, GitHub",
-  "HOST-SUFFIX, sony.net, GitHub"
+  "HOST-SUFFIX, sony.net, GitHub",
+  "HOST-SUFFIX, jsdelivr.net, GitHub",
+  "HOST-SUFFIX, unpkg.com, GitHub",
+  "HOST-SUFFIX, cdnjs.cloudflare.com, GitHub",
+  "HOST-SUFFIX, esm.sh, GitHub",
+  "HOST-SUFFIX, gitlab.com, GitHub",
+  "HOST-SUFFIX, gitlab-static.net, GitHub",
+  "HOST-SUFFIX, bitbucket.org, GitHub",
+  "HOST-SUFFIX, sourceforge.net, GitHub",
+  "HOST-SUFFIX, codeberg.org, GitHub",
+  "HOST-SUFFIX, yarnpkg.com, GitHub",
+  "HOST-SUFFIX, pnpm.io, GitHub",
+  "HOST-SUFFIX, pypi.org, GitHub",
+  "HOST-SUFFIX, pythonhosted.org, GitHub",
+  "HOST-SUFFIX, crates.io, GitHub",
+  "HOST-SUFFIX, rust-lang.org, GitHub",
+  "HOST-SUFFIX, golang.org, GitHub",
+  "HOST-SUFFIX, pkg.go.dev, GitHub",
+  "HOST-SUFFIX, docker.com, GitHub",
+  "HOST-SUFFIX, docker.io, GitHub",
+  "HOST-SUFFIX, quay.io, GitHub",
+  "HOST-SUFFIX, k8s.io, GitHub",
+  "HOST-SUFFIX, brew.sh, GitHub",
+  "HOST-SUFFIX, stackoverflow.com, GitHub",
+  "HOST-SUFFIX, sstatic.net, GitHub",
+  "HOST-SUFFIX, stackexchange.com, GitHub",
+  "HOST-SUFFIX, askubuntu.com, GitHub",
+  "HOST-SUFFIX, superuser.com, GitHub",
+  "HOST-SUFFIX, serverfault.com, GitHub",
+  "HOST-SUFFIX, developer.mozilla.org, GitHub",
+  "HOST-SUFFIX, mdn.mozilla.net, GitHub",
+  "HOST-SUFFIX, vercel.com, GitHub",
+  "HOST-SUFFIX, vercel.app, GitHub",
+  "HOST-SUFFIX, netlify.com, GitHub",
+  "HOST-SUFFIX, netlify.app, GitHub",
+  "HOST-SUFFIX, pages.dev, GitHub",
+  "HOST-SUFFIX, workers.dev, GitHub",
+  "HOST-SUFFIX, r2.dev, GitHub",
+  "HOST-SUFFIX, supabase.com, GitHub",
+  "HOST-SUFFIX, supabase.co, GitHub",
+  "HOST-SUFFIX, railway.app, GitHub",
+  "HOST-SUFFIX, render.com, GitHub",
+  "HOST-SUFFIX, fly.io, GitHub",
+  "HOST-SUFFIX, figma.com, GitHub",
+  "HOST-SUFFIX, notion.so, GitHub",
+  "HOST-SUFFIX, notion.site, GitHub",
+  "HOST-SUFFIX, notion-static.com, GitHub",
+  "HOST-SUFFIX, linear.app, GitHub",
+  "HOST-SUFFIX, raycast.com, GitHub",
+  "HOST-SUFFIX, search.brave.com, GitHub",
+  "HOST-SUFFIX, brave.software, GitHub",
+  "HOST-SUFFIX, okaapps.com, GitHub",
+  "HOST-SUFFIX, opensubtitles.com, GitHub",
+  "HOST-SUFFIX, imdb.com, GitHub",
+  "HOST-SUFFIX, m.media-amazon.com, GitHub",
+  "HOST-SUFFIX, videolan.org, GitHub",
+  "HOST-SUFFIX, wikipedia.org, GitHub",
+  "HOST-SUFFIX, wikimedia.org, GitHub",
+  "HOST-SUFFIX, wiktionary.org, GitHub",
+  "HOST-SUFFIX, wikidata.org, GitHub",
+  "HOST-SUFFIX, mediawiki.org, GitHub",
+  "HOST-SUFFIX, archive.org, GitHub",
+  "HOST-SUFFIX, duckduckgo.com, GitHub"
 )
 $devRules = ConvertTo-QxRules ($devCustom + $devRaw) "GitHub"
 Write-RuleFile "rules/DevTools.list" "# Overseas Dev, GitHub, Productivity, Bible & Media Scrapers" $devRules

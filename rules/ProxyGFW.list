@@ -7274,3 +7274,12 @@ HOST-SUFFIX, rouman5.com, MainProxy
 HOST-SUFFIX, manhuapica.com, MainProxy
 HOST-SUFFIX, avple.tv, MainProxy
 HOST-SUFFIX, xchina.co, MainProxy
+host-suffix, theverge.com, MainProxy
+host-suffix, wired.com, MainProxy
+host-suffix, techcrunch.com, MainProxy
+host-suffix, arstechnica.com, MainProxy
+host-suffix, macrumors.com, MainProxy
+host-suffix, 9to5mac.com, MainProxy
+host-suffix, rottentomatoes.com, MainProxy
+host-suffix, ko-fi.com, MainProxy
+host-suffix, 1drv.ms, MainProxy

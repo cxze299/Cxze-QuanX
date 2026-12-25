@@ -1,3 +1,4 @@
-# X (Twitter) 网页版去广告
-hostname = x.com
-^https?:\/\/x\.com\/i\/api\/graphql\/[^\/]+\/(HomeTimeline|HomeLatestTimeline|TweetDetail) url script-response-body https://raw.githubusercontent.com/cxze299/Cxze-QuanX/main/scripts/x/X_ads.js
+# X (Twitter) 网页版极速去广告与遥测拦截（严格不解密 api.x.com 以保障 iOS 客户端 SSL Pinning 稳定）
+hostname = x.com, mobile.x.com
+^https?:\/\/(?:mobile\.)?x\.com\/i\/api\/(?:1\.1|2)\/(?:jot\/client_event|promoted_content\/log|ads\/) url reject-200
+^https?:\/\/(?:mobile\.)?x\.com\/i\/api\/graphql\/[^\/]+\/(?:HomeTimeline|HomeLatestTimeline|TweetDetail|SearchTimeline|UserTweets|UserTweetsAndReplies) url script-response-body https://raw.githubusercontent.com/cxze299/Cxze-QuanX/main/scripts/x/x_clean.js

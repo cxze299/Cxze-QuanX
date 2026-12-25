@@ -1,6 +1,7 @@
 # Spotify Premium 配置、去广告与双语歌词（默认注释高频切歌心跳接口以省电）
 hostname = spclient.wg.spotify.com, *spclient.spotify.com, *-spclient.wg.spotify.com
 ^https:\/\/(?:[A-Za-z0-9-]+-)?spclient(?:\.wg)?\.spotify\.com(?::443)?\/(?:user-customization-service\/v1\/customize|nebula\/v1\/configuration\/attributes|remote-config-resolver\/v3\/configuration)\/?(?:\?[^#]*)?$ url request-header (\r\n)if-none-match:[^\r\n]+(\r\n) request-header $1$2
+^https:\/\/(?:[A-Za-z0-9-]+-)?spclient(?:\.wg)?\.spotify\.com(?::443)?\/(?:ad-logic|ads)\/ url reject-200
 ^https:\/\/(spclient\.wg|.*-spclient)\.spotify\.com(:443)?\/pendragon url reject
 ^https:\/\/.*-spclient\.spotify\.com(:443)?\/pam-view-service\/ url reject
 ^https:\/\/.*37i9dQZF1EYkqdzj48dyYq url reject
