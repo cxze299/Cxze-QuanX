@@ -1,0 +1,3 @@
+# 18comic (禁漫天堂) 网页与镜像站广告、弹窗、悬浮窗深度净化（排除 cdn-msp 漫画图床免耗电）
+hostname = 18comic.vip, 18comic.org, 18comic.ink, 18comic.tw, www.18comic.vip, www.18comic.org, jmcomic.me, jmcomic1.me, jmcomic2.me, jmcomic3.me, jm-comic.club, jm-comic1.club, jm-comic2.cc, jm-comic3.cc, -cdn-msp*.18comic.*, -cdn-msp*.*
+^https?:\/\/(?:www\.)?(?:18comic\.(?:vip|org|ink|tw)|jm-?comic\d*\.(?:me|org|club|vip|cc))\/(?!(?:media\/|static\/|assets\/|cdn-cgi\/|ajax\/|.*\.(?:js|css|jpg|jpeg|png|webp|gif|svg|ico|woff2?|ttf|json|xml|mp4|m3u8)(?:\?|$))).* url script-response-body https://raw.githubusercontent.com/cxze299/Cxze-QuanX/main/scripts/cleaner/18comic.js

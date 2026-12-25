@@ -1,4 +1,27 @@
-# GFWList (ACL4SSR pre-compiled to QX native)
+# GFWList (ACL4SSR + 18comic/JMComic mirrors pre-compiled to QX native)
+host-suffix, 18comic.vip, MainProxy
+host-suffix, 18comic.org, MainProxy
+host-suffix, 18comic.ink, MainProxy
+host-suffix, 18comic.tw, MainProxy
+host-suffix, jmcomic.me, MainProxy
+host-suffix, jmcomic1.me, MainProxy
+host-suffix, jmcomic2.me, MainProxy
+host-suffix, jmcomic3.me, MainProxy
+host-suffix, jmcomicgo.org, MainProxy
+host-suffix, jm365.work, MainProxy
+host-suffix, jm365.xyz, MainProxy
+host-suffix, jm-comic.club, MainProxy
+host-suffix, jm-comic1.club, MainProxy
+host-suffix, jm-comic2.cc, MainProxy
+host-suffix, jm-comic3.cc, MainProxy
+host-suffix, jmdanjonproxy.vip, MainProxy
+host-suffix, jmdanjonproxy.xyz, MainProxy
+host-suffix, jmapiproxy3.cc, MainProxy
+host-suffix, cdnutc.club, MainProxy
+host-suffix, cdnutc.cc, MainProxy
+host-suffix, cdnutc.me, MainProxy
+host-suffix, cdngwc.net, MainProxy
+host-suffix, cdngwc.club, MainProxy
 host-suffix, 1password.com, MainProxy
 host-suffix, adguard.org, MainProxy
 host-suffix, bit.no.com, MainProxy
@@ -81,8 +104,6 @@ host-suffix, 177pic.info, MainProxy
 host-suffix, 17t17p.com, MainProxy
 host-suffix, 18board.com, MainProxy
 host-suffix, 18board.info, MainProxy
-host-suffix, 18comic.org, MainProxy
-host-suffix, 18comic.vip, MainProxy
 host-suffix, 18mh.net, MainProxy
 host-suffix, 18onlygirls.com, MainProxy
 host-suffix, 18p2p.com, MainProxy

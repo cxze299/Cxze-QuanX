@@ -236,10 +236,6 @@ $multiRuleSources = @{
       "https://raw.githubusercontent.com/ACL4SSR/ACL4SSR/master/Clash/ChinaDomain.list"
     )
   }
-  "rules/ProxyGFW.list" = @{
-    policy = "MainProxy"; desc = "GFWList (ACL4SSR pre-compiled to QX native)"
-    urls = @("https://raw.githubusercontent.com/ACL4SSR/ACL4SSR/master/Clash/ProxyGFWlist.list")
-  }
   "rules/Steam.list" = @{
     policy = "Steam"; desc = "Steam Store & Community (blackmatrix7)"
     urls = @("https://raw.githubusercontent.com/blackmatrix7/ios_rule_script/master/rule/QuantumultX/Steam/Steam.list")
@@ -261,6 +257,36 @@ foreach ($kv in $multiRuleSources.GetEnumerator()) {
   $rules = ConvertTo-QxRules $raw $kv.Value.policy
   Write-RuleFile $kv.Key "# $($kv.Value.desc)" $rules
 }
+
+# ProxyGFW.list (ACL4SSR + 18comic/JMComic mirrors & image CDNs)
+$gfwRaw = Fetch-Lines "https://raw.githubusercontent.com/ACL4SSR/ACL4SSR/master/Clash/ProxyGFWlist.list"
+$gfwCustom = @(
+  "HOST-SUFFIX, 18comic.vip, MainProxy",
+  "HOST-SUFFIX, 18comic.org, MainProxy",
+  "HOST-SUFFIX, 18comic.ink, MainProxy",
+  "HOST-SUFFIX, 18comic.tw, MainProxy",
+  "HOST-SUFFIX, jmcomic.me, MainProxy",
+  "HOST-SUFFIX, jmcomic1.me, MainProxy",
+  "HOST-SUFFIX, jmcomic2.me, MainProxy",
+  "HOST-SUFFIX, jmcomic3.me, MainProxy",
+  "HOST-SUFFIX, jmcomicgo.org, MainProxy",
+  "HOST-SUFFIX, jm365.work, MainProxy",
+  "HOST-SUFFIX, jm365.xyz, MainProxy",
+  "HOST-SUFFIX, jm-comic.club, MainProxy",
+  "HOST-SUFFIX, jm-comic1.club, MainProxy",
+  "HOST-SUFFIX, jm-comic2.cc, MainProxy",
+  "HOST-SUFFIX, jm-comic3.cc, MainProxy",
+  "HOST-SUFFIX, jmdanjonproxy.vip, MainProxy",
+  "HOST-SUFFIX, jmdanjonproxy.xyz, MainProxy",
+  "HOST-SUFFIX, jmapiproxy3.cc, MainProxy",
+  "HOST-SUFFIX, cdnutc.club, MainProxy",
+  "HOST-SUFFIX, cdnutc.cc, MainProxy",
+  "HOST-SUFFIX, cdnutc.me, MainProxy",
+  "HOST-SUFFIX, cdngwc.net, MainProxy",
+  "HOST-SUFFIX, cdngwc.club, MainProxy"
+)
+$gfwRules = ConvertTo-QxRules ($gfwCustom + $gfwRaw) "MainProxy"
+Write-RuleFile "rules/ProxyGFW.list" "# GFWList (ACL4SSR + 18comic/JMComic mirrors pre-compiled to QX native)" $gfwRules
 
 # TikTok.list (pure overseas, exclude CN snssdk.com & ipstatp.com)
 $tiktokRaw = @()
@@ -414,6 +440,7 @@ $adRaw += Fetch-Lines "https://raw.githubusercontent.com/zirawell/R-Store/main/R
 $adRaw += Fetch-Lines "https://raw.githubusercontent.com/zirawell/R-Store/main/Rule/QuanX/Adblock/All/filter/appAdBlock.list"
 $adRaw += Fetch-Lines "https://raw.githubusercontent.com/app2smile/rules/master/rule/bilibili-ad-qx.list"
 $adRaw += Fetch-Lines "https://raw.githubusercontent.com/app2smile/rules/master/rule/tieba-ad-qx.list"
+$adRaw += Fetch-Lines "https://raw.githubusercontent.com/limbopro/Adblock4limbo/main/QuantumultX/rule/Adblock4limbo.list"
 
 $adLocalCustom = @(
   "HOST, msmp.abchina.com.cn, AdBlock",
@@ -611,7 +638,29 @@ $adLocalCustom = @(
   "HOST, layer.bz.mgtv.com, AdBlock",
   "HOST, mob.bz.mgtv.com, AdBlock",
   "HOST, rc-topic-api.bz.mgtv.com, AdBlock",
-  "HOST, vip.bz.mgtv.com, AdBlock"
+  "HOST, vip.bz.mgtv.com, AdBlock",
+  "HOST-SUFFIX, exoclick.com, AdBlock",
+  "HOST-SUFFIX, exosrv.com, AdBlock",
+  "HOST-SUFFIX, magsrv.com, AdBlock",
+  "HOST-SUFFIX, pemsrv.com, AdBlock",
+  "HOST-SUFFIX, realsrv.com, AdBlock",
+  "HOST-SUFFIX, tsyndicate.com, AdBlock",
+  "HOST-SUFFIX, trafficstars.com, AdBlock",
+  "HOST-SUFFIX, juicyads.com, AdBlock",
+  "HOST-SUFFIX, juicyads.in, AdBlock",
+  "HOST-SUFFIX, jads.co, AdBlock",
+  "HOST-SUFFIX, mnaspm.com, AdBlock",
+  "HOST-SUFFIX, capndr.com, AdBlock",
+  "HOST-SUFFIX, wpadmngr.com, AdBlock",
+  "HOST-SUFFIX, wpshsdk.com, AdBlock",
+  "HOST-SUFFIX, wpushsdk.com, AdBlock",
+  "HOST-SUFFIX, vntsm.com, AdBlock",
+  "HOST-SUFFIX, ad-nex.com, AdBlock",
+  "HOST-SUFFIX, waqool.com, AdBlock",
+  "HOST-SUFFIX, popads.net, AdBlock",
+  "HOST-SUFFIX, popcash.net, AdBlock",
+  "HOST-SUFFIX, trafficjunky.net, AdBlock",
+  "HOST-SUFFIX, trafficjunky.com, AdBlock"
 )
 $adRules = ConvertTo-QxRules ($adLocalCustom + $adRaw) "AdBlock" $whitelist
 Write-RuleFile "rules/AdBlock.list" "# Merged AdBlock + PCDN + HTTPDNS (personal whitelist excluded)" $adRules
