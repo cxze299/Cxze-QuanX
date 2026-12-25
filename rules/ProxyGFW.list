@@ -7084,21 +7084,21 @@ host-suffix, openaiapi-site.azureedge.net, MainProxy
 host-suffix, challenges.cloudflare.com, MainProxy
 host-suffix, sentry.io, MainProxy
 host-suffix, stripe.com, MainProxy
-ip-cidr, 13.32.0.0/15, MainProxy
-ip-cidr, 13.35.0.0/17, MainProxy
-ip-cidr, 18.184.0.0/15, MainProxy
-ip-cidr, 18.194.0.0/15, MainProxy
-ip-cidr, 18.208.0.0/13, MainProxy
-ip-cidr, 18.232.0.0/14, MainProxy
-ip-cidr, 52.58.0.0/15, MainProxy
-ip-cidr, 52.74.0.0/16, MainProxy
-ip-cidr, 52.77.0.0/16, MainProxy
-ip-cidr, 52.84.0.0/15, MainProxy
-ip-cidr, 52.200.0.0/13, MainProxy
-ip-cidr, 54.93.0.0/16, MainProxy
-ip-cidr, 54.156.0.0/14, MainProxy
-ip-cidr, 54.226.0.0/15, MainProxy
-ip-cidr, 54.230.156.0/22, MainProxy
+ip-cidr, 13.32.0.0/15, MainProxy, no-resolve
+ip-cidr, 13.35.0.0/17, MainProxy, no-resolve
+ip-cidr, 18.184.0.0/15, MainProxy, no-resolve
+ip-cidr, 18.194.0.0/15, MainProxy, no-resolve
+ip-cidr, 18.208.0.0/13, MainProxy, no-resolve
+ip-cidr, 18.232.0.0/14, MainProxy, no-resolve
+ip-cidr, 52.58.0.0/15, MainProxy, no-resolve
+ip-cidr, 52.74.0.0/16, MainProxy, no-resolve
+ip-cidr, 52.77.0.0/16, MainProxy, no-resolve
+ip-cidr, 52.84.0.0/15, MainProxy, no-resolve
+ip-cidr, 52.200.0.0/13, MainProxy, no-resolve
+ip-cidr, 54.93.0.0/16, MainProxy, no-resolve
+ip-cidr, 54.156.0.0/14, MainProxy, no-resolve
+ip-cidr, 54.226.0.0/15, MainProxy, no-resolve
+ip-cidr, 54.230.156.0/22, MainProxy, no-resolve
 host-keyword, uk-live, MainProxy
 host-suffix, bbc.co, MainProxy
 host-suffix, apache.org, MainProxy
@@ -7117,67 +7117,67 @@ host-suffix, spring.net, MainProxy
 host-suffix, discord.co, MainProxy
 host-suffix, discord.media, MainProxy
 host-suffix, fbcdn.com, MainProxy
-ip-cidr, 31.13.24.0/21, MainProxy
-ip-cidr, 31.13.64.0/18, MainProxy
-ip-cidr, 45.64.40.0/22, MainProxy
-ip-cidr, 66.220.144.0/20, MainProxy
-ip-cidr, 69.63.176.0/20, MainProxy
-ip-cidr, 69.171.224.0/19, MainProxy
-ip-cidr, 74.119.76.0/22, MainProxy
-ip-cidr, 103.4.96.0/22, MainProxy
-ip-cidr, 129.134.0.0/17, MainProxy
-ip-cidr, 157.240.0.0/17, MainProxy
-ip-cidr, 173.252.64.0/18, MainProxy
-ip-cidr, 179.60.192.0/22, MainProxy
-ip-cidr, 185.60.216.0/22, MainProxy
-ip-cidr, 204.15.20.0/22, MainProxy
+ip-cidr, 31.13.24.0/21, MainProxy, no-resolve
+ip-cidr, 31.13.64.0/18, MainProxy, no-resolve
+ip-cidr, 45.64.40.0/22, MainProxy, no-resolve
+ip-cidr, 66.220.144.0/20, MainProxy, no-resolve
+ip-cidr, 69.63.176.0/20, MainProxy, no-resolve
+ip-cidr, 69.171.224.0/19, MainProxy, no-resolve
+ip-cidr, 74.119.76.0/22, MainProxy, no-resolve
+ip-cidr, 103.4.96.0/22, MainProxy, no-resolve
+ip-cidr, 129.134.0.0/17, MainProxy, no-resolve
+ip-cidr, 157.240.0.0/17, MainProxy, no-resolve
+ip-cidr, 173.252.64.0/18, MainProxy, no-resolve
+ip-cidr, 179.60.192.0/22, MainProxy, no-resolve
+ip-cidr, 185.60.216.0/22, MainProxy, no-resolve
+ip-cidr, 204.15.20.0/22, MainProxy, no-resolve
 host-suffix, githubapp.com, MainProxy
 host-suffix, 2mdn.net, MainProxy
 host-suffix, app-measurement.net, MainProxy
 host-suffix, googleapis.cn, MainProxy
 host-suffix, gstatic.cn, MainProxy
 host-suffix, gvt2.com, MainProxy
-ip-cidr, 74.125.0.0/16, MainProxy
-ip-cidr, 173.194.0.0/16, MainProxy
-ip-cidr, 120.232.181.162/32, MainProxy
-ip-cidr, 120.241.147.226/32, MainProxy
-ip-cidr, 120.253.253.226/32, MainProxy
-ip-cidr, 120.253.255.162/32, MainProxy
-ip-cidr, 120.253.255.34/32, MainProxy
-ip-cidr, 120.253.255.98/32, MainProxy
-ip-cidr, 180.163.150.162/32, MainProxy
-ip-cidr, 180.163.150.34/32, MainProxy
-ip-cidr, 180.163.151.162/32, MainProxy
-ip-cidr, 180.163.151.34/32, MainProxy
-ip-cidr, 203.208.39.0/24, MainProxy
-ip-cidr, 203.208.40.0/24, MainProxy
-ip-cidr, 203.208.41.0/24, MainProxy
-ip-cidr, 203.208.43.0/24, MainProxy
-ip-cidr, 203.208.50.0/24, MainProxy
-ip-cidr, 220.181.174.162/32, MainProxy
-ip-cidr, 220.181.174.226/32, MainProxy
-ip-cidr, 220.181.174.34/32, MainProxy
+ip-cidr, 74.125.0.0/16, MainProxy, no-resolve
+ip-cidr, 173.194.0.0/16, MainProxy, no-resolve
+ip-cidr, 120.232.181.162/32, MainProxy, no-resolve
+ip-cidr, 120.241.147.226/32, MainProxy, no-resolve
+ip-cidr, 120.253.253.226/32, MainProxy, no-resolve
+ip-cidr, 120.253.255.162/32, MainProxy, no-resolve
+ip-cidr, 120.253.255.34/32, MainProxy, no-resolve
+ip-cidr, 120.253.255.98/32, MainProxy, no-resolve
+ip-cidr, 180.163.150.162/32, MainProxy, no-resolve
+ip-cidr, 180.163.150.34/32, MainProxy, no-resolve
+ip-cidr, 180.163.151.162/32, MainProxy, no-resolve
+ip-cidr, 180.163.151.34/32, MainProxy, no-resolve
+ip-cidr, 203.208.39.0/24, MainProxy, no-resolve
+ip-cidr, 203.208.40.0/24, MainProxy, no-resolve
+ip-cidr, 203.208.41.0/24, MainProxy, no-resolve
+ip-cidr, 203.208.43.0/24, MainProxy, no-resolve
+ip-cidr, 203.208.50.0/24, MainProxy, no-resolve
+ip-cidr, 220.181.174.162/32, MainProxy, no-resolve
+ip-cidr, 220.181.174.226/32, MainProxy, no-resolve
+ip-cidr, 220.181.174.34/32, MainProxy, no-resolve
 host-suffix, instagr.am, MainProxy
 host-suffix, kakao.co.kr, MainProxy
 host-suffix, kakaocdn.net, MainProxy
-ip-cidr, 1.201.0.0/24, MainProxy
-ip-cidr, 27.0.236.0/22, MainProxy
-ip-cidr, 103.27.148.0/22, MainProxy
-ip-cidr, 103.246.56.0/22, MainProxy
-ip-cidr, 110.76.140.0/22, MainProxy
-ip-cidr, 113.61.104.0/22, MainProxy
+ip-cidr, 1.201.0.0/24, MainProxy, no-resolve
+ip-cidr, 27.0.236.0/22, MainProxy, no-resolve
+ip-cidr, 103.27.148.0/22, MainProxy, no-resolve
+ip-cidr, 103.246.56.0/22, MainProxy, no-resolve
+ip-cidr, 110.76.140.0/22, MainProxy, no-resolve
+ip-cidr, 113.61.104.0/22, MainProxy, no-resolve
 host-suffix, lin.ee, MainProxy
 host-suffix, line-cdn.net, MainProxy
 host-suffix, line.naver.jp, MainProxy
 host-suffix, nhncorp.jp, MainProxy
-ip-cidr, 103.2.28.0/24, MainProxy
-ip-cidr, 103.2.30.0/23, MainProxy
-ip-cidr, 119.235.224.0/24, MainProxy
-ip-cidr, 119.235.232.0/24, MainProxy
-ip-cidr, 119.235.235.0/24, MainProxy
-ip-cidr, 119.235.236.0/23, MainProxy
-ip-cidr, 147.92.128.0/17, MainProxy
-ip-cidr, 203.104.128.0/19, MainProxy
+ip-cidr, 103.2.28.0/24, MainProxy, no-resolve
+ip-cidr, 103.2.30.0/23, MainProxy, no-resolve
+ip-cidr, 119.235.224.0/24, MainProxy, no-resolve
+ip-cidr, 119.235.232.0/24, MainProxy, no-resolve
+ip-cidr, 119.235.235.0/24, MainProxy, no-resolve
+ip-cidr, 119.235.236.0/23, MainProxy, no-resolve
+ip-cidr, 147.92.128.0/17, MainProxy, no-resolve
+ip-cidr, 203.104.128.0/19, MainProxy, no-resolve
 host, cloud.oracle.com, MainProxy
 host-suffix, oraclecloud.com, MainProxy
 host-keyword, 1drv, MainProxy
@@ -7221,27 +7221,27 @@ host-suffix, taptap.tw, MainProxy
 host-keyword, ttvnw, MainProxy
 host-suffix, twimg.co, MainProxy
 host-suffix, twimg.org, MainProxy
-ip-cidr, 91.108.0.0/16, MainProxy
-ip-cidr, 109.239.140.0/24, MainProxy
-ip-cidr, 149.154.160.0/20, MainProxy
-ip6-cidr, 2001:67c:4e8::/48, MainProxy
-ip6-cidr, 2001:b28:f23d::/48, MainProxy
-ip6-cidr, 2001:b28:f23f::/48, MainProxy
+ip-cidr, 91.108.0.0/16, MainProxy, no-resolve
+ip-cidr, 109.239.140.0/24, MainProxy, no-resolve
+ip-cidr, 149.154.160.0/20, MainProxy, no-resolve
+ip6-cidr, 2001:67c:4e8::/48, MainProxy, no-resolve
+ip6-cidr, 2001:b28:f23d::/48, MainProxy, no-resolve
+ip6-cidr, 2001:b28:f23f::/48, MainProxy, no-resolve
 host-suffix, teraboxcdn.com, MainProxy
-ip-cidr, 34.224.0.0/12, MainProxy
-ip-cidr, 54.242.0.0/15, MainProxy
-ip-cidr, 50.22.198.204/30, MainProxy
-ip-cidr, 208.43.122.128/27, MainProxy
-ip-cidr, 108.168.174.0/16, MainProxy
-ip-cidr, 173.192.231.32/27, MainProxy
-ip-cidr, 158.85.5.192/27, MainProxy
-ip-cidr, 174.37.243.0/16, MainProxy
-ip-cidr, 158.85.46.128/27, MainProxy
-ip-cidr, 173.192.222.160/27, MainProxy
-ip-cidr, 184.173.128.0/17, MainProxy
-ip-cidr, 158.85.224.160/27, MainProxy
-ip-cidr, 75.126.150.0/16, MainProxy
-ip-cidr, 69.171.235.0/16, MainProxy
+ip-cidr, 34.224.0.0/12, MainProxy, no-resolve
+ip-cidr, 54.242.0.0/15, MainProxy, no-resolve
+ip-cidr, 50.22.198.204/30, MainProxy, no-resolve
+ip-cidr, 208.43.122.128/27, MainProxy, no-resolve
+ip-cidr, 108.168.174.0/16, MainProxy, no-resolve
+ip-cidr, 173.192.231.32/27, MainProxy, no-resolve
+ip-cidr, 158.85.5.192/27, MainProxy, no-resolve
+ip-cidr, 174.37.243.0/16, MainProxy, no-resolve
+ip-cidr, 158.85.46.128/27, MainProxy, no-resolve
+ip-cidr, 173.192.222.160/27, MainProxy, no-resolve
+ip-cidr, 184.173.128.0/17, MainProxy, no-resolve
+ip-cidr, 158.85.224.160/27, MainProxy, no-resolve
+ip-cidr, 75.126.150.0/16, MainProxy, no-resolve
+ip-cidr, 69.171.235.0/16, MainProxy, no-resolve
 host-suffix, neulion.com, MainProxy
 host-suffix, icntv.xyz, MainProxy
 host-suffix, flzbcdn.xyz, MainProxy

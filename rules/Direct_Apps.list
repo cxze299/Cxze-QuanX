@@ -61,6 +61,20 @@ host-suffix, realtech-inc.com, direct
 host-suffix, baibaoshu.net, direct
 host-suffix, baibaoshu.com, direct
 host-suffix, jdbible.com, direct
+host-suffix, alipay.com, direct
+host-suffix, alipayobjects.com, direct
+host-suffix, alipaydns.com, direct
+host-suffix, antgroup.com, direct
+host-suffix, antfin.com, direct
+host-suffix, alipays.com, direct
+host, ad.12306.cn, direct
+host, sdkapp.uve.weibo.com, direct
+host-suffix, push.apple.com, direct
+host, appleid.apple.com, direct
+host-suffix, ts.net, direct
+host-suffix, snssdk.com, direct
+host-suffix, ipstatp.com, direct
+ip-cidr, 100.64.0.0/10, direct, no-resolve
 host, d2f0395ykn6hxb.cloudfront.net, direct
 host-suffix, diskstation.me, direct
 host-suffix, dscloud.biz, direct
@@ -96,7 +110,6 @@ host-suffix, cm.steampowered.com, direct
 host-suffix, steamchina.com, direct
 host-suffix, steamcontent.com, direct
 host-suffix, steamserver.net, direct
-host-suffix, steamusercontent.com, direct
 host, 0gr4uqmtt8y41hcjsgrzdrc31.ourdvsss.com, direct
 host, 0gr4uqmtt8y41hcjsgrzdrc3s.ourdvsss.com, direct
 host, 0gr4uqmtt8y41hcjsgrzdrc3z.ourdvsss.com, direct
@@ -216,14 +229,14 @@ user-agent, *bili*, direct
 user-agent, Bilibili*, direct
 user-agent, bili*, direct
 user-agent, bili-inter*, direct
-ip-cidr, 106.75.74.76/32, direct
-ip-cidr, 111.206.25.147/32, direct
-ip-cidr, 119.3.238.64/32, direct
-ip-cidr, 120.92.108.182/32, direct
-ip-cidr, 120.92.113.99/32, direct
-ip-cidr, 120.92.153.217/32, direct
-ip-cidr, 134.175.207.130/32, direct
-ip-cidr, 203.107.1.0/24, direct
+ip-cidr, 106.75.74.76/32, direct, no-resolve
+ip-cidr, 111.206.25.147/32, direct, no-resolve
+ip-cidr, 119.3.238.64/32, direct, no-resolve
+ip-cidr, 120.92.108.182/32, direct, no-resolve
+ip-cidr, 120.92.113.99/32, direct, no-resolve
+ip-cidr, 120.92.153.217/32, direct, no-resolve
+ip-cidr, 134.175.207.130/32, direct, no-resolve
+ip-cidr, 203.107.1.0/24, direct, no-resolve
 host, 00713915daab0be43def5c338c02c80b.dlied1.cdntips.net, direct
 host, 17caa75e77d31e1f5a7841e0b3374569.dlied1.cdntips.net, direct
 host, apd-pcdnvodstat.teg.tencent-cloud.net, direct
@@ -389,7 +402,6 @@ host-suffix, qy.com, direct
 host-suffix, qy.net, direct
 host-suffix, s.zampdsp.com, direct
 host-suffix, sk2cdsnw.cn, direct
-host-suffix, snssdk.com, direct
 host-suffix, sogoodtech1.cn, direct
 host-suffix, sohu.com, direct
 host-suffix, sohu.com.cn, direct
@@ -462,79 +474,79 @@ user-agent, live4iphone*, direct
 user-agent, qqlive4iphone*, direct
 user-agent, walkman*, direct
 user-agent, xiami*, direct
-ip-cidr, 101.224.0.0/13, direct
-ip-cidr, 101.71.154.241/32, direct
-ip-cidr, 103.126.92.132/31, direct
-ip-cidr, 103.44.56.0/22, direct
-ip-cidr, 103.5.34.153/32, direct
-ip-cidr, 104.109.129.153/32, direct
-ip-cidr, 106.11.0.0/16, direct
-ip-cidr, 110.238.107.47/32, direct
-ip-cidr, 112.13.119.17/32, direct
-ip-cidr, 112.13.122.1/32, direct
-ip-cidr, 115.236.118.33/32, direct
-ip-cidr, 115.236.121.1/32, direct
-ip-cidr, 118.24.63.156/32, direct
-ip-cidr, 118.26.120.0/24, direct
-ip-cidr, 118.26.32.0/23, direct
-ip-cidr, 119.176.0.0/12, direct
-ip-cidr, 119.29.29.29/32, direct
-ip-cidr, 128.1.62.200/31, direct
-ip-cidr, 150.116.92.250/32, direct
-ip-cidr, 164.52.76.18/32, direct
-ip-cidr, 193.112.159.225/32, direct
-ip-cidr, 203.211.4.169/32, direct
-ip-cidr, 203.211.4.193/32, direct
-ip-cidr, 203.74.95.131/32, direct
-ip-cidr, 203.74.95.139/32, direct
-ip-cidr, 203.74.95.153/32, direct
-ip-cidr, 210.201.32.11/32, direct
-ip-cidr, 210.201.32.8/32, direct
-ip-cidr, 210.71.227.200/32, direct
-ip-cidr, 210.71.227.202/32, direct
-ip-cidr, 223.252.199.66/31, direct
-ip-cidr, 23.211.15.99/32, direct
-ip-cidr, 23.40.241.251/32, direct
-ip-cidr, 23.40.242.10/32, direct
-ip-cidr, 23.53.32.88/32, direct
-ip-cidr, 39.105.63.80/32, direct
-ip-cidr, 45.254.48.1/32, direct
-ip-cidr, 45.43.32.234/32, direct
-ip-cidr, 47.100.127.239/32, direct
-ip-cidr, 58.49.111.117/32, direct
-ip-cidr, 58.49.111.79/32, direct
-ip-cidr, 58.49.111.95/32, direct
-ip-cidr, 59.111.160.195/32, direct
-ip-cidr, 59.111.160.197/32, direct
-ip-cidr, 59.111.181.35/32, direct
-ip-cidr, 59.111.181.38/32, direct
-ip-cidr, 59.111.181.60/32, direct
-ip6-cidr, ::ffff:113.248.172.245/128, direct
-ip6-cidr, ::ffff:114.235.96.186/128, direct
-ip6-cidr, ::ffff:115.236.128.112/128, direct
-ip6-cidr, ::ffff:115.236.128.120/128, direct
-ip6-cidr, ::ffff:115.236.128.24/128, direct
-ip6-cidr, ::ffff:115.236.128.80/128, direct
-ip6-cidr, ::ffff:117.64.75.196/128, direct
-ip6-cidr, ::ffff:117.68.200.210/128, direct
-ip6-cidr, ::ffff:117.87.144.24/128, direct
-ip6-cidr, ::ffff:121.56.126.255/128, direct
-ip6-cidr, ::ffff:124.73.198.81/128, direct
-ip6-cidr, ::ffff:124.73.200.142/128, direct
-ip6-cidr, ::ffff:175.6.84.30/128, direct
-ip6-cidr, ::ffff:175.6.84.96/128, direct
-ip6-cidr, ::ffff:183.161.144.133/128, direct
-ip6-cidr, ::ffff:183.161.144.230/128, direct
-ip6-cidr, ::ffff:183.161.149.105/128, direct
-ip6-cidr, ::ffff:198.18.5.138/128, direct
-ip6-cidr, ::ffff:198.18.6.81/128, direct
-ip6-cidr, ::ffff:198.18.6.83/128, direct
-ip6-cidr, ::ffff:223.240.191.238/128, direct
-ip6-cidr, ::ffff:27.157.209.46/128, direct
-ip6-cidr, ::ffff:58.217.232.117/128, direct
-ip6-cidr, ::ffff:58.217.232.68/128, direct
-ip6-cidr, ::ffff:58.217.232.79/128, direct
-ip6-cidr, ::ffff:58.58.0.90/128, direct
-ip6-cidr, ::ffff:60.171.183.161/128, direct
-ip6-cidr, ::ffff:60.171.183.186/128, direct
-ip6-cidr, ::ffff:60.171.183.98/128, direct
+ip-cidr, 101.224.0.0/13, direct, no-resolve
+ip-cidr, 101.71.154.241/32, direct, no-resolve
+ip-cidr, 103.126.92.132/31, direct, no-resolve
+ip-cidr, 103.44.56.0/22, direct, no-resolve
+ip-cidr, 103.5.34.153/32, direct, no-resolve
+ip-cidr, 104.109.129.153/32, direct, no-resolve
+ip-cidr, 106.11.0.0/16, direct, no-resolve
+ip-cidr, 110.238.107.47/32, direct, no-resolve
+ip-cidr, 112.13.119.17/32, direct, no-resolve
+ip-cidr, 112.13.122.1/32, direct, no-resolve
+ip-cidr, 115.236.118.33/32, direct, no-resolve
+ip-cidr, 115.236.121.1/32, direct, no-resolve
+ip-cidr, 118.24.63.156/32, direct, no-resolve
+ip-cidr, 118.26.120.0/24, direct, no-resolve
+ip-cidr, 118.26.32.0/23, direct, no-resolve
+ip-cidr, 119.176.0.0/12, direct, no-resolve
+ip-cidr, 119.29.29.29/32, direct, no-resolve
+ip-cidr, 128.1.62.200/31, direct, no-resolve
+ip-cidr, 150.116.92.250/32, direct, no-resolve
+ip-cidr, 164.52.76.18/32, direct, no-resolve
+ip-cidr, 193.112.159.225/32, direct, no-resolve
+ip-cidr, 203.211.4.169/32, direct, no-resolve
+ip-cidr, 203.211.4.193/32, direct, no-resolve
+ip-cidr, 203.74.95.131/32, direct, no-resolve
+ip-cidr, 203.74.95.139/32, direct, no-resolve
+ip-cidr, 203.74.95.153/32, direct, no-resolve
+ip-cidr, 210.201.32.11/32, direct, no-resolve
+ip-cidr, 210.201.32.8/32, direct, no-resolve
+ip-cidr, 210.71.227.200/32, direct, no-resolve
+ip-cidr, 210.71.227.202/32, direct, no-resolve
+ip-cidr, 223.252.199.66/31, direct, no-resolve
+ip-cidr, 23.211.15.99/32, direct, no-resolve
+ip-cidr, 23.40.241.251/32, direct, no-resolve
+ip-cidr, 23.40.242.10/32, direct, no-resolve
+ip-cidr, 23.53.32.88/32, direct, no-resolve
+ip-cidr, 39.105.63.80/32, direct, no-resolve
+ip-cidr, 45.254.48.1/32, direct, no-resolve
+ip-cidr, 45.43.32.234/32, direct, no-resolve
+ip-cidr, 47.100.127.239/32, direct, no-resolve
+ip-cidr, 58.49.111.117/32, direct, no-resolve
+ip-cidr, 58.49.111.79/32, direct, no-resolve
+ip-cidr, 58.49.111.95/32, direct, no-resolve
+ip-cidr, 59.111.160.195/32, direct, no-resolve
+ip-cidr, 59.111.160.197/32, direct, no-resolve
+ip-cidr, 59.111.181.35/32, direct, no-resolve
+ip-cidr, 59.111.181.38/32, direct, no-resolve
+ip-cidr, 59.111.181.60/32, direct, no-resolve
+ip6-cidr, ::ffff:113.248.172.245/128, direct, no-resolve
+ip6-cidr, ::ffff:114.235.96.186/128, direct, no-resolve
+ip6-cidr, ::ffff:115.236.128.112/128, direct, no-resolve
+ip6-cidr, ::ffff:115.236.128.120/128, direct, no-resolve
+ip6-cidr, ::ffff:115.236.128.24/128, direct, no-resolve
+ip6-cidr, ::ffff:115.236.128.80/128, direct, no-resolve
+ip6-cidr, ::ffff:117.64.75.196/128, direct, no-resolve
+ip6-cidr, ::ffff:117.68.200.210/128, direct, no-resolve
+ip6-cidr, ::ffff:117.87.144.24/128, direct, no-resolve
+ip6-cidr, ::ffff:121.56.126.255/128, direct, no-resolve
+ip6-cidr, ::ffff:124.73.198.81/128, direct, no-resolve
+ip6-cidr, ::ffff:124.73.200.142/128, direct, no-resolve
+ip6-cidr, ::ffff:175.6.84.30/128, direct, no-resolve
+ip6-cidr, ::ffff:175.6.84.96/128, direct, no-resolve
+ip6-cidr, ::ffff:183.161.144.133/128, direct, no-resolve
+ip6-cidr, ::ffff:183.161.144.230/128, direct, no-resolve
+ip6-cidr, ::ffff:183.161.149.105/128, direct, no-resolve
+ip6-cidr, ::ffff:198.18.5.138/128, direct, no-resolve
+ip6-cidr, ::ffff:198.18.6.81/128, direct, no-resolve
+ip6-cidr, ::ffff:198.18.6.83/128, direct, no-resolve
+ip6-cidr, ::ffff:223.240.191.238/128, direct, no-resolve
+ip6-cidr, ::ffff:27.157.209.46/128, direct, no-resolve
+ip6-cidr, ::ffff:58.217.232.117/128, direct, no-resolve
+ip6-cidr, ::ffff:58.217.232.68/128, direct, no-resolve
+ip6-cidr, ::ffff:58.217.232.79/128, direct, no-resolve
+ip6-cidr, ::ffff:58.58.0.90/128, direct, no-resolve
+ip6-cidr, ::ffff:60.171.183.161/128, direct, no-resolve
+ip6-cidr, ::ffff:60.171.183.186/128, direct, no-resolve
+ip6-cidr, ::ffff:60.171.183.98/128, direct, no-resolve

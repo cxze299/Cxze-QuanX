@@ -24,6 +24,28 @@ host-suffix, aisandbox-pa.googleapis.com, AI
 host-suffix, deepmind.com, AI
 host-suffix, deepmind.google, AI
 host-suffix, generativelanguage.googleapis.com, AI
+host-suffix, chatboxai.app, AI
+host-suffix, t3.chat, AI
+host-suffix, t3.gg, AI
+host-suffix, openrouter.ai, AI
+host-suffix, groq.com, AI
+host-suffix, together.ai, AI
+host-suffix, fireworks.ai, AI
+host-suffix, mistral.ai, AI
+host-suffix, cohere.ai, AI
+host-suffix, replicate.com, AI
+host-suffix, huggingface.co, AI
+host-suffix, hf.co, AI
+host-suffix, statsigapi.net, AI
+host, api.statsig.com, AI
+host-suffix, featuregates.org, AI
+host-suffix, arkoselabs.com, AI
+host-suffix, intercom.io, AI
+host-suffix, intercomcdn.com, AI
+host-suffix, robinfrontend-pa.googleapis.com, AI
+host-suffix, makersuite.google.com, AI
+host-suffix, jules.google, AI
+host-suffix, jules.google.com, AI
 host, browser-intake-datadoghq.com, AI
 host, chat.openai.com.cdn.cloudflare.net, AI
 host, openai-api.arkoselabs.com, AI
@@ -37,11 +59,8 @@ host-suffix, api.statsig.com, AI
 host-suffix, chatgpt.livekit.cloud, AI
 host-suffix, client-api.arkoselabs.com, AI
 host-suffix, events.statsigapi.net, AI
-host-suffix, featuregates.org, AI
 host-suffix, host.livekit.cloud, AI
 host-suffix, identrust.com, AI
-host-suffix, intercom.io, AI
-host-suffix, intercomcdn.com, AI
 host-suffix, launchdarkly.com, AI
 host-suffix, observeit.net, AI
 host-suffix, openaiapi-site.azureedge.net, AI
@@ -51,9 +70,9 @@ host-suffix, sentry.io, AI
 host-suffix, stripe.com, AI
 host-suffix, turn.livekit.cloud, AI
 host-keyword, openai, AI
-ip-cidr, 24.199.123.28/32, AI
-ip-cidr, 64.23.132.171/32, AI
-ip-asn, 20473, AI
+ip-cidr, 24.199.123.28/32, AI, no-resolve
+ip-cidr, 64.23.132.171/32, AI, no-resolve
+ip-asn, 20473, AI, no-resolve
 host, cdn.usefathom.com, AI
 host, ai.google.dev, AI
 host, alkalimakersuite-pa.clients6.google.com, AI
@@ -64,6 +83,26 @@ host-suffix, apis.google.com, AI
 host-keyword, colab, AI
 host-keyword, developerprofiles, AI
 host-keyword, generativelanguage, AI
+host, servd-anthropic-website.b-cdn.net, AI
+host, api.msn.com, AI
+host, assets.msn.com, AI
+host, copilot.microsoft.com, AI
+host, gateway.bingviz.microsoft.net, AI
+host, gateway.bingviz.microsoftapp.net, AI
+host, in.appcenter.ms, AI
+host, location.microsoft.com, AI
+host, odc.officeapps.live.com, AI
+host, r.bing.com, AI
+host, self.events.data.microsoft.com, AI
+host, services.bingapis.com, AI
+host, sydney.bing.com, AI
+host, www.bing.com, AI
+host-suffix, api.microsoftapp.net, AI
+host-suffix, bing-shopping.microsoft-falcon.io, AI
+host-suffix, challenges.cloudflare.com, AI
+host-suffix, edgeservices.bing.com, AI
+host-keyword, openaicom-api, AI
+ip-asn, 14061, AI, no-resolve
 host, chatgpt.livekit.cloud, AI
 host, host.livekit.cloud, AI
 host, openai.com.cdn.cloudflare.net, AI
@@ -80,8 +119,6 @@ host, copilot-telemetry.githubusercontent.com, AI
 host, copilot-workspace.githubnext.com, AI
 host, copilotprodattachments.blob.core.windows.net, AI
 host, production-copilot-host-westus.webpubsub.azure.com, AI
-host, copilot.microsoft.com, AI
-host, sydney.bing.com, AI
 host-suffix, githubcopilot.com, AI
 host-suffix, copilot.cloud.microsoft, AI
 host-suffix, copilot.com, AI
@@ -116,7 +153,6 @@ host, robinfrontend-pa.googleapis.com, AI
 host-suffix, antigravity.google, AI
 host-suffix, antigravity-unleash.goog, AI
 host-suffix, gemini.google, AI
-host-suffix, jules.google, AI
 host-suffix, flow.google, AI
 host-suffix, opal.google, AI
 host-suffix, gemma.ai, AI
@@ -124,7 +160,6 @@ host-suffix, ai.studio, AI
 host-suffix, stitch.withgoogle.com, AI
 host, anthropic.auth0.com, AI
 host, anthropic-com.ghost.io, AI
-host, servd-anthropic-website.b-cdn.net, AI
 host, anthropic.com.cdn.cloudflare.net, AI
 host-suffix, anthropic.team, AI
 host-suffix, claude.app, AI
@@ -138,8 +173,8 @@ host-suffix, claudemcpcontent.com, AI
 host-suffix, claudepages.dev, AI
 host-suffix, ant.dev, AI
 host-suffix, antspace.dev, AI
-ip-cidr, 160.79.104.0/21, AI
-ip6-cidr, 2607:6bc0::/32, AI
+ip-cidr, 160.79.104.0/21, AI, no-resolve
+ip6-cidr, 2607:6bc0::/32, AI, no-resolve
 host, hatch.ecto1.ai, AI
 host, node.hatch.one, AI
 host, genai-hatch-realtime.facebook.com, AI
@@ -157,7 +192,6 @@ host-suffix, pplx.ai, AI
 host-suffix, perplexity.com, AI
 host, chat.mistral.ai, AI
 host, console.mistral.ai, AI
-host-suffix, mistral.ai, AI
 host, api.x.ai, AI
 host-suffix, grok.x.com, AI
 host-suffix, grokusercontent.com, AI
@@ -166,8 +200,6 @@ host-suffix, grokbot.com, AI
 host-suffix, grokipedia.com, AI
 host-suffix, poe.com, AI
 host-suffix, poecdn.net, AI
-host-suffix, huggingface.co, AI
-host-suffix, hf.co, AI
 host-suffix, hf.space, AI
 host-suffix, cerebras.ai, AI
 host-keyword, anthropic, AI
@@ -184,7 +216,6 @@ host-suffix, cursor.sh, AI
 host-suffix, grazie.ai, AI
 host-suffix, grazie.aws.intellij.net, AI
 host-suffix, jetbrains.ai, AI
-host-suffix, makersuite.google.com, AI
 host-suffix, gateway.icloud.com, AI
 host-suffix, apple-relay.apple.com, AI
 host-suffix, apple-relay.fastly-edge.com, AI

@@ -1,0 +1,18 @@
+# Hong Kong Banks, Wallet, Telecom & Transit (HSBC / BOCHK / ZA / AlipayHK / Octopus / Club Sim / MTR)
+host-suffix, hsbc.com.hk, HKService
+host-suffix, hsbc.com, HKService
+host-suffix, hsbcnet.com, HKService
+host-suffix, bochk.com, HKService
+host-suffix, za.group, HKService
+host-suffix, zabank.com, HKService
+host-suffix, alipayhk.com, HKService
+host-suffix, alipay.hk, HKService
+host-suffix, octopus.com.hk, HKService
+host-suffix, octopuscards.com, HKService
+host-suffix, clubsim.com.hk, HKService
+host-suffix, cslmobile.com, HKService
+host-suffix, hkcsl.com, HKService
+host-suffix, theclub.com.hk, HKService
+host-suffix, pccw.com, HKService
+host-suffix, mtr.com.hk, HKService
+host-suffix, gov.hk, HKService

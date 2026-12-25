@@ -1866,16 +1866,16 @@ user-agent, AppleTV*, Apple
 user-agent, com.apple.news*, Apple
 user-agent, com.apple.trustd*, Apple
 user-agent, com.apple.tv*, Apple
-ip-cidr, 139.178.128.0/18, Apple
-ip-cidr, 144.178.0.0/19, Apple
-ip-cidr, 144.178.36.0/22, Apple
-ip-cidr, 144.178.48.0/20, Apple
-ip-cidr, 17.0.0.0/8, Apple
-ip-cidr, 192.35.50.0/24, Apple
-ip-cidr, 198.183.17.0/24, Apple
-ip-cidr, 205.180.175.0/24, Apple
-ip-cidr, 63.92.224.0/19, Apple
-ip-cidr, 65.199.22.0/23, Apple
-ip6-cidr, 2403:300::/32, Apple
-ip6-cidr, 2620:149::/32, Apple
-ip6-cidr, 2a01:b740::/32, Apple
+ip-cidr, 139.178.128.0/18, Apple, no-resolve
+ip-cidr, 144.178.0.0/19, Apple, no-resolve
+ip-cidr, 144.178.36.0/22, Apple, no-resolve
+ip-cidr, 144.178.48.0/20, Apple, no-resolve
+ip-cidr, 17.0.0.0/8, Apple, no-resolve
+ip-cidr, 192.35.50.0/24, Apple, no-resolve
+ip-cidr, 198.183.17.0/24, Apple, no-resolve
+ip-cidr, 205.180.175.0/24, Apple, no-resolve
+ip-cidr, 63.92.224.0/19, Apple, no-resolve
+ip-cidr, 65.199.22.0/23, Apple, no-resolve
+ip6-cidr, 2403:300::/32, Apple, no-resolve
+ip6-cidr, 2620:149::/32, Apple, no-resolve
+ip6-cidr, 2a01:b740::/32, Apple, no-resolve

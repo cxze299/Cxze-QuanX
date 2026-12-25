@@ -41,4 +41,4 @@ host-suffix, wxs.qq.com, direct
 host-suffix, yun-hl.3g.qq.com, direct
 user-agent, MicroMessenger*, direct
 user-agent, WeChat*, direct
-ip-asn, 132203, direct
+ip-asn, 132203, direct, no-resolve

@@ -3731,27 +3731,27 @@ user-agent, eusoft_ting_en_iphone, direct
 user-agent, hearthstone*, direct
 user-agent, hide*, direct
 user-agent, ting_en, direct
-ip-cidr, 1.255.62.0/24, direct
-ip-cidr, 101.32.104.0/21, direct
-ip-cidr, 101.32.118.0/23, direct
-ip-cidr, 101.32.96.0/20, direct
-ip-cidr, 119.28.28.28/32, direct
-ip-cidr, 120.195.181.180/32, direct
-ip-cidr, 129.226.0.0/16, direct
-ip-cidr, 182.254.116.0/24, direct
-ip-cidr, 183.128.0.0/11, direct
-ip-cidr, 183.131.48.0/20, direct
-ip-cidr, 185.188.32.0/22, direct
-ip-cidr, 185.188.32.0/24, direct
-ip-cidr, 185.188.33.0/24, direct
-ip-cidr, 185.188.34.0/24, direct
-ip-cidr, 185.188.35.0/24, direct
-ip-cidr, 203.205.238.0/23, direct
-ip-cidr, 203.205.254.0/23, direct
-ip6-cidr, 2a0b:b580::/48, direct
-ip6-cidr, 2a0b:b581::/48, direct
-ip6-cidr, 2a0b:b582::/48, direct
-ip6-cidr, 2a0b:b583::/48, direct
+ip-cidr, 1.255.62.0/24, direct, no-resolve
+ip-cidr, 101.32.104.0/21, direct, no-resolve
+ip-cidr, 101.32.118.0/23, direct, no-resolve
+ip-cidr, 101.32.96.0/20, direct, no-resolve
+ip-cidr, 119.28.28.28/32, direct, no-resolve
+ip-cidr, 120.195.181.180/32, direct, no-resolve
+ip-cidr, 129.226.0.0/16, direct, no-resolve
+ip-cidr, 182.254.116.0/24, direct, no-resolve
+ip-cidr, 183.128.0.0/11, direct, no-resolve
+ip-cidr, 183.131.48.0/20, direct, no-resolve
+ip-cidr, 185.188.32.0/22, direct, no-resolve
+ip-cidr, 185.188.32.0/24, direct, no-resolve
+ip-cidr, 185.188.33.0/24, direct, no-resolve
+ip-cidr, 185.188.34.0/24, direct, no-resolve
+ip-cidr, 185.188.35.0/24, direct, no-resolve
+ip-cidr, 203.205.238.0/23, direct, no-resolve
+ip-cidr, 203.205.254.0/23, direct, no-resolve
+ip6-cidr, 2a0b:b580::/48, direct, no-resolve
+ip6-cidr, 2a0b:b581::/48, direct, no-resolve
+ip6-cidr, 2a0b:b582::/48, direct, no-resolve
+ip6-cidr, 2a0b:b583::/48, direct, no-resolve
 host-suffix, 13th.tech, direct
 host-suffix, 423down.com, direct
 host-suffix, chaipip.com, direct
@@ -3875,13 +3875,13 @@ host-suffix, zmz001.com, direct
 host-suffix, zmz003.com, direct
 host-suffix, zmz004.com, direct
 host-suffix, teamviewer.com, direct
-ip-cidr, 139.220.243.27/32, direct
-ip-cidr, 172.16.102.56/32, direct
-ip-cidr, 185.188.32.1/28, direct
-ip-cidr, 221.226.128.146/32, direct
+ip-cidr, 139.220.243.27/32, direct, no-resolve
+ip-cidr, 172.16.102.56/32, direct, no-resolve
+ip-cidr, 185.188.32.1/28, direct, no-resolve
+ip-cidr, 221.226.128.146/32, direct, no-resolve
 host-suffix, dns.alidns.com, direct
 host-suffix, doh.360.cn, direct
-ip-cidr, 1.12.12.12/32, direct
+ip-cidr, 1.12.12.12/32, direct, no-resolve
 host-suffix, 17k.com, direct
 host-suffix, algocasts.io, direct
 host-suffix, asklink.com, direct

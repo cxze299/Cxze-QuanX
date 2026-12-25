@@ -78,7 +78,11 @@ function ConvertTo-QxRules([string[]]$rawLines, [string]$policyName, [string[]]$
     if ($val -eq '') { continue }
     if ($excludeSet.Contains($val)) { continue }
 
-    $formatted = "$qxType, $val, $policyName"
+    if ($qxType -in @("ip-cidr", "ip6-cidr", "ip-asn")) {
+      $formatted = "$qxType, $val, $policyName, no-resolve"
+    } else {
+      $formatted = "$qxType, $val, $policyName"
+    }
     if ($seen.Add($formatted)) {
       $out.Add($formatted)
     }
@@ -103,7 +107,8 @@ $icons = @(
   "Singapore.png", "United_States.png", "Hong_Kong.png", "Japan.png", "World_Map.png",
   "YouTube.png", "ChatGPT.png", "TikTok.png", "Netflix.png", "Disney+.png",
   "Apple.png", "Advertising.png", "Final.png",
-  "PayPal.png", "Telegram.png", "Steam.png", "Microsoft.png", "GitHub.png"
+  "PayPal.png", "Telegram.png", "Steam.png", "Microsoft.png", "GitHub.png",
+  "Google.png", "Spotify.png", "Twitter.png", "App_Store.png"
 )
 foreach ($ic in $icons) {
   $enc = [System.Uri]::EscapeDataString($ic)
@@ -179,17 +184,10 @@ $multiRuleSources = @{
     urls = @("https://raw.githubusercontent.com/blackmatrix7/ios_rule_script/master/rule/QuantumultX/Lan/Lan.list")
   }
   "rules/Google.list" = @{
-    policy = "AI"; desc = "Google Services (blackmatrix7 + ACL4SSR)"
+    policy = "Google"; desc = "Google Services (blackmatrix7 + ACL4SSR)"
     urls = @(
       "https://raw.githubusercontent.com/blackmatrix7/ios_rule_script/master/rule/QuantumultX/Google/Google.list",
       "https://raw.githubusercontent.com/ACL4SSR/ACL4SSR/master/Clash/Ruleset/Google.list"
-    )
-  }
-  "rules/TikTok.list" = @{
-    policy = "TikTok"; desc = "TikTok (blackmatrix7 + ACL4SSR)"
-    urls = @(
-      "https://raw.githubusercontent.com/blackmatrix7/ios_rule_script/master/rule/QuantumultX/TikTok/TikTok.list",
-      "https://raw.githubusercontent.com/ACL4SSR/ACL4SSR/master/Clash/Ruleset/TikTok.list"
     )
   }
   "rules/Netflix.list" = @{
@@ -207,14 +205,14 @@ $multiRuleSources = @{
     )
   }
   "rules/Spotify.list" = @{
-    policy = "MainProxy"; desc = "Spotify (blackmatrix7 + ACL4SSR)"
+    policy = "Spotify"; desc = "Spotify (blackmatrix7 + ACL4SSR)"
     urls = @(
       "https://raw.githubusercontent.com/blackmatrix7/ios_rule_script/master/rule/QuantumultX/Spotify/Spotify.list",
       "https://raw.githubusercontent.com/ACL4SSR/ACL4SSR/master/Clash/Ruleset/Spotify.list"
     )
   }
   "rules/Telegram.list" = @{
-    policy = "MainProxy"; desc = "Telegram (blackmatrix7 + ACL4SSR)"
+    policy = "Telegram"; desc = "Telegram (blackmatrix7 + ACL4SSR)"
     urls = @(
       "https://raw.githubusercontent.com/blackmatrix7/ios_rule_script/master/rule/QuantumultX/Telegram/Telegram.list",
       "https://raw.githubusercontent.com/ACL4SSR/ACL4SSR/master/Clash/Telegram.list"
@@ -264,6 +262,21 @@ foreach ($kv in $multiRuleSources.GetEnumerator()) {
   Write-RuleFile $kv.Key "# $($kv.Value.desc)" $rules
 }
 
+# TikTok.list (pure overseas, exclude CN snssdk.com & ipstatp.com)
+$tiktokRaw = @()
+$tiktokRaw += Fetch-Lines "https://raw.githubusercontent.com/blackmatrix7/ios_rule_script/master/rule/QuantumultX/TikTok/TikTok.list"
+$tiktokRaw += Fetch-Lines "https://raw.githubusercontent.com/ACL4SSR/ACL4SSR/master/Clash/Ruleset/TikTok.list"
+$tiktokCustom = @(
+  "HOST-SUFFIX, tiktokv.eu, TikTok",
+  "HOST-SUFFIX, tiktokcdn-eu.com, TikTok",
+  "HOST-SUFFIX, ttwstatic.com, TikTok",
+  "HOST-SUFFIX, byteoversea.net, TikTok",
+  "HOST-SUFFIX, byteintl.com, TikTok",
+  "HOST-SUFFIX, ibytedapm.com, TikTok"
+)
+$tiktokRules = ConvertTo-QxRules ($tiktokCustom + $tiktokRaw) "TikTok" @("snssdk.com", "ipstatp.com")
+Write-RuleFile "rules/TikTok.list" "# TikTok Overseas Pure (excluded CN snssdk.com & ipstatp.com)" $tiktokRules
+
 # YouTube.list
 $ytRaw = @()
 $ytRaw += Fetch-Lines "https://raw.githubusercontent.com/blackmatrix7/ios_rule_script/master/rule/QuantumultX/YouTube/YouTube.list"
@@ -284,6 +297,8 @@ $aiRaw = @()
 $aiRaw += Fetch-Lines "https://raw.githubusercontent.com/blackmatrix7/ios_rule_script/master/rule/QuantumultX/OpenAI/OpenAI.list"
 $aiRaw += Fetch-Lines "https://raw.githubusercontent.com/blackmatrix7/ios_rule_script/master/rule/QuantumultX/Claude/Claude.list"
 $aiRaw += Fetch-Lines "https://raw.githubusercontent.com/blackmatrix7/ios_rule_script/master/rule/QuantumultX/Gemini/Gemini.list"
+$aiRaw += Fetch-Lines "https://raw.githubusercontent.com/blackmatrix7/ios_rule_script/master/rule/QuantumultX/Anthropic/Anthropic.list"
+$aiRaw += Fetch-Lines "https://raw.githubusercontent.com/blackmatrix7/ios_rule_script/master/rule/QuantumultX/Copilot/Copilot.list"
 $aiRaw += Fetch-Lines "https://raw.githubusercontent.com/fmz200/wool_scripts/main/Loon/rule/AI.list"
 $aiRaw += Fetch-Lines "https://raw.githubusercontent.com/ACL4SSR/ACL4SSR/master/Clash/Ruleset/AI.list"
 $aiRaw += Fetch-Lines "https://raw.githubusercontent.com/ddgksf2013/Filter/master/AppleIntelligence.list"
@@ -312,7 +327,29 @@ $aiCustom = @(
   "HOST-SUFFIX, aisandbox-pa.googleapis.com, AI",
   "HOST-SUFFIX, deepmind.com, AI",
   "HOST-SUFFIX, deepmind.google, AI",
-  "HOST-SUFFIX, generativelanguage.googleapis.com, AI"
+  "HOST-SUFFIX, generativelanguage.googleapis.com, AI",
+  "HOST-SUFFIX, chatboxai.app, AI",
+  "HOST-SUFFIX, t3.chat, AI",
+  "HOST-SUFFIX, t3.gg, AI",
+  "HOST-SUFFIX, openrouter.ai, AI",
+  "HOST-SUFFIX, groq.com, AI",
+  "HOST-SUFFIX, together.ai, AI",
+  "HOST-SUFFIX, fireworks.ai, AI",
+  "HOST-SUFFIX, mistral.ai, AI",
+  "HOST-SUFFIX, cohere.ai, AI",
+  "HOST-SUFFIX, replicate.com, AI",
+  "HOST-SUFFIX, huggingface.co, AI",
+  "HOST-SUFFIX, hf.co, AI",
+  "HOST-SUFFIX, statsigapi.net, AI",
+  "HOST, api.statsig.com, AI",
+  "HOST-SUFFIX, featuregates.org, AI",
+  "HOST-SUFFIX, arkoselabs.com, AI",
+  "HOST-SUFFIX, intercom.io, AI",
+  "HOST-SUFFIX, intercomcdn.com, AI",
+  "HOST-SUFFIX, robinfrontend-pa.googleapis.com, AI",
+  "HOST-SUFFIX, makersuite.google.com, AI",
+  "HOST-SUFFIX, jules.google, AI",
+  "HOST-SUFFIX, jules.google.com, AI"
 )
 $aiRules = ConvertTo-QxRules ($aiCustom + $aiRaw) "AI"
 Write-RuleFile "rules/AI.list" "# AI Aggregated (OpenAI / Claude / Gemini / Grok / Perplexity / ACL4SSR)" $aiRules
@@ -354,7 +391,12 @@ $whitelist = @(
   "zj96596.com", "uuremote.com", "day.app", "hzmetro.com", "dtdream.com",
   "msmartlife.com", "maimemo.com", "mubu.com", "95fenapp.com", "xiaocantech.com",
   "realtech-inc.com", "alltuu.com", "baibaoshu.net", "baibaoshu.com", "jdbible.com",
-  "dji.com", "djicdn.com", "eufylife.com", "anker.com", "igpsport.com", "usmile.com"
+  "dji.com", "djicdn.com", "eufylife.com", "anker.com", "igpsport.com", "usmile.com",
+  "api.statsig.com", "statsigapi.net", "featuregates.org", "arkoselabs.com",
+  "client-api.arkoselabs.com", "intercom.io", "intercomcdn.com",
+  "firebaseinstallations.googleapis.com", "fcm.googleapis.com", "fcmtoken.googleapis.com",
+  "safebrowsing.googleapis.com", "csi.gstatic.com", "fonts.gstatic.com", "fonts.gstatic.cn",
+  "ts.net"
 )
 foreach ($ul in (Fetch-Lines "https://raw.githubusercontent.com/ddgksf2013/Filter/master/Unbreak.list")) {
   $trimmed = $ul.Trim()
@@ -642,94 +684,175 @@ $directAppsCustom = @(
   "HOST-SUFFIX, realtech-inc.com, direct",
   "HOST-SUFFIX, baibaoshu.net, direct",
   "HOST-SUFFIX, baibaoshu.com, direct",
-  "HOST-SUFFIX, jdbible.com, direct"
+  "HOST-SUFFIX, jdbible.com, direct",
+  "HOST-SUFFIX, alipay.com, direct",
+  "HOST-SUFFIX, alipayobjects.com, direct",
+  "HOST-SUFFIX, alipaydns.com, direct",
+  "HOST-SUFFIX, antgroup.com, direct",
+  "HOST-SUFFIX, antfin.com, direct",
+  "HOST-SUFFIX, alipays.com, direct",
+  "HOST, ad.12306.cn, direct",
+  "HOST, sdkapp.uve.weibo.com, direct",
+  "HOST-SUFFIX, push.apple.com, direct",
+  "HOST, appleid.apple.com, direct",
+  "HOST-SUFFIX, ts.net, direct",
+  "HOST-SUFFIX, snssdk.com, direct",
+  "HOST-SUFFIX, ipstatp.com, direct",
+  "IP-CIDR, 100.64.0.0/10, direct"
 )
-$directAppsRules = ConvertTo-QxRules ($directAppsCustom + $directAppsRaw) "direct"
+$directAppsRules = ConvertTo-QxRules ($directAppsCustom + $directAppsRaw) "direct" @("steamusercontent.com")
 Write-RuleFile "rules/Direct_Apps.list" "# Direct Apps (Synology / SteamCN / BiliBili / ChinaMedia / Kimi / CN Banks & Tools)" $directAppsRules
 
-# Finance.list (PayPal + HK Banks + Wise + MetaMask/Web3)
-$financeRaw = Fetch-Lines "https://raw.githubusercontent.com/blackmatrix7/ios_rule_script/master/rule/QuantumultX/PayPal/PayPal.list"
+# HK.list (HK Banks, Payment, Telecom & Transit)
+$hkCustom = @(
+  "HOST-SUFFIX, hsbc.com.hk, HKService",
+  "HOST-SUFFIX, hsbc.com, HKService",
+  "HOST-SUFFIX, hsbcnet.com, HKService",
+  "HOST-SUFFIX, bochk.com, HKService",
+  "HOST-SUFFIX, za.group, HKService",
+  "HOST-SUFFIX, zabank.com, HKService",
+  "HOST-SUFFIX, alipayhk.com, HKService",
+  "HOST-SUFFIX, alipay.hk, HKService",
+  "HOST-SUFFIX, octopus.com.hk, HKService",
+  "HOST-SUFFIX, octopuscards.com, HKService",
+  "HOST-SUFFIX, clubsim.com.hk, HKService",
+  "HOST-SUFFIX, cslmobile.com, HKService",
+  "HOST-SUFFIX, hkcsl.com, HKService",
+  "HOST-SUFFIX, theclub.com.hk, HKService",
+  "HOST-SUFFIX, pccw.com, HKService",
+  "HOST-SUFFIX, mtr.com.hk, HKService",
+  "HOST-SUFFIX, gov.hk, HKService"
+)
+$hkRules = ConvertTo-QxRules $hkCustom "HKService"
+Write-RuleFile "rules/HK.list" "# Hong Kong Banks, Wallet, Telecom & Transit (HSBC / BOCHK / ZA / AlipayHK / Octopus / Club Sim / MTR)" $hkRules
+
+# Finance.list (Global Payment + Web3 Crypto)
+$financeRaw = @()
+$financeRaw += Fetch-Lines "https://raw.githubusercontent.com/blackmatrix7/ios_rule_script/master/rule/QuantumultX/PayPal/PayPal.list"
+$financeRaw += Fetch-Lines "https://raw.githubusercontent.com/blackmatrix7/ios_rule_script/master/rule/QuantumultX/Crypto/Crypto.list"
 $financeCustom = @(
-  "HOST-SUFFIX, hsbc.com.hk, Finance",
-  "HOST-SUFFIX, hsbc.com, Finance",
-  "HOST-SUFFIX, bochk.com, Finance",
-  "HOST-SUFFIX, za.group, Finance",
-  "HOST-SUFFIX, alipayhk.com, Finance",
-  "HOST-SUFFIX, alipay.hk, Finance",
-  "HOST-SUFFIX, octopus.com.hk, Finance",
-  "HOST-SUFFIX, clubsim.com.hk, Finance",
-  "HOST-SUFFIX, pccw.com, Finance",
   "HOST-SUFFIX, wise.com, Finance",
   "HOST-SUFFIX, transferwise.com, Finance",
+  "HOST-SUFFIX, firsty.app, Finance",
+  "HOST-SUFFIX, firsty.com, Finance",
+  "HOST-SUFFIX, stripe.com, Finance",
+  "HOST-SUFFIX, stripecdn.com, Finance",
   "HOST-SUFFIX, metamask.io, Finance",
+  "HOST-SUFFIX, consensys.io, Finance",
+  "HOST-SUFFIX, codefi.network, Finance",
   "HOST-SUFFIX, infura.io, Finance",
   "HOST-SUFFIX, alchemy.com, Finance",
+  "HOST-SUFFIX, alchemyapi.io, Finance",
+  "HOST-SUFFIX, quiknode.pro, Finance",
+  "HOST-SUFFIX, ankr.com, Finance",
+  "HOST-SUFFIX, llamarpc.com, Finance",
+  "HOST-SUFFIX, publicnode.com, Finance",
+  "HOST-SUFFIX, drpc.org, Finance",
+  "HOST-SUFFIX, walletconnect.com, Finance",
+  "HOST-SUFFIX, walletconnect.org, Finance",
+  "HOST-SUFFIX, reown.com, Finance",
   "HOST-SUFFIX, etherscan.io, Finance",
+  "HOST-SUFFIX, bscscan.com, Finance",
+  "HOST-SUFFIX, polygonscan.com, Finance",
+  "HOST-SUFFIX, arbiscan.io, Finance",
+  "HOST-SUFFIX, basescan.org, Finance",
+  "HOST-SUFFIX, solscan.io, Finance",
+  "HOST-SUFFIX, uniswap.org, Finance",
   "HOST-SUFFIX, coingecko.com, Finance",
-  "HOST-SUFFIX, octopuscards.com, Finance",
-  "HOST-SUFFIX, cslmobile.com, Finance",
-  "HOST-SUFFIX, hkcsl.com, Finance",
-  "HOST-SUFFIX, mtr.com.hk, Finance"
+  "HOST-SUFFIX, coinmarketcap.com, Finance",
+  "HOST-SUFFIX, defillama.com, Finance",
+  "HOST-SUFFIX, debank.com, Finance",
+  "HOST-SUFFIX, opensea.io, Finance"
 )
 $financeRules = ConvertTo-QxRules ($financeCustom + $financeRaw) "Finance"
-Write-RuleFile "rules/Finance.list" "# Cross-border Finance & HK Banks (PayPal / Wise / HSBC / BOCHK / ZA / Octopus / MetaMask)" $financeRules
+Write-RuleFile "rules/Finance.list" "# Global Finance, Payment & Web3 Crypto (PayPal / Wise / MetaMask / RPCs / Stripe)" $financeRules
 
-# Social.list (Telegram + Twitter/X + Instagram + Facebook + WhatsApp + ProtonMail + Zoom + Strava + Keybase + Delta Chat)
+# Social.list (Twitter/X + Instagram + Threads + Facebook + WhatsApp + ProtonMail + Zoom + Strava + Keybase + Delta Chat)
 $socialRaw = @()
-$socialRaw += Fetch-Lines "https://raw.githubusercontent.com/blackmatrix7/ios_rule_script/master/rule/QuantumultX/Telegram/Telegram.list"
-$socialRaw += Fetch-Lines "https://raw.githubusercontent.com/ACL4SSR/ACL4SSR/master/Clash/Telegram.list"
 $socialRaw += Fetch-Lines "https://raw.githubusercontent.com/blackmatrix7/ios_rule_script/master/rule/QuantumultX/Twitter/Twitter.list"
 $socialRaw += Fetch-Lines "https://raw.githubusercontent.com/blackmatrix7/ios_rule_script/master/rule/QuantumultX/Instagram/Instagram.list"
 $socialRaw += Fetch-Lines "https://raw.githubusercontent.com/blackmatrix7/ios_rule_script/master/rule/QuantumultX/Facebook/Facebook.list"
 $socialRaw += Fetch-Lines "https://raw.githubusercontent.com/blackmatrix7/ios_rule_script/master/rule/QuantumultX/Whatsapp/Whatsapp.list"
 $socialRaw += Fetch-Lines "https://raw.githubusercontent.com/blackmatrix7/ios_rule_script/master/rule/QuantumultX/Protonmail/Protonmail.list"
 $socialCustom = @(
+  "HOST-SUFFIX, threads.com, Social",
   "HOST-SUFFIX, threads.net, Social",
+  "HOST-SUFFIX, proton.me, Social",
+  "HOST-SUFFIX, pm.me, Social",
   "HOST-SUFFIX, zoom.us, Social",
   "HOST-SUFFIX, zoom.com, Social",
+  "HOST-SUFFIX, zoomgov.com, Social",
   "HOST-SUFFIX, strava.com, Social",
   "HOST-SUFFIX, keybase.io, Social",
-  "HOST-SUFFIX, delta.chat, Social"
+  "HOST-SUFFIX, keybaseapi.com, Social",
+  "HOST-SUFFIX, delta.chat, Social",
+  "HOST-SUFFIX, tatotalk.com, Social",
+  "HOST-SUFFIX, swim.com, Social",
+  "HOST-SUFFIX, spiraledge.com, Social",
+  "HOST-SUFFIX, opengym.app, Social",
+  "HOST-SUFFIX, peakwatch.co, Social",
+  "HOST-SUFFIX, mimi.io, Social"
 )
 $socialRules = ConvertTo-QxRules ($socialCustom + $socialRaw) "Social"
-Write-RuleFile "rules/Social.list" "# Overseas Social & Messaging (Telegram / X / Instagram / Threads / Facebook / WhatsApp / ProtonMail / Zoom)" $socialRules
+Write-RuleFile "rules/Social.list" "# Overseas Social & Messaging (X / Instagram / Threads / Facebook / WhatsApp / ProtonMail / Zoom)" $socialRules
 
-# DevTools.list (GitHub + Adobe + Obsidian + Termius + Tailscale + Brave + Bible + Chatbox + T3)
+# AppStore.list (Overseas App Store / Apple Music Classical / TestFlight / Developer)
+$appStoreRaw = @()
+$appStoreRaw += Fetch-Lines "https://raw.githubusercontent.com/blackmatrix7/ios_rule_script/master/rule/QuantumultX/AppStore/AppStore.list"
+$appStoreRaw += Fetch-Lines "https://raw.githubusercontent.com/blackmatrix7/ios_rule_script/master/rule/QuantumultX/AppleMusic/AppleMusic.list"
+$appStoreRaw += Fetch-Lines "https://raw.githubusercontent.com/blackmatrix7/ios_rule_script/master/rule/QuantumultX/TestFlight/TestFlight.list"
+$appStoreCustom = @(
+  "HOST, apps.apple.com, AppStore",
+  "HOST, itunes.apple.com, AppStore",
+  "HOST, amp-api-search-edge.apps.apple.com, AppStore",
+  "HOST, amp-api-updates.apps.apple.com, AppStore",
+  "HOST, amp-api.apps.apple.com, AppStore",
+  "HOST, amp-api.media.apple.com, AppStore",
+  "HOST, amp-api.music.apple.com, AppStore",
+  "HOST, api-edge.apps.apple.com, AppStore",
+  "HOST, api.apps.apple.com, AppStore",
+  "HOST, play.itunes.apple.com, AppStore",
+  "HOST, beta.itunes.apple.com, AppStore",
+  "HOST, lookup-api.apple.com, AppStore",
+  "HOST-SUFFIX, classical.music.apple.com, AppStore",
+  "HOST, developer.apple.com, AppStore"
+)
+$appStoreRules = ConvertTo-QxRules ($appStoreCustom + $appStoreRaw) "AppStore"
+Write-RuleFile "rules/AppStore.list" "# Overseas App Store, TestFlight, Apple Music Classical & Developer" $appStoreRules
+
+# DevTools.list (GitHub + Adobe + Obsidian + Termius + Brave + Bible + Media Scrapers)
 $devRaw = @()
 $devRaw += Fetch-Lines "https://raw.githubusercontent.com/blackmatrix7/ios_rule_script/master/rule/QuantumultX/GitHub/GitHub.list"
 $devRaw += Fetch-Lines "https://raw.githubusercontent.com/blackmatrix7/ios_rule_script/master/rule/QuantumultX/Adobe/Adobe.list"
 $devCustom = @(
-  "HOST-SUFFIX, obsidian.md, MainProxy",
-  "HOST-SUFFIX, termius.com, MainProxy",
-  "HOST-SUFFIX, tailscale.com, MainProxy",
-  "HOST-SUFFIX, tailscale.io, MainProxy",
-  "HOST-SUFFIX, ts.net, MainProxy",
-  "HOST-SUFFIX, brave.com, MainProxy",
-  "HOST-SUFFIX, firsty.app, MainProxy",
-  "HOST-SUFFIX, firecore.com, MainProxy",
-  "HOST-SUFFIX, e-sword.net, MainProxy",
-  "HOST-SUFFIX, bible.com, MainProxy",
-  "HOST-SUFFIX, youversion.com, MainProxy",
-  "HOST-SUFFIX, wedevote.com, MainProxy",
-  "HOST-SUFFIX, wd.bible, MainProxy",
-  "HOST-SUFFIX, wdbook.com, MainProxy",
-  "HOST-SUFFIX, wdbible.com, MainProxy",
-  "HOST-SUFFIX, weibible.com, MainProxy",
-  "USER-AGENT, *WeDevote*, MainProxy",
-  "HOST-SUFFIX, chatboxai.app, MainProxy",
-  "HOST-SUFFIX, t3.gg, MainProxy",
-  "HOST-SUFFIX, t3.chat, MainProxy",
-  "HOST-SUFFIX, youversionapi.com, MainProxy",
-  "HOST-SUFFIX, fuyin.tv, MainProxy",
-  "HOST-SUFFIX, themoviedb.org, MainProxy",
-  "HOST-SUFFIX, tmdb.org, MainProxy",
-  "HOST-SUFFIX, thetvdb.com, MainProxy",
-  "HOST-SUFFIX, fanart.tv, MainProxy",
-  "HOST-SUFFIX, opensubtitles.org, MainProxy",
-  "HOST-SUFFIX, trakt.tv, MainProxy",
-  "HOST-SUFFIX, blackmagicdesign.com, MainProxy",
-  "HOST-SUFFIX, sony.net, MainProxy"
+  "HOST-SUFFIX, obsidian.md, GitHub",
+  "HOST-SUFFIX, termius.com, GitHub",
+  "HOST-SUFFIX, tailscale.com, GitHub",
+  "HOST-SUFFIX, tailscale.io, GitHub",
+  "HOST-SUFFIX, brave.com, GitHub",
+  "HOST-SUFFIX, bravesoftware.com, GitHub",
+  "HOST-SUFFIX, scripting.app, GitHub",
+  "HOST-SUFFIX, firecore.com, GitHub",
+  "HOST-SUFFIX, e-sword.net, GitHub",
+  "HOST-SUFFIX, bible.com, GitHub",
+  "HOST-SUFFIX, youversion.com, GitHub",
+  "HOST-SUFFIX, wedevote.com, GitHub",
+  "HOST-SUFFIX, wd.bible, GitHub",
+  "HOST-SUFFIX, wdbook.com, GitHub",
+  "HOST-SUFFIX, wdbible.com, GitHub",
+  "HOST-SUFFIX, weibible.com, GitHub",
+  "USER-AGENT, *WeDevote*, GitHub",
+  "HOST-SUFFIX, youversionapi.com, GitHub",
+  "HOST-SUFFIX, fuyin.tv, GitHub",
+  "HOST-SUFFIX, themoviedb.org, GitHub",
+  "HOST-SUFFIX, tmdb.org, GitHub",
+  "HOST-SUFFIX, thetvdb.com, GitHub",
+  "HOST-SUFFIX, fanart.tv, GitHub",
+  "HOST-SUFFIX, opensubtitles.org, GitHub",
+  "HOST-SUFFIX, trakt.tv, GitHub",
+  "HOST-SUFFIX, blackmagicdesign.com, GitHub",
+  "HOST-SUFFIX, sony.net, GitHub"
 )
-$devRules = ConvertTo-QxRules ($devCustom + $devRaw) "MainProxy"
-Write-RuleFile "rules/DevTools.list" "# Overseas Dev & Productivity Tools (GitHub / Adobe / Obsidian / Termius / Tailscale / Brave / Bible)" $devRules
+$devRules = ConvertTo-QxRules ($devCustom + $devRaw) "GitHub"
+Write-RuleFile "rules/DevTools.list" "# Overseas Dev, GitHub, Productivity, Bible & Media Scrapers" $devRules
 Write-Host "`nAll upstream assets synced successfully."

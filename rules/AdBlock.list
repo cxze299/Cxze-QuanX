@@ -2,11 +2,11 @@
 host, msmp.abchina.com.cn, AdBlock
 host, dns.google, AdBlock
 host, metric-service.httpdns.aliyuncs.com, AdBlock
-ip-cidr, 203.107.1.0/24, AdBlock
-ip-cidr, 203.119.204.226/32, AdBlock
-ip-cidr, 203.119.238.194/32, AdBlock
-ip6-cidr, 2401:b180:2000::/36, AdBlock
-ip6-cidr, 2401:b180:7001::/48, AdBlock
+ip-cidr, 203.107.1.0/24, AdBlock, no-resolve
+ip-cidr, 203.119.204.226/32, AdBlock, no-resolve
+ip-cidr, 203.119.238.194/32, AdBlock, no-resolve
+ip6-cidr, 2401:b180:2000::/36, AdBlock, no-resolve
+ip6-cidr, 2401:b180:7001::/48, AdBlock, no-resolve
 host-suffix, mcdn.bilivideo.cn, AdBlock
 host-suffix, szbdyd.com, AdBlock
 host-suffix, pkoplink.com, AdBlock
@@ -169,7 +169,7 @@ host-suffix, keplerapi.jd.com, AdBlock
 host-suffix, ad.3.cn, AdBlock
 host-suffix, jd.c-ptsp.com.cn, AdBlock
 host, dns.jd.com, AdBlock
-ip-cidr, 101.124.19.122/32, AdBlock
+ip-cidr, 101.124.19.122/32, AdBlock, no-resolve
 host, ma-adx.ctrip.com, AdBlock
 host-suffix, cupid.iqiyi.com, AdBlock
 host, t7z.cupid.iqiyi.com, AdBlock
@@ -195,19 +195,19 @@ host, layer.bz.mgtv.com, AdBlock
 host, mob.bz.mgtv.com, AdBlock
 host, rc-topic-api.bz.mgtv.com, AdBlock
 host, vip.bz.mgtv.com, AdBlock
-ip-cidr, 111.20.26.186/32, AdBlock
-ip-cidr, 112.84.130.73/32, AdBlock
-ip-cidr, 116.142.251.100/32, AdBlock
-ip-cidr, 116.177.251.215/32, AdBlock
-ip-cidr, 120.77.173.114/32, AdBlock
-ip-cidr, 123.56.23.22/32, AdBlock
-ip-cidr, 14.29.101.160/32, AdBlock
-ip-cidr, 14.29.101.168/32, AdBlock
-ip-cidr, 14.29.101.169/32, AdBlock
-ip-cidr, 182.254.116.116/32, AdBlock
-ip-cidr, 203.205.137.89/32, AdBlock
-ip-cidr, 218.77.192.51/32, AdBlock
-ip-cidr, 38.190.225.166/32, AdBlock
+ip-cidr, 111.20.26.186/32, AdBlock, no-resolve
+ip-cidr, 112.84.130.73/32, AdBlock, no-resolve
+ip-cidr, 116.142.251.100/32, AdBlock, no-resolve
+ip-cidr, 116.177.251.215/32, AdBlock, no-resolve
+ip-cidr, 120.77.173.114/32, AdBlock, no-resolve
+ip-cidr, 123.56.23.22/32, AdBlock, no-resolve
+ip-cidr, 14.29.101.160/32, AdBlock, no-resolve
+ip-cidr, 14.29.101.168/32, AdBlock, no-resolve
+ip-cidr, 14.29.101.169/32, AdBlock, no-resolve
+ip-cidr, 182.254.116.116/32, AdBlock, no-resolve
+ip-cidr, 203.205.137.89/32, AdBlock, no-resolve
+ip-cidr, 218.77.192.51/32, AdBlock, no-resolve
+ip-cidr, 38.190.225.166/32, AdBlock, no-resolve
 host, 1500020991.vodplayer.wxamedia.com, AdBlock
 host, 1500022744.vodplayer.wxamedia.com, AdBlock
 host, 1500026601.vodplayer.wxamedia.com, AdBlock
@@ -444,7 +444,6 @@ host, api.jietuhb.com, AdBlock
 host, api.kingdata.ksyun.com, AdBlock
 host, api.shanghailingye.cn, AdBlock
 host, api.ssp.xcultur.com, AdBlock
-host, api.statsig.com, AdBlock
 host, api.touch-moblie.com, AdBlock
 host, api.yfanads.com, AdBlock
 host, api5-normal-quic-lf.ixigua.com, AdBlock
@@ -978,7 +977,6 @@ host, static.ads-twitter.com, AdBlock
 host, statichf.shihuocdn.cn, AdBlock
 host, statics.woozooo.com, AdBlock
 host, stats.wp.com, AdBlock
-host, statsigapi.net, AdBlock
 host, stg-data.ads.heytapmobi.com, AdBlock
 host, stun.hitv.com, AdBlock
 host, success.ctobsnssdk.com, AdBlock
@@ -1318,7 +1316,6 @@ host-suffix, advp.apple.com, AdBlock
 host-suffix, iadsdk.apple.com, AdBlock
 host, proxy.safebrowsing.apple, AdBlock
 host, safebrowsing.g.applimg.com, AdBlock
-host, safebrowsing.googleapis.com, AdBlock
 host, token.safebrowsing.apple, AdBlock
 host, vs6.bj2ct.u3.ucweb.com, AdBlock
 host-suffix, safebrowsing.apple, AdBlock
@@ -1344,7 +1341,7 @@ host-suffix, mlog.aipai.com, AdBlock
 host-suffix, d0.xcar.com.cn, AdBlock
 host-suffix, dw.xcar.com.cn, AdBlock
 host-suffix, pv.xcar.com.cn, AdBlock
-ip-cidr, 203.107.1.1/24, AdBlock
+ip-cidr, 203.107.1.1/24, AdBlock, no-resolve
 host, api.iqiyi.com, AdBlock
 host, cr-status.iqiyi.com, AdBlock
 host, f74f7f7765f8a2f6.ngaa.net.cn, AdBlock
@@ -1369,11 +1366,11 @@ host-suffix, noxagile.duapp.com, AdBlock
 host-suffix, paopao.iqiyi.com, AdBlock
 host-suffix, policy.video.iqiyi.com, AdBlock
 host-suffix, ifacelog.iqiyi.com, AdBlock
-ip-cidr, 203.107.63.154/32, AdBlock
-ip-cidr, 101.227.97.240/32, AdBlock
-ip-cidr, 101.227.200.11/32, AdBlock
-ip-cidr, 101.227.200.28/32, AdBlock
-ip-cidr, 124.192.153.42/32, AdBlock
+ip-cidr, 203.107.63.154/32, AdBlock, no-resolve
+ip-cidr, 101.227.97.240/32, AdBlock, no-resolve
+ip-cidr, 101.227.200.11/32, AdBlock, no-resolve
+ip-cidr, 101.227.200.28/32, AdBlock, no-resolve
+ip-cidr, 124.192.153.42/32, AdBlock, no-resolve
 host-suffix, bshare.cn, AdBlock
 host-suffix, bshare.optimix.asia, AdBlock
 host-suffix, iad.appboy.com, AdBlock
@@ -1536,7 +1533,7 @@ host-suffix, su.bdstatic.com, AdBlock
 host-suffix, zz.bdstatic.com, AdBlock
 host, httpdns.baidubce.com, AdBlock
 host, lc.map.baidu.com, AdBlock
-ip-cidr, 180.76.76.200/32, AdBlock
+ip-cidr, 180.76.76.200/32, AdBlock, no-resolve
 host, advertise.baicizhan.com, AdBlock
 host, advertise.baicizhan.org, AdBlock
 host-suffix, admx.baixing.com, AdBlock
@@ -1648,7 +1645,7 @@ host-suffix, t.dangdang.com, AdBlock
 host-suffix, wan.douyu.com, AdBlock
 host-suffix, g.wan.douyu.com, AdBlock
 host-suffix, dotcounter.douyutv.com, AdBlock
-ip-cidr, 211.161.101.110/32, AdBlock
+ip-cidr, 211.161.101.110/32, AdBlock, no-resolve
 host-keyword, image.bianxianmao.com, AdBlock
 host-keyword, p3-pack.byteimg.com, AdBlock
 host-keyword, p6-pack.byteimg.com, AdBlock
@@ -1696,12 +1693,12 @@ host-suffix, default.ixigua.com, AdBlock
 host, msync-im1-vip6-std.easemob.com, AdBlock
 host, api.iegadp.qq.com, AdBlock
 host-suffix, byteorge.com, AdBlock
-ip-cidr, 49.71.37.101/32, AdBlock
-ip-cidr, 117.71.105.23/32, AdBlock
-ip-cidr, 218.94.207.205/32, AdBlock
-ip-cidr, 117.92.229.188/32, AdBlock
-ip-cidr, 101.36.166.16/32, AdBlock
-ip-cidr, 180.96.2.114/32, AdBlock
+ip-cidr, 49.71.37.101/32, AdBlock, no-resolve
+ip-cidr, 117.71.105.23/32, AdBlock, no-resolve
+ip-cidr, 218.94.207.205/32, AdBlock, no-resolve
+ip-cidr, 117.92.229.188/32, AdBlock, no-resolve
+ip-cidr, 101.36.166.16/32, AdBlock, no-resolve
+ip-cidr, 180.96.2.114/32, AdBlock, no-resolve
 host-suffix, pb.funshion.net.cn, AdBlock
 host-suffix, ad.funshion.org.cn, AdBlock
 host-suffix, adk.funshion.com, AdBlock
@@ -1779,7 +1776,6 @@ host-suffix, app-measurement.com, AdBlock
 host-suffix, admob.com, AdBlock
 host-suffix, crashlytics.com, AdBlock
 host-suffix, pagespeed-mod, AdBlock
-host-suffix, csi.gstatic.com, AdBlock
 host-suffix, beacon.gtimg.com, AdBlock
 host-suffix, bla.gtimg.com, AdBlock
 host-suffix, lb.gtimg.com, AdBlock
@@ -1841,7 +1837,7 @@ host-suffix, hxjs.tool.hexun.com, AdBlock
 host-suffix, boardx.huanqiu.com, AdBlock
 host-suffix, interactive.huanqiu.com, AdBlock
 host-suffix, ipengtai.huanqiu.com, AdBlock
-ip-cidr, 114.119.160.0/21, AdBlock
+ip-cidr, 114.119.160.0/21, AdBlock, no-resolve
 host-suffix, hiad.vmall.com, AdBlock
 host-suffix, ad.hicloud.com, AdBlock
 host-suffix, acsystem.wasu.cn, AdBlock
@@ -1955,7 +1951,7 @@ host-suffix, dm.pstatp.com, AdBlock
 host-suffix, pb3.pstatp.com, AdBlock
 host-suffix, s3a.pstatp.com, AdBlock
 host-suffix, mapi.m.jd.com, AdBlock
-ip6-cidr, 2402:db40:5100:1011::5/128, AdBlock
+ip6-cidr, 2402:db40:5100:1011::5/128, AdBlock, no-resolve
 host, o2o-ad-log-gateway.alibaba.com, AdBlock
 host-suffix, ad.cninfo.com.cn, AdBlock
 host-suffix, ad.9game.cn, AdBlock
@@ -2312,7 +2308,7 @@ host-suffix, v.gdt.qq.com, AdBlock
 host, amsweb-cdn-gz-1258344696.file.myqcloud.com, AdBlock
 host, wallpaper-1258344696.file.myqcloud.com, AdBlock
 host, xs.gdt.qq.com, AdBlock
-ip-cidr, 120.222.240.171/32, AdBlock
+ip-cidr, 120.222.240.171/32, AdBlock, no-resolve
 host, adlaunch.qingting.fm, AdBlock
 host, cdn-new-ad.wtzw.com, AdBlock
 host, a-remad.qm989.com, AdBlock
@@ -2368,11 +2364,11 @@ host, soul-ad.soulapp.cn, AdBlock
 host, ad-r.soulapp.cn, AdBlock
 host, ad-reward.soulapp.cn, AdBlock
 host-suffix, cdn.soulapp.cn, AdBlock
-ip-cidr, 47.56.131.76/32, AdBlock
-ip-cidr, 47.97.215.55/32, AdBlock
-ip-cidr, 47.99.42.29/32, AdBlock
-ip-cidr, 120.27.235.201/32, AdBlock
-ip-cidr, 121.196.197.147/32, AdBlock
+ip-cidr, 47.56.131.76/32, AdBlock, no-resolve
+ip-cidr, 47.97.215.55/32, AdBlock, no-resolve
+ip-cidr, 47.99.42.29/32, AdBlock, no-resolve
+ip-cidr, 120.27.235.201/32, AdBlock, no-resolve
+ip-cidr, 121.196.197.147/32, AdBlock, no-resolve
 host, ads.snapchat.com, AdBlock
 host, adsapi.snapchat.com, AdBlock
 host-suffix, adrs.sdo.com, AdBlock
@@ -2540,7 +2536,6 @@ host-suffix, jampp.com, AdBlock
 host-suffix, adrta.com, AdBlock
 host-suffix, googlesyndication-cn.com, AdBlock
 host-suffix, doubleclick-cn.net, AdBlock
-host-suffix, fonts.gstatic.cn, AdBlock
 host-suffix, pomodoromedia.com, AdBlock
 host-suffix, zemanta.com, AdBlock
 host-suffix, mobilefuse.com, AdBlock
@@ -2976,7 +2971,7 @@ host-suffix, baihemob.com, AdBlock
 host-suffix, ad.bwton.com, AdBlock
 host-suffix, api.wxcjgg.cn, AdBlock
 host-suffix, shunchangzhixing.com, AdBlock
-ip-cidr, 114.132.165.205/32, AdBlock
+ip-cidr, 114.132.165.205/32, AdBlock, no-resolve
 host-suffix, ad.sina.com.cn, AdBlock
 host-suffix, ad4.sina.com.cn, AdBlock
 host-suffix, adbox.sina.com.cn, AdBlock
@@ -3237,8 +3232,8 @@ host, appcloud.zhihu.com, AdBlock
 host, appcloud2.in.zhihu.com, AdBlock
 host, mqtt.zhihu.com, AdBlock
 host, sugar.zhihu.com, AdBlock
-ip-cidr, 118.89.204.198/32, AdBlock
-ip6-cidr, 2402:4e00:1200:ed00:0:9089:6dac:96b6/128, AdBlock
+ip-cidr, 118.89.204.198/32, AdBlock, no-resolve
+ip6-cidr, 2402:4e00:1200:ed00:0:9089:6dac:96b6/128, AdBlock, no-resolve
 host-suffix, apppv.zol.com.cn, AdBlock
 host-suffix, cpro.zol.com.cn, AdBlock
 host-suffix, dynamic.zol.com.cn, AdBlock
@@ -3257,14 +3252,14 @@ host-suffix, ydjs.zol.com.cn, AdBlock
 host-suffix, afp.zol-img.com.cn, AdBlock
 host-suffix, pic.zol-img.com.cn, AdBlock
 host-suffix, api.zol.com, AdBlock
-ip-cidr, 120.240.95.37/32, AdBlock
+ip-cidr, 120.240.95.37/32, AdBlock, no-resolve
 host-suffix, m1.ad.10010.com, AdBlock
 host, ad.21cn.com, AdBlock
 host, ad.k.21cn.com, AdBlock
 host, admarket.21cn.com, AdBlock
 host, adshows.21cn.com, AdBlock
-ip-cidr, 122.229.8.47/32, AdBlock
-ip-cidr, 122.229.29.89/32, AdBlock
+ip-cidr, 122.229.8.47/32, AdBlock, no-resolve
+ip-cidr, 122.229.29.89/32, AdBlock, no-resolve
 host-keyword, lkme.cc, AdBlock
 host-keyword, api.freed.so, AdBlock
 host-keyword, log-dmp.suishenyun.cn, AdBlock
@@ -3678,63 +3673,63 @@ host, zgsdk.zhugeio.com, AdBlock
 host-suffix, zedo.com, AdBlock
 host-suffix, d8.zedo.com, AdBlock
 host-suffix, z1.zedo.com, AdBlock
-ip-cidr, 1.202.85.193/32, AdBlock
-ip-cidr, 101.32.16.204/32, AdBlock
-ip-cidr, 103.143.160.209/32, AdBlock
-ip-cidr, 103.37.155.60/32, AdBlock
-ip-cidr, 103.41.167.237/32, AdBlock
-ip-cidr, 103.63.160.80/32, AdBlock
-ip-cidr, 111.206.98.63/32, AdBlock
-ip-cidr, 114.67.227.198/32, AdBlock
-ip-cidr, 114.80.56.98/32, AdBlock
-ip-cidr, 119.29.126.137/32, AdBlock
-ip-cidr, 119.29.29.90/32, AdBlock
-ip-cidr, 119.29.29.98/32, AdBlock
-ip-cidr, 119.29.29.99/32, AdBlock
-ip-cidr, 123.207.209.39/32, AdBlock
-ip-cidr, 123.207.209.60/32, AdBlock
-ip-cidr, 139.199.240.12/32, AdBlock
-ip-cidr, 139.199.240.15/32, AdBlock
-ip-cidr, 139.95.0.151/32, AdBlock
-ip-cidr, 139.95.4.98/32, AdBlock
-ip-cidr, 162.14.137.26/32, AdBlock
-ip-cidr, 162.14.137.43/32, AdBlock
-ip-cidr, 162.14.145.13/32, AdBlock
-ip-cidr, 162.14.145.54/32, AdBlock
-ip-cidr, 180.76.76.112/32, AdBlock
-ip-cidr, 183.201.213.194/24, AdBlock
-ip-cidr, 186.76.76.200/32, AdBlock
-ip-cidr, 203.119.212.22/32, AdBlock
-ip-cidr, 203.119.238.164/32, AdBlock
-ip-cidr, 203.119.238.25/32, AdBlock
-ip-cidr, 203.119.238.63/32, AdBlock
-ip-cidr, 210.13.85.204/32, AdBlock
-ip-cidr, 43.160.156.164/32, AdBlock
-ip-cidr, 47.110.187.87/32, AdBlock
-ip-cidr, 47.246.103.10/32, AdBlock
-ip-cidr, 47.246.103.9/32, AdBlock
-ip-cidr, 59.82.113.10/32, AdBlock
-ip-cidr, 59.82.113.219/32, AdBlock
-ip-cidr, 59.82.113.8/32, AdBlock
-ip-cidr, 59.82.120.166/32, AdBlock
-ip-cidr, 59.82.120.171/32, AdBlock
-ip-cidr, 59.82.120.210/32, AdBlock
-ip-cidr, 59.82.120.252/32, AdBlock
-ip-cidr, 59.82.120.33/32, AdBlock
-ip-cidr, 59.82.121.172/32, AdBlock
-ip-cidr, 59.82.121.215/32, AdBlock
-ip-cidr, 59.82.121.216/32, AdBlock
-ip-cidr, 59.82.121.222/32, AdBlock
-ip-cidr, 59.82.121.72/32, AdBlock
-ip-cidr, 59.82.133.157/32, AdBlock
-ip-cidr, 59.82.133.36/32, AdBlock
-ip-cidr, 59.82.133.78/32, AdBlock
-ip-cidr, 59.82.14.1/32, AdBlock
-ip-cidr, 59.82.14.161/32, AdBlock
-ip-cidr, 59.82.34.147/32, AdBlock
-ip-cidr, 59.82.34.255/32, AdBlock
-ip-cidr, 61.170.65.165/32, AdBlock
-ip-cidr, 81.71.61.216/32, AdBlock
+ip-cidr, 1.202.85.193/32, AdBlock, no-resolve
+ip-cidr, 101.32.16.204/32, AdBlock, no-resolve
+ip-cidr, 103.143.160.209/32, AdBlock, no-resolve
+ip-cidr, 103.37.155.60/32, AdBlock, no-resolve
+ip-cidr, 103.41.167.237/32, AdBlock, no-resolve
+ip-cidr, 103.63.160.80/32, AdBlock, no-resolve
+ip-cidr, 111.206.98.63/32, AdBlock, no-resolve
+ip-cidr, 114.67.227.198/32, AdBlock, no-resolve
+ip-cidr, 114.80.56.98/32, AdBlock, no-resolve
+ip-cidr, 119.29.126.137/32, AdBlock, no-resolve
+ip-cidr, 119.29.29.90/32, AdBlock, no-resolve
+ip-cidr, 119.29.29.98/32, AdBlock, no-resolve
+ip-cidr, 119.29.29.99/32, AdBlock, no-resolve
+ip-cidr, 123.207.209.39/32, AdBlock, no-resolve
+ip-cidr, 123.207.209.60/32, AdBlock, no-resolve
+ip-cidr, 139.199.240.12/32, AdBlock, no-resolve
+ip-cidr, 139.199.240.15/32, AdBlock, no-resolve
+ip-cidr, 139.95.0.151/32, AdBlock, no-resolve
+ip-cidr, 139.95.4.98/32, AdBlock, no-resolve
+ip-cidr, 162.14.137.26/32, AdBlock, no-resolve
+ip-cidr, 162.14.137.43/32, AdBlock, no-resolve
+ip-cidr, 162.14.145.13/32, AdBlock, no-resolve
+ip-cidr, 162.14.145.54/32, AdBlock, no-resolve
+ip-cidr, 180.76.76.112/32, AdBlock, no-resolve
+ip-cidr, 183.201.213.194/24, AdBlock, no-resolve
+ip-cidr, 186.76.76.200/32, AdBlock, no-resolve
+ip-cidr, 203.119.212.22/32, AdBlock, no-resolve
+ip-cidr, 203.119.238.164/32, AdBlock, no-resolve
+ip-cidr, 203.119.238.25/32, AdBlock, no-resolve
+ip-cidr, 203.119.238.63/32, AdBlock, no-resolve
+ip-cidr, 210.13.85.204/32, AdBlock, no-resolve
+ip-cidr, 43.160.156.164/32, AdBlock, no-resolve
+ip-cidr, 47.110.187.87/32, AdBlock, no-resolve
+ip-cidr, 47.246.103.10/32, AdBlock, no-resolve
+ip-cidr, 47.246.103.9/32, AdBlock, no-resolve
+ip-cidr, 59.82.113.10/32, AdBlock, no-resolve
+ip-cidr, 59.82.113.219/32, AdBlock, no-resolve
+ip-cidr, 59.82.113.8/32, AdBlock, no-resolve
+ip-cidr, 59.82.120.166/32, AdBlock, no-resolve
+ip-cidr, 59.82.120.171/32, AdBlock, no-resolve
+ip-cidr, 59.82.120.210/32, AdBlock, no-resolve
+ip-cidr, 59.82.120.252/32, AdBlock, no-resolve
+ip-cidr, 59.82.120.33/32, AdBlock, no-resolve
+ip-cidr, 59.82.121.172/32, AdBlock, no-resolve
+ip-cidr, 59.82.121.215/32, AdBlock, no-resolve
+ip-cidr, 59.82.121.216/32, AdBlock, no-resolve
+ip-cidr, 59.82.121.222/32, AdBlock, no-resolve
+ip-cidr, 59.82.121.72/32, AdBlock, no-resolve
+ip-cidr, 59.82.133.157/32, AdBlock, no-resolve
+ip-cidr, 59.82.133.36/32, AdBlock, no-resolve
+ip-cidr, 59.82.133.78/32, AdBlock, no-resolve
+ip-cidr, 59.82.14.1/32, AdBlock, no-resolve
+ip-cidr, 59.82.14.161/32, AdBlock, no-resolve
+ip-cidr, 59.82.34.147/32, AdBlock, no-resolve
+ip-cidr, 59.82.34.255/32, AdBlock, no-resolve
+ip-cidr, 61.170.65.165/32, AdBlock, no-resolve
+ip-cidr, 81.71.61.216/32, AdBlock, no-resolve
 host, a.cpic.com.cn, AdBlock
 host, abtest3-misc.zijieapi.com, AdBlock
 host, activity.video.qq.com, AdBlock
@@ -3828,7 +3823,6 @@ host, et.tanx.com, AdBlock
 host, etl.xlmc.sandai.net, AdBlock
 host, ex.m.jd.com, AdBlock
 host, feedback-c.zijieapi.com, AdBlock
-host, firebaseinstallations.googleapis.com, AdBlock
 host, flowplus.meituan.net, AdBlock
 host, g3.letv.com, AdBlock
 host, gather.colorfulclouds.net, AdBlock

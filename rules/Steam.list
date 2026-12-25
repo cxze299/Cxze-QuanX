@@ -64,15 +64,15 @@ host-suffix, wmsjsteam.com, Steam
 host-keyword, steambroadcast, Steam
 host-keyword, steamstore, Steam
 host-keyword, steamuserimages, Steam
-ip-cidr, 103.10.124.0/23, Steam
-ip-cidr, 103.28.54.0/24, Steam
-ip-cidr, 146.66.152.0/24, Steam
-ip-cidr, 146.66.155.0/24, Steam
-ip-cidr, 155.133.224.0/19, Steam
-ip-cidr, 162.254.192.0/21, Steam
-ip-cidr, 185.25.180.0/22, Steam
-ip-cidr, 192.69.96.0/22, Steam
-ip-cidr, 205.196.6.0/24, Steam
-ip-cidr, 208.64.200.0/22, Steam
-ip-cidr, 208.78.164.0/22, Steam
-ip-cidr, 45.121.184.0/24, Steam
+ip-cidr, 103.10.124.0/23, Steam, no-resolve
+ip-cidr, 103.28.54.0/24, Steam, no-resolve
+ip-cidr, 146.66.152.0/24, Steam, no-resolve
+ip-cidr, 146.66.155.0/24, Steam, no-resolve
+ip-cidr, 155.133.224.0/19, Steam, no-resolve
+ip-cidr, 162.254.192.0/21, Steam, no-resolve
+ip-cidr, 185.25.180.0/22, Steam, no-resolve
+ip-cidr, 192.69.96.0/22, Steam, no-resolve
+ip-cidr, 205.196.6.0/24, Steam, no-resolve
+ip-cidr, 208.64.200.0/22, Steam, no-resolve
+ip-cidr, 208.78.164.0/22, Steam, no-resolve
+ip-cidr, 45.121.184.0/24, Steam, no-resolve
