@@ -16,16 +16,52 @@ host-suffix, spiraledge.com, Social
 host-suffix, opengym.app, Social
 host-suffix, peakwatch.co, Social
 host-suffix, mimi.io, Social
+host-suffix, x.com, Social
+host-suffix, twimg.com, Social
+host-suffix, t.co, Social
+host-suffix, cdninstagram.com, Social
+host-suffix, ig.me, Social
+host-suffix, fbcdn.net, Social
+host-suffix, fbsbx.com, Social
+host-suffix, wa.me, Social
+host-suffix, reddit.com, Social
+host-suffix, redd.it, Social
+host-suffix, redditmedia.com, Social
+host-suffix, redditstatic.com, Social
+host-suffix, redditinc.com, Social
+host-suffix, discord.com, Social
+host-suffix, discordapp.com, Social
+host-suffix, discordapp.net, Social
+host-suffix, discord.gg, Social
+host-suffix, discord.media, Social
+host-suffix, discordcdn.com, Social
+host-suffix, pinterest.com, Social
+host-suffix, pinimg.com, Social
+host-suffix, pin.it, Social
+host-suffix, pixiv.net, Social
+host-suffix, pximg.net, Social
+host-suffix, fanbox.cc, Social
+host-suffix, twitch.tv, Social
+host-suffix, ttvnw.net, Social
+host-suffix, jtvnw.net, Social
+host-suffix, medium.com, Social
+host-suffix, substack.com, Social
+host-suffix, substackcdn.com, Social
+host-suffix, quora.com, Social
+host-suffix, quoracdn.net, Social
+host-suffix, producthunt.com, Social
+host-suffix, ycombinator.com, Social
+host-suffix, tumblr.com, Social
+host-suffix, disqus.com, Social
+host-suffix, disquscdn.com, Social
 host-suffix, ads-twitter.com, Social
 host-suffix, cms-twdigitalassets.com, Social
 host-suffix, grok.com, Social
 host-suffix, periscope.tv, Social
 host-suffix, pscp.tv, Social
-host-suffix, t.co, Social
 host-suffix, tellapart.com, Social
 host-suffix, tweetdeck.com, Social
 host-suffix, twimg.co, Social
-host-suffix, twimg.com, Social
 host-suffix, twimg.org, Social
 host-suffix, twitpic.com, Social
 host-suffix, twitter.biz, Social
@@ -41,7 +77,6 @@ host-suffix, twttr.com, Social
 host-suffix, twttr.net, Social
 host-suffix, twvid.com, Social
 host-suffix, vine.co, Social
-host-suffix, x.com, Social
 host-keyword, twitter, Social
 ip-cidr, 192.133.76.0/22, Social, no-resolve
 ip-cidr, 199.59.148.0/22, Social, no-resolve
@@ -49,7 +84,6 @@ ip-cidr, 199.96.56.0/21, Social, no-resolve
 ip-cidr, 202.160.128.0/22, Social, no-resolve
 ip-cidr, 209.237.192.0/19, Social, no-resolve
 ip-cidr, 69.195.160.0/19, Social, no-resolve
-host-suffix, cdninstagram.com, Social
 host-suffix, instagr.am, Social
 host-suffix, instagram.com, Social
 host-keyword, instagram, Social
@@ -353,7 +387,6 @@ host-suffix, fbbmarket.com, Social
 host-suffix, fbboostyourbusiness.com, Social
 host-suffix, fbcdn-a.akamaihd.net, Social
 host-suffix, fbcdn.com, Social
-host-suffix, fbcdn.net, Social
 host-suffix, fbf8.com, Social
 host-suffix, fbfeedback.com, Social
 host-suffix, fbhome.com, Social
@@ -368,7 +401,6 @@ host-suffix, fbredex.com, Social
 host-suffix, fbreg.com, Social
 host-suffix, fbrell.com, Social
 host-suffix, fbrpms.com, Social
-host-suffix, fbsbx.com, Social
 host-suffix, fbsbx.net, Social
 host-suffix, fbsupport-covid.net, Social
 host-suffix, fbthirdpartypixel.com, Social
@@ -446,7 +478,6 @@ host-suffix, httpfacebook.com, Social
 host-suffix, httpsfacebook.com, Social
 host-suffix, httpwwwfacebook.com, Social
 host-suffix, i.org, Social
-host-suffix, ig.me, Social
 host-suffix, igcdn.com, Social
 host-suffix, igsonar.com, Social
 host-suffix, igtv.com, Social
@@ -569,7 +600,6 @@ host-suffix, thefind.com, Social
 host-suffix, theinstagramhack.com, Social
 host-suffix, toplayerserver.com, Social
 host-suffix, viewpointsfromfacebook.com, Social
-host-suffix, wa.me, Social
 host-suffix, web-instagram.net, Social
 host-suffix, whatsapp-plus.info, Social
 host-suffix, whatsapp-plus.me, Social
@@ -637,33 +667,3 @@ ip-cidr, 54.242.0.0/15, Social, no-resolve
 host-suffix, protonmail.ch, Social
 host-suffix, protonmail.com, Social
 host-suffix, protonstatus.com, Social
-host-suffix, reddit.com, Social
-host-suffix, redd.it, Social
-host-suffix, redditmedia.com, Social
-host-suffix, redditstatic.com, Social
-host-suffix, redditinc.com, Social
-host-suffix, discord.com, Social
-host-suffix, discordapp.com, Social
-host-suffix, discordapp.net, Social
-host-suffix, discord.gg, Social
-host-suffix, discord.media, Social
-host-suffix, discordcdn.com, Social
-host-suffix, pinterest.com, Social
-host-suffix, pinimg.com, Social
-host-suffix, pin.it, Social
-host-suffix, pixiv.net, Social
-host-suffix, pximg.net, Social
-host-suffix, fanbox.cc, Social
-host-suffix, twitch.tv, Social
-host-suffix, ttvnw.net, Social
-host-suffix, jtvnw.net, Social
-host-suffix, medium.com, Social
-host-suffix, substack.com, Social
-host-suffix, substackcdn.com, Social
-host-suffix, quora.com, Social
-host-suffix, quoracdn.net, Social
-host-suffix, producthunt.com, Social
-host-suffix, ycombinator.com, Social
-host-suffix, tumblr.com, Social
-host-suffix, disqus.com, Social
-host-suffix, disquscdn.com, Social

@@ -956,7 +956,6 @@ host-suffix, cmf.ltd, direct
 host-suffix, cmfchina.com, direct
 host-suffix, cmfu.com, direct
 host-suffix, cmpassport.com, direct
-host-suffix, cn, direct
 host-suffix, cn-east-2.myhuaweicloud.com, direct
 host-suffix, cn-east-3.myhuaweicloud.com, direct
 host-suffix, cn-north-1.myhuaweicloud.com, direct
@@ -3926,3 +3925,4 @@ host-suffix, micstatic.com, direct
 host-suffix, focuschina.com, direct
 host-suffix, vemic.com, direct
 host-suffix, trademessenger.com, direct
+host-suffix, cn, direct

@@ -1,4 +1,15 @@
 # Google Services (blackmatrix7 + ACL4SSR)
+host-suffix, earth.google.com, Google
+host-suffix, kh.google.com, Google
+host-suffix, khm.google.com, Google
+host-suffix, khmdb.google.com, Google
+host-suffix, fitness.googleapis.com, Google
+host-suffix, 1e100.net, Google
+host-suffix, gvt1.com, Google
+host-suffix, gvt2.com, Google
+host-suffix, xn--ngstr-lra8j.com, Google
+host-suffix, googleapis.cn, Google
+host-suffix, gstatic.cn, Google
 host, clientservices.googleapis.com, Google
 host, crl.pki.goog, Google
 host, fonts.googleapis.com, Google
@@ -14,7 +25,6 @@ host, voice.telephony.goog, Google
 host, www.googleapis.com, Google
 host, lens.l.google.com, Google
 host-suffix, 0emm.com, Google
-host-suffix, 1e100.net, Google
 host-suffix, 1ucrs.com, Google
 host-suffix, 265.com, Google
 host-suffix, 2mdn-cn.net, Google
@@ -465,7 +475,6 @@ host-suffix, googleadservices-cn.com, Google
 host-suffix, googleadservices.com, Google
 host-suffix, googleanalytics.com, Google
 host-suffix, googleapis-cn.com, Google
-host-suffix, googleapis.cn, Google
 host-suffix, googleapis.com, Google
 host-suffix, googleapps-cn.com, Google
 host-suffix, googleapps.com, Google
@@ -515,7 +524,6 @@ host-suffix, gooogle.com, Google
 host-suffix, gridaware.app, Google
 host-suffix, gsrc.io, Google
 host-suffix, gstatic-cn.com, Google
-host-suffix, gstatic.cn, Google
 host-suffix, gstatic.com, Google
 host-suffix, gstaticcnapps.cn, Google
 host-suffix, gsuite.com, Google
@@ -690,7 +698,6 @@ host-suffix, xn--flw351e.com, Google
 host-suffix, xn--ggle-55da.com, Google
 host-suffix, xn--gogl-0nd52e.com, Google
 host-suffix, xn--gogl-1nd42e.com, Google
-host-suffix, xn--ngstr-lra8j.com, Google
 host-suffix, xn--p8j9a0d9c9a.xn--q9jyb4c, Google
 host-suffix, xplr.co, Google
 host-suffix, zukunftswerkstatt.de, Google
@@ -711,15 +718,8 @@ ip-cidr, 216.73.80.0/20, Google, no-resolve
 ip-cidr, 74.125.0.0/16, Google, no-resolve
 ip6-cidr, 2620:120:e000::/40, Google, no-resolve
 host-suffix, ggpht.com, Google
-host-suffix, gvt1.com, Google
-host-suffix, gvt2.com, Google
 host-suffix, youtu.be, Google
 host-suffix, youtube-nocookie.com, Google
 host-suffix, youtube.com, Google
 host-suffix, yt.be, Google
 host-suffix, ytimg.com, Google
-host-suffix, earth.google.com, Google
-host-suffix, kh.google.com, Google
-host-suffix, khm.google.com, Google
-host-suffix, khmdb.google.com, Google
-host-suffix, fitness.googleapis.com, Google
