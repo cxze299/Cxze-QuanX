@@ -328,6 +328,7 @@ host, ad.hpplay.cn, AdBlock
 host, ad.iot.360.cn, AdBlock
 host, ad.jia.360.cn, AdBlock
 host, ad.life.360.cn, AdBlock
+host, ad.nbxskeji.com, AdBlock
 host, ad.partner.gifshow.com, AdBlock
 host, ad.player.baidu.com, AdBlock
 host, ad.qingting.fm, AdBlock
@@ -585,10 +586,12 @@ host, business-api.tiktok.com, AdBlock
 host, c.bidtoolads.com, AdBlock
 host, c.etoolads.cn, AdBlock
 host, c.evidon.com, AdBlock
+host, c.gdt.qq.com, AdBlock
 host, c.gj.qq.com, AdBlock
 host, c.kuaiduizuoye.com, AdBlock
 host, c.sayhi.360.cn, AdBlock
 host, c2.gdt.qq.com, AdBlock
+host, c3.gdt.qq.com, AdBlock
 host, canvas-cdn.gdt.qq.com, AdBlock
 host, catalog.fjwhcbsh.com, AdBlock
 host, cbjs.baidu.com, AdBlock
@@ -976,6 +979,7 @@ host, qzs.gdtimg.com, AdBlock
 host, recmd-cmp.hismarttv.com, AdBlock
 host, recommend-drcn.hms.dbankcloud.cn, AdBlock
 host, report.dxunion.cn, AdBlock
+host, report.shunchangzhixing.com, AdBlock
 host, report.tencentmusic.com, AdBlock
 host, report.tv.kohesport.qq.com, AdBlock
 host, res.hubcloud.com.cn, AdBlock
@@ -1007,6 +1011,7 @@ host, samsungads.com, AdBlock
 host, saxysec.com, AdBlock
 host, scs.openspeech.cn, AdBlock
 host, sdk-ab-config.qquanquan.com, AdBlock
+host, sdk-adx.shanghailingye.cn, AdBlock
 host, sdk-cache.video.ptqy.gitv.tv, AdBlock
 host, sdk-track.66mobi.com, AdBlock
 host, sdk.1rtb.net, AdBlock
@@ -1027,6 +1032,7 @@ host, sdkconfig.ad.intl.xiaomi.com, AdBlock
 host, sdkconfig.ad.xiaomi.com, AdBlock
 host, sdkconfig.play.aiseet.atianqi.com, AdBlock
 host, sdkconfig.video.qq.com, AdBlock
+host, sdkg.fancyapi.com, AdBlock
 host, sdklog.zhangyuyidong.cn, AdBlock
 host, sdkoptedge.chinanetcenter.com, AdBlock
 host, sdkreport.e.qq.com, AdBlock
@@ -1043,6 +1049,7 @@ host, service.changhong.upgrade2.huan.tv, AdBlock
 host, service.vmos.cn, AdBlock
 host, sf16-static.i18n-pglstatp.com, AdBlock
 host, sf3-fe-tos.pglstatp-toutiao.com, AdBlock
+host, sf6-fe-tos.pglstatp-toutiao.com, AdBlock
 host, shihuo-new.log.shihuocdn.cn, AdBlock
 host, shihuo.log.shihuocdn.cn, AdBlock
 host, shouji.sogou.com, AdBlock
@@ -1063,6 +1070,7 @@ host, stat.dongqiudi.com, AdBlock
 host, stat.y.qq.com, AdBlock
 host, static-s.iqiyi.com, AdBlock
 host, static.ads-twitter.com, AdBlock
+host, static.fancyapi.com, AdBlock
 host, statichf.shihuocdn.cn, AdBlock
 host, statics.woozooo.com, AdBlock
 host, stats.wp.com, AdBlock
@@ -1101,6 +1109,7 @@ host, tj.b.qq.com, AdBlock
 host, tj.video.qq.com, AdBlock
 host, tk.anythinktech.com, AdBlock
 host, tk.statisticslinks.com, AdBlock
+host, tm.sigmob.cn, AdBlock
 host, tmead.y.qq.com, AdBlock
 host, tmeadcomm.y.qq.com, AdBlock
 host, tmfmazu-wangka.m.qq.com, AdBlock
@@ -1136,6 +1145,7 @@ host, tracker.gitee.com, AdBlock
 host, tracking-adnet.vivo.com.cn, AdBlock
 host, tracking.miui.com, AdBlock
 host, tracking.rus.miui.com, AdBlock
+host, tstatic.66mobi.com, AdBlock
 host, tuiguang.meitu.com, AdBlock
 host, tvapp.hpplay.cn, AdBlock
 host, tvuser-ch.cedock.com, AdBlock
@@ -1151,6 +1161,7 @@ host, udcm.yahoo.com, AdBlock
 host, uedas.qidian.com, AdBlock
 host, uhabo.com, AdBlock
 host, ulog-sdk.gifshow.com, AdBlock
+host, ulog-sdk.ksapisrv.com, AdBlock
 host, ulogjs.gifshow.com, AdBlock
 host, ulogs.umeng.com, AdBlock
 host, ulogs.umengcloud.com, AdBlock
@@ -1159,6 +1170,7 @@ host, umengjmacs.m.taobao.com, AdBlock
 host, umini.shujupie.com, AdBlock
 host, union-mlog.bigda.com, AdBlock
 host, union-record.oss-cn-zhangjiakou.aliyuncs.com, AdBlock
+host, union.eff.qq.com, AdBlock
 host, unityads.unity3d.com, AdBlock
 host, update.avlyun.sec.miui.com, AdBlock
 host, update.lejiao.tv, AdBlock
@@ -1171,6 +1183,7 @@ host, utoken.umeng.com, AdBlock
 host, v.110route.cn, AdBlock
 host, v.adintl.cn, AdBlock
 host, v.adx.hubcloud.com.cn, AdBlock
+host, v.gdt.qq.com, AdBlock
 host, v1-ad.video.yximgs.com, AdBlock
 host, v2-ad.video.yximgs.com, AdBlock
 host, v2-api-channel-launcher.hismarttv.com, AdBlock
@@ -1178,6 +1191,7 @@ host, v2.gdt.qq.com, AdBlock
 host, v2.reachmax.cn, AdBlock
 host, v3-ad.video.yximgs.com, AdBlock
 host, v3.gdt.qq.com, AdBlock
+host, v3mi.gdt.qq.com, AdBlock
 host, vd6.l.qq.com, AdBlock
 host, video-ad.sm.cn, AdBlock
 host, video-dsp.pddpic.com, AdBlock
@@ -1243,6 +1257,8 @@ host-suffix, adintl.cn, AdBlock
 host-suffix, adsmoloco.com, AdBlock
 host-suffix, adx.adwangmai.com, AdBlock
 host-suffix, data.hicloud.com, AdBlock
+host-suffix, fancyapi.com, AdBlock
+host-suffix, pglstatp-toutiao.com, AdBlock
 host-suffix, ubixioe.com, AdBlock
 host-suffix, vlion.cn, AdBlock
 host-suffix, yfanads.com, AdBlock
@@ -3034,7 +3050,6 @@ host-suffix, adbiding.com, AdBlock
 host-suffix, xwpbj.com, AdBlock
 host-suffix, qttunion.com, AdBlock
 host-suffix, qiyukf.com, AdBlock
-host-suffix, fancyapi.com, AdBlock
 host-suffix, ad.richmob.cn, AdBlock
 host-suffix, api-htp.beizi.biz, AdBlock
 host-suffix, 1rtb.net, AdBlock
