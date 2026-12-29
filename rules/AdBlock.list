@@ -390,7 +390,6 @@ host, ads.adfunlink.com, AdBlock
 host, ads.auctions.yahoo.com, AdBlock
 host, ads.cup.com.cn, AdBlock
 host, ads.finance.yahoo.com, AdBlock
-host, ads.google.cn, AdBlock
 host, ads.huan.tv, AdBlock
 host, ads.huantest.com, AdBlock
 host, ads.icloseli.cn, AdBlock
@@ -418,7 +417,6 @@ host, adse.test.ximalaya.com, AdBlock
 host, adse.wsa.ximalaya.com, AdBlock
 host, adse.ximalaya.com, AdBlock
 host, adsebs.ximalaya.com, AdBlock
-host, adsense.google.cn, AdBlock
 host, adserver.unityads.unity3d.com, AdBlock
 host, adservice.google.com, AdBlock
 host, adservice.sigmob.cn, AdBlock
@@ -495,6 +493,7 @@ host, analysis.chatglm.cn, AdBlock
 host, analysis.yozocloud.cn, AdBlock
 host, analytics-api.samsunghealthcn.com, AdBlock
 host, analytics.adjust.cn, AdBlock
+host, analytics.map.qq.com, AdBlock
 host, analytics.oceanengine.com, AdBlock
 host, analytics.pinterest.com, AdBlock
 host, analytics.pointdrive.linkedin.com, AdBlock
@@ -502,6 +501,7 @@ host, analytics.query.yahoo.com, AdBlock
 host, analytics.rayjump.com, AdBlock
 host, analytics.s3.amazonaws.com, AdBlock
 host, analytics.tiktok.com, AdBlock
+host, analytics.us.tiktok.com, AdBlock
 host, analytics.woozooo.com, AdBlock
 host, analyticsengine.s3.amazonaws.com, AdBlock
 host, analyze.lemurbrowser.com, AdBlock
@@ -562,6 +562,7 @@ host, bdapi-ads.realmemobile.com, AdBlock
 host, bdapi-in-ads.realmemobile.com, AdBlock
 host, bdapi.ads.oppomobile.com, AdBlock
 host, bdcdncnc.inter.71edge.com, AdBlock
+host, bdlog.tanx.com, AdBlock
 host, beacon-api.aliyuncs.com, AdBlock
 host, beacon.qq.com, AdBlock
 host, beaconcdn.qq.com, AdBlock
@@ -571,13 +572,14 @@ host, bes-mtj.baidu.com, AdBlock
 host, bgg.baidu.com, AdBlock
 host, bianxian.com, AdBlock
 host, bid.shanghailingye.cn, AdBlock
-host, biz.weibo.com, AdBlock
 host, bj-td-menta-01-callback.advlion.com, AdBlock
 host, bj.ad.track.66mobi.com, AdBlock
 host, books-analytics-events.apple.com, AdBlock
 host, boost-cmp.hismarttv.com, AdBlock
 host, bootpreload.uve.weibo.com, AdBlock
+host, bootrealtime.uve.weibo.com, AdBlock
 host, brandadsstatic.vivo.com.cn, AdBlock
+host, brandvideo.biz.weibo.com, AdBlock
 host, browser.events.data.msn.cn, AdBlock
 host, browser.events.data.msn.com, AdBlock
 host, browsercfg-drcn.cloud.dbankcloud.cn, AdBlock
@@ -609,6 +611,7 @@ host, cdn.liftoff-creatives.io, AdBlock
 host, cdn.ynuf.aliapp.org, AdBlock
 host, cfg.imtt.qq.com, AdBlock
 host, chat1.jd.com, AdBlock
+host, cheka.biz.weibo.com, AdBlock
 host, chiq-cloud.com, AdBlock
 host, ck.ads.oppomobile.com, AdBlock
 host, click.chinaliftoff.io, AdBlock
@@ -680,6 +683,7 @@ host, events-drcn.op.dbankcloud.cn, AdBlock
 host, events.reddit.com, AdBlock
 host, events.redditmedia.com, AdBlock
 host, eventv1.leidong.rayenergytech.com, AdBlock
+host, ex.m.jd.com, AdBlock
 host, fancyapi.com, AdBlock
 host, fclog.baidu.com, AdBlock
 host, feed-image.baidu.com, AdBlock
@@ -697,7 +701,6 @@ host, g.fancyapi.com, AdBlock
 host, g2.ganjing.world, AdBlock
 host, game.loveota.com, AdBlock
 host, gdfp.gifshow.com, AdBlock
-host, gemini.yahoo.com, AdBlock
 host, geo.yahoo.com, AdBlock
 host, getui.cn, AdBlock
 host, ggx.cmvideo.cn, AdBlock
@@ -756,6 +759,7 @@ host, iadsdk.apple.com, AdBlock
 host, ifacelog.iqiyi.com, AdBlock
 host, ifs.tanx.com, AdBlock
 host, ii.gdt.qq.com, AdBlock
+host, im-x.jd.com, AdBlock
 host, image-ad.sm.cn, AdBlock
 host, image.hpplay.cn, AdBlock
 host, images.outbrainimg.com, AdBlock
@@ -785,6 +789,7 @@ host, jpush.cn, AdBlock
 host, jpush.html5.qq.com, AdBlock
 host, jpush.io, AdBlock
 host, jswebcollects.kugou.com, AdBlock
+host, kadmimage.biz.weibo.com, AdBlock
 host, kde.qq.com, AdBlock
 host, kepler.jd.com, AdBlock
 host, kl.67it.com, AdBlock
@@ -965,6 +970,8 @@ host, plbslog.umeng.com, AdBlock
 host, pms.mb.qq.com, AdBlock
 host, policy.video.ptqy.gitv.tv, AdBlock
 host, pos.baidu.com, AdBlock
+host, preload-click.uve.weibo.com, AdBlock
+host, preload-impression.uve.weibo.com, AdBlock
 host, prod-mediate-events.applovin.com, AdBlock
 host, prom-sdkv2.jysper.net, AdBlock
 host, promotion-partner.kuaishou.com, AdBlock
@@ -1025,8 +1032,11 @@ host, sdk.hzzfcm.com, AdBlock
 host, sdk.markmedia.com.cn, AdBlock
 host, sdk.mobads.adwangmai.com, AdBlock
 host, sdk.zhangyuyidong.cn, AdBlock
+host, sdkaction.biz.weibo.com, AdBlock
 host, sdkapi.cloooud.com, AdBlock
 host, sdkauth.hpplay.cn, AdBlock
+host, sdkclick.biz.weibo.com, AdBlock
+host, sdkclick.uve.weibo.com, AdBlock
 host, sdkconf.avlyun.com, AdBlock
 host, sdkconfig.ad.intl.xiaomi.com, AdBlock
 host, sdkconfig.ad.xiaomi.com, AdBlock
@@ -1034,6 +1044,7 @@ host, sdkconfig.play.aiseet.atianqi.com, AdBlock
 host, sdkconfig.video.qq.com, AdBlock
 host, sdkg.fancyapi.com, AdBlock
 host, sdklog.zhangyuyidong.cn, AdBlock
+host, sdkmonitor.biz.weibo.com, AdBlock
 host, sdkoptedge.chinanetcenter.com, AdBlock
 host, sdkreport.e.qq.com, AdBlock
 host, sdownload.stargame.com, AdBlock
@@ -1043,6 +1054,7 @@ host, search5-search-hl.ixigua.com, AdBlock
 host, search5-search.ixigua.com, AdBlock
 host, securemetrics.apple.com, AdBlock
 host, securepubads.g.doubleclick.net, AdBlock
+host, seeds-sina.xycdn.com, AdBlock
 host, sensors-log.dongqiudi.com, AdBlock
 host, sentry.music.163.com, AdBlock
 host, service.changhong.upgrade2.huan.tv, AdBlock
@@ -1050,6 +1062,7 @@ host, service.vmos.cn, AdBlock
 host, sf16-static.i18n-pglstatp.com, AdBlock
 host, sf3-fe-tos.pglstatp-toutiao.com, AdBlock
 host, sf6-fe-tos.pglstatp-toutiao.com, AdBlock
+host, sh.jd.com, AdBlock
 host, shihuo-new.log.shihuocdn.cn, AdBlock
 host, shihuo.log.shihuocdn.cn, AdBlock
 host, shouji.sogou.com, AdBlock
@@ -1077,6 +1090,7 @@ host, stats.wp.com, AdBlock
 host, stg-data.ads.heytapmobi.com, AdBlock
 host, stun.hitv.com, AdBlock
 host, success.ctobsnssdk.com, AdBlock
+host, sugar.zhihu.com, AdBlock
 host, supply.inmobicdn.net, AdBlock
 host, sv-video.play.aiseet.atianqi.com, AdBlock
 host, syh-imp.cdnjtzy.com, AdBlock
@@ -1129,6 +1143,7 @@ host, tnc3-bjlgy.snssdk.com, AdBlock
 host, tnc3-bjlgy.toutiaoapi.com, AdBlock
 host, tobapplog.ctobsnssdk.com, AdBlock
 host, toblog.ctobsnssdk.com, AdBlock
+host, toblog.volceapplog.com, AdBlock
 host, tpa-hcdn.iqiyi.com, AdBlock
 host, tpc.googlesyndication-cn.com, AdBlock
 host, tpc.googlesyndication.com, AdBlock
@@ -1202,6 +1217,7 @@ host, vipgslb.hpplay.cn, AdBlock
 host, virusinfo-cloudscan-cn.heytapmobi.com, AdBlock
 host, vlive.qqvideo.tc.qq.com, AdBlock
 host, volc.bj.ad.track.66mobi.com, AdBlock
+host, vs.biz.weibo.com, AdBlock
 host, vungle.com, AdBlock
 host, w.l.qq.com, AdBlock
 host, w1.askwai.com, AdBlock
@@ -1209,6 +1225,8 @@ host, w1.gskwai.com, AdBlock
 host, w1.kskwai.com, AdBlock
 host, watson.microsoft.com, AdBlock
 host, watson.telemetry.microsoft.com, AdBlock
+host, wbapp.mobile.sina.cn, AdBlock
+host, wbapp.uve.weibo.com, AdBlock
 host, wcp.taobao.com, AdBlock
 host, weather-analytics-events.apple.com, AdBlock
 host, weather-community-drcn.weather.dbankcloud.cn, AdBlock
@@ -3321,7 +3339,6 @@ user-agent, AVOS*, AdBlock
 host, appcloud.zhihu.com, AdBlock
 host, appcloud2.in.zhihu.com, AdBlock
 host, mqtt.zhihu.com, AdBlock
-host, sugar.zhihu.com, AdBlock
 ip-cidr, 118.89.204.198/32, AdBlock, no-resolve
 ip6-cidr, 2402:4e00:1200:ed00:0:9089:6dac:96b6/128, AdBlock, no-resolve
 host-suffix, apppv.zol.com.cn, AdBlock
@@ -3893,7 +3910,6 @@ host, emdcadvertise.eastmoney.com, AdBlock
 host, emdcadvertisepj.eastmoney.com, AdBlock
 host, et.tanx.com, AdBlock
 host, etl.xlmc.sandai.net, AdBlock
-host, ex.m.jd.com, AdBlock
 host, feedback-c.zijieapi.com, AdBlock
 host, flowplus.meituan.net, AdBlock
 host, g3.letv.com, AdBlock
@@ -3921,7 +3937,6 @@ host, ifconfig.me, AdBlock
 host, iisp-oidea.mbs.boc.cn, AdBlock
 host, iisp.mbs.boc.cn, AdBlock
 host, ilce.alicdn.com, AdBlock
-host, im-x.jd.com, AdBlock
 host, imgad0.pcauto.com.cn, AdBlock
 host, imgad0.pconline.com.cn, AdBlock
 host, info4.video.qq.com, AdBlock
