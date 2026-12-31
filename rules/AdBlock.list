@@ -574,6 +574,7 @@ host, bianxian.com, AdBlock
 host, bid.shanghailingye.cn, AdBlock
 host, bj-td-menta-01-callback.advlion.com, AdBlock
 host, bj.ad.track.66mobi.com, AdBlock
+host, bjuser.jpush.cn, AdBlock
 host, books-analytics-events.apple.com, AdBlock
 host, boost-cmp.hismarttv.com, AdBlock
 host, bootpreload.uve.weibo.com, AdBlock
@@ -609,6 +610,8 @@ host, cdn.hpplay.com.cn, AdBlock
 host, cdn.iads.unitychina.cn, AdBlock
 host, cdn.liftoff-creatives.io, AdBlock
 host, cdn.ynuf.aliapp.org, AdBlock
+host, ce3e75d5-ipv6.jpush.cn, AdBlock
+host, ce3e75d5.jpush.cn, AdBlock
 host, cfg.imtt.qq.com, AdBlock
 host, chat1.jd.com, AdBlock
 host, cheka.biz.weibo.com, AdBlock
@@ -635,6 +638,7 @@ host, commercial.shouji.360.cn, AdBlock
 host, conf.hpplay.cn, AdBlock
 host, config.chsmarttv.com, AdBlock
 host, config.inmobi.com, AdBlock
+host, config.jpush.cn, AdBlock
 host, config.unityads.unity3d.com, AdBlock
 host, cpc-service-square.aiclk.com, AdBlock
 host, cpro.baidustatic.com, AdBlock
@@ -760,6 +764,7 @@ host, ifacelog.iqiyi.com, AdBlock
 host, ifs.tanx.com, AdBlock
 host, ii.gdt.qq.com, AdBlock
 host, im-x.jd.com, AdBlock
+host, im64.jpush.cn, AdBlock
 host, image-ad.sm.cn, AdBlock
 host, image.hpplay.cn, AdBlock
 host, images.outbrainimg.com, AdBlock
@@ -783,9 +788,7 @@ host, irc.qubiankeji.com, AdBlock
 host, ixav-cse.avlyun.com, AdBlock
 host, iyfbodn.com, AdBlock
 host, janapi.jd.com, AdBlock
-host, jiguang.cn, AdBlock
 host, jp.ad.gameley.com, AdBlock
-host, jpush.cn, AdBlock
 host, jpush.html5.qq.com, AdBlock
 host, jpush.io, AdBlock
 host, jswebcollects.kugou.com, AdBlock
@@ -1008,6 +1011,7 @@ host, rt.applvn.com, AdBlock
 host, rtb.adxsenmeng.com, AdBlock
 host, rtb.voiceads.cn, AdBlock
 host, s.amazon-adsystem.com, AdBlock
+host, s.jpush.cn, AdBlock
 host, s1.cdn-sg.advlion.com, AdBlock
 host, s8t.teads.tv, AdBlock
 host, saad.ms.zhangyue.net, AdBlock
@@ -1067,6 +1071,7 @@ host, shihuo-new.log.shihuocdn.cn, AdBlock
 host, shihuo.log.shihuocdn.cn, AdBlock
 host, shouji.sogou.com, AdBlock
 host, sigmob.com, AdBlock
+host, sis-ipv6.jpush.cn, AdBlock
 host, skdisplay.jd.com, AdBlock
 host, sl.hpplay.cn, AdBlock
 host, slb-p2p.vcloud.ks-live.com, AdBlock
@@ -1077,6 +1082,8 @@ host, sms.ads.oppomobile.com, AdBlock
 host, sngmta.qq.com, AdBlock
 host, snowflake.qq.com, AdBlock
 host, ssapi.anythinktech.com, AdBlock
+host, ssp-sdk-api.jiguang.cn, AdBlock
+host, ssp-sdk-status.jiguang.cn, AdBlock
 host, ssp.cloooud.com, AdBlock
 host, staging-notify.sec.miui.com, AdBlock
 host, stat.dongqiudi.com, AdBlock
@@ -1086,6 +1093,8 @@ host, static.ads-twitter.com, AdBlock
 host, static.fancyapi.com, AdBlock
 host, statichf.shihuocdn.cn, AdBlock
 host, statics.woozooo.com, AdBlock
+host, stats-ipv6.jpush.cn, AdBlock
+host, stats.jpush.cn, AdBlock
 host, stats.wp.com, AdBlock
 host, stg-data.ads.heytapmobi.com, AdBlock
 host, stun.hitv.com, AdBlock
@@ -1160,6 +1169,7 @@ host, tracker.gitee.com, AdBlock
 host, tracking-adnet.vivo.com.cn, AdBlock
 host, tracking.miui.com, AdBlock
 host, tracking.rus.miui.com, AdBlock
+host, tsis.jpush.cn, AdBlock
 host, tstatic.66mobi.com, AdBlock
 host, tuiguang.meitu.com, AdBlock
 host, tvapp.hpplay.cn, AdBlock
@@ -1193,6 +1203,7 @@ host, update0.aiclk.com, AdBlock
 host, upgrade-update.hismarttv.com, AdBlock
 host, uranus.jd.com, AdBlock
 host, us.l.qq.com, AdBlock
+host, user.jpush.cn, AdBlock
 host, usr-api.aiclk.com, AdBlock
 host, utoken.umeng.com, AdBlock
 host, v.110route.cn, AdBlock
