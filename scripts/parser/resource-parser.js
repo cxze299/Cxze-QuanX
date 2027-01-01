@@ -1,5 +1,5 @@
 /** 
-☑️ 资源解析器 ©𝐒𝐡𝐚𝐰𝐧  ⟦2026-12-30 18:40⟧
+☑️ 资源解析器 ©𝐒𝐡𝐚𝐰𝐧  ⟦2027-01-01 08:04⟧
 ----------------------------------------------------------
 🛠 发现 𝐁𝐔𝐆 请反馈: https://t.me/ShawnKOP_Parser_Bot
 ⛳️ 关注 🆃🅶 相关频道: https://t.me/QuanX_API
@@ -30,6 +30,8 @@
   ❖ csha/psha, tls-cert-sha256 以及 tls-pubkey-sha256 参数
   ❖ alpn, 标准 TLS 节点（含 WSS）的 ALPN，填写 h2、http/1.1 或有效的十六进制
 ⦿ in, out, regex, regout 分别为 保留、删除、正则保留、正则删除 节点;
+⦿ node-region=HK、node-protocol=hy2, 按地区或协议保留节点，可与关键词筛选组合;
+⦿ build 993+ 节点和分流面板可编辑作者在文件头声明的 #!arg switch、text、select，说明用同名 #!arg info;
   ❖ in/out 仅对节点名匹配生效, 多参数(逻辑"或")用 "+", 逻辑"与"用 "." 表示;
   ❖ regex/regout 对节点的完整信息进行匹配(类型、端口、加密等);
   ❖ 示范: "in=香港.0\.2倍率+台湾&out=BGP&regex=iplc"
@@ -52,7 +54,7 @@
   ❖ sort=IEPL<IPLC<BGP , 靠后排序
 ⦿ info=1, 开启通知提示机场 ✈️ 流量信息(如有提供);
   ❖ SIP008 订阅的已用和剩余流量可随解析结果回传，也可用 info=1 查看
-⦿ flow=2022-06-02:1000:54, 到期日:总流量:已用量（GB）。无流量响应头时自动读取信息节点，无需填写。
+⦿ flow=2022-06-02:1000:54, 到期日:总流量:已用量（GB）。无流量响应头时，自动从订阅提示中读取流量和到期日。
 ⦿ 占位符，可用于 rename/replace 等操作
   ❖ $type0～$type8 用于插入节点类型标签，支持 HY2 和 MIERU。$type 与 $type8 同义
     ∎ rename=@|$type2
@@ -102,11 +104,13 @@
   ❖ 面板「UA 替换」可选 Shadowrocket、Surge iOS、Stash、Loon iOS、Mihomo 或 Clash Verge Rev
 ⦿ 通知参数 ntf=0/1，每次刷新最多显示一条解析结果
   ❖ 𝘀𝗲𝗿𝘃𝗲𝗿/𝗿𝗲𝘄𝗿𝗶𝘁𝗲/𝗳𝗶𝗹𝘁𝗲𝗿 默认提示跳过及异常。ntf=0 仅关键提醒，ntf=1 显示结果汇总
+  ❖ 节点订阅设置 ntf=0 后，已导入节点时静默跳过不支持的协议，全部导入失败仍提醒
   ❖ 未导入条目按原因归组，每组最多显示三条原始 URI 或规则
   ❖ cnt=1 高于 ntf。节点显示完整保留列表，重写和分流附规则类型预览
   ❖ dbg=1 或 type=X 在已有横幅上补充输入格式
 ⦿ sfilter/srename 通过资源链接或路径的 #参数 设置，脚本须为每个输入节点返回一项结果
-⦿ 类型参数 type=domain-set/rule/module/list/nodes
+⦿ 重写资源 build 991+ 若重定向后相对脚本路径变化，可用 script-base=https%3A%2F%2Fcdn.example.com%2Fm%2F 固定脚本目录
+⦿ 类型参数 type=domain-set/rule/module/loon/list/nodes
   ❖ 当解析器未能正确识别类型时, 可尝试使用此参数强制指定
 ⦿ 隐藏参数 hide=0, 禁用筛除的分流/重写，默认方式为删除
 ⦿ profile=111 , URL-Scheme 添加 QuanX 类型配置中远程资源
@@ -127,9 +131,159 @@ var $parser = $parser || {};
 
 // 解析器参数按需添加，模块参数带来源声明的默认值。
 $parser.hashSchema = function () {
+  // 原生入口不带参数。uiToHash 只需完整字段定义，保存时不必重新扫描节点或分流。
+  var saving = arguments[0] === "save";
+  var previewHash = arguments[0] === "preview" ? arguments[1] || "" : null;
+  if (arguments[0] === "helpers") return {FlowExpiry, FlowTagFields, flow, HostsBlockRows, NodeHostname, IsIPv4, IsBareIPv6, regionFlag, regionCode, protocolNames, sourceArguments, argumentValues};
+  function HostsBlockRows(text) {
+    if (!/^[ \t]*(?:0\.0\.0\.0|127\.0\.0\.1|::)[ \t]+\S/m.test(text)) return
+    var result = [], mapped = new Set()
+    for (var line of text.split("\n")) {
+      var body = line.split("#", 1)[0].trim()
+      if (!body || body.startsWith(";")) continue
+      var [address, ...names] = body.split(/\s+/)
+      if (!names.length || !(IsIPv4(address) || address.includes(":") && IsBareIPv6(address))) return
+      if (!["0.0.0.0","127.0.0.1","::"].includes(address)) {
+        for (var name of names) mapped.add(name.toLowerCase())
+        continue
+      }
+      for (var name of names) {
+        if (!name.includes(".") || /(?:^|\.)localhost\.?$|^localhost\.localdomain\.?$/i.test(name) ||
+            !NodeHostname(name) || IsIPv4(name)) continue
+        result.push(name)
+      }
+    }
+    if (result.length) return result.filter(name => !mapped.has(name.toLowerCase())).map(name => "host," + name + ",reject")
+  }
+
+  function IsBareIPv6(host) {
+    var tail = host.slice(host.lastIndexOf(":") + 1)
+    if (tail.includes(".")) {
+      var octets = tail.split(".")
+      if (octets.length != 4 || octets.some(octet => !/^(?:0|[1-9]\d{0,2})$/.test(octet) || Number(octet) > 255)) {
+        return false
+      }
+      host = host.slice(0, -tail.length) + "0:0"
+    }
+    var halves = host.split("::")
+    if (halves.length > 2) return false
+    var groups = halves.filter(Boolean).flatMap(half => half.split(":"))
+    return groups.every(group => /^[0-9a-f]{1,4}$/i.test(group)) &&
+      (halves.length == 2 ? groups.length < 8 : groups.length == 8)
+  }
+
+  function NodeHostname(value) {
+    return typeof value == "string" && /^(?=.{1,254}$)(?:[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\.)*[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\.?$/i.test(value)
+  }
+
+  function IsIPv4(host) {
+    var octets = host.split(".")
+    return octets.length == 4 && octets.every(octet => /^(?:0|[1-9]\d{0,2})$/.test(octet) && Number(octet) <= 255)
+  }
+
+  function protocolNames() {
+    return {ss:"SS", shadowsocks:"SS", ssr:"SSR", shadowsocksr:"SSR", trojan:"Trojan",
+      vmess:"VMess", vless:"VLESS", hysteria2:"Hy2", hy2:"Hy2", anytls:"AnyTLS", any:"AnyTLS",
+      http:"HTTP", https:"HTTPS", socks:"SOCKS5", socks5:"SOCKS5", ssocks:"SOCKS5", "socks5-tls":"SOCKS5",
+      mieru:"mieru", mierus:"mieru", tuic:"TUIC", hysteria:"Hy1", wg:"WireGuard", wireguard:"WireGuard", tailscale:"Tailscale"};
+  }
+  var flags;
+  function regionFlag(name) {
+    var tag = name.trim().replace(/^[^\p{L}\p{N}]+/u, "");
+    if (!flags) flags = {"香港":"🇭🇰",HK:"🇭🇰","台湾":"🇹🇼","台灣":"🇹🇼",TW:"🇹🇼","日本":"🇯🇵",JP:"🇯🇵",
+      "韩国":"🇰🇷","韓國":"🇰🇷",KR:"🇰🇷","新加坡":"🇸🇬",SG:"🇸🇬","美国":"🇺🇸","美國":"🇺🇸",US:"🇺🇸",
+      "英国":"🇬🇧","英國":"🇬🇧",UK:"🇬🇧",GB:"🇬🇧","德国":"🇩🇪","德國":"🇩🇪",DE:"🇩🇪","法国":"🇫🇷","法國":"🇫🇷",
+      FR:"🇫🇷","加拿大":"🇨🇦",CA:"🇨🇦","澳大利亚":"🇦🇺","澳洲":"🇦🇺",AU:"🇦🇺","澳门":"🇲🇴","澳門":"🇲🇴",MO:"🇲🇴"};
+    var flag = /[\u{1f1e6}-\u{1f1ff}]{2}/u.exec(name);
+    var region = /^(香港|台湾|台灣|日本|韩国|韓國|新加坡|美国|美國|英国|英國|德国|德國|法国|法國|加拿大|澳大利亚|澳洲|澳门|澳門|HK|TW|JP|SG|KR|US|UK|GB|DE|FR|CA|AU|MO)(?![a-z])/i.exec(tag);
+    return flag ? flag[0] : region ? flags[region[1].toUpperCase()] : "";
+  }
+  function regionCode(flag) {
+    return Array.from(flag, c => String.fromCharCode(c.codePointAt(0)-0x1f1e6+65)).join("");
+  }
+
+  function FlowExpiry(value) {
+    var date = new Date(value + "T00:00:00Z")
+    return Number.isFinite(date.getTime()) && date.toISOString().slice(0, 10) == value ? date.getTime() / 1000 : NaN
+  }
+
+  function FlowTagFields(tag) {
+    if (!tag || tag.length > 256) return
+    var parts = tag.split(/[|｜;；]/)
+    var fields = []
+    for (var part of parts) {
+      var text = part.trim().replace(/^[^\p{L}\p{N}]+/u, "")
+      var date = /^(?:到期(?:时间|時間|日期)?|[过過]期(?:时间|時間|日期)|有效期至|套餐到期|订阅到期|訂閱到期|expires?(?:\s+(?:on|at|date))?|expiry(?:\s+date)?)\s*[:：]?\s*(\d{4})[-/.](\d{1,2})[-/.](\d{1,2})(?:[ T](\d\d?):(\d\d)(?::(\d\d))?)?$/i.exec(text)
+      if (date) {
+        var day = [date[1],date[2].padStart(2,"0"),date[3].padStart(2,"0")].join("-")
+        var expiry = FlowExpiry(day)
+        if (!Number.isFinite(expiry)) return
+        if (date[4]) {
+          if (+date[4] > 23 || +date[5] > 59 || +date[6] > 59) return
+          expiry = new Date(+date[1], +date[2]-1, +date[3], +date[4], +date[5], +(date[6] || 0)).getTime() / 1000
+        }
+        fields.push(["expiry",expiry,day])
+        continue
+      }
+      var capacity = /^(剩[余餘]流量|流量剩[余餘]|已用流量|流量已用|[总總]流量|套餐流量|流量[总總]量|(?:remaining|used|total)\s+(?:traffic|data|bandwidth)|(?:traffic|data|bandwidth)\s+(?:left|remaining|used))\s*[:：]?\s*(\d+(?:\.\d+)?)\s*([KMGT]i?B|B)(?:\s*\/\s*(\d+(?:\.\d+)?)\s*([KMGT]i?B|B))?$/i.exec(text)
+      if (!capacity) return
+      var key = /已用|used/i.test(capacity[1]) ? "used" : /剩|remaining|left/i.test(capacity[1]) ? "remaining" : "total"
+      if (key == "total" && capacity[4]) return
+      fields.push([key,FlowBytes(capacity[2],capacity[3])])
+      if (capacity[4]) fields.push(["total",FlowBytes(capacity[4],capacity[5])])
+    }
+    return fields
+  }
+
+  function FlowBytes(value, unit) {
+    return Math.round(Number(value) * 1024 ** "BKMGT".indexOf(unit[0].toUpperCase()))
+  }
+
+  function flow() {
+    var values = {}, conflict = false
+    function add(key, value) {
+      if (!Number.isSafeInteger(value) || value < 0) { conflict = true; return }
+      if (key in values && values[key] != value) conflict = true
+      values[key] = value
+    }
+    function read(tag) {
+      var fields = FlowTagFields(tag)
+      if (!fields) return false
+      for (var [key,value,day] of fields) {
+        add(key,value)
+        if (day) values.day = day
+      }
+      return true
+    }
+    function result() {
+      var {used, remaining, total, expiry} = values
+      if (conflict || remaining > total || used > total ||
+          (used !== undefined && remaining !== undefined && total !== undefined &&
+           Math.abs(used + remaining - total) > 1)) return null
+      return values
+    }
+    return {read, result}
+  }
+
+  // 在同一层的逗号处分隔，保留引号和内嵌数组或对象。
+  function fields(text) {
+    var list = [], start = 0, quote = "", depth = 0;
+    for (var i = 0; i < text.length; i++) {
+      var c = text[i];
+      if (quote) {
+        if (c === "\\") i++;
+        else if (c === quote) quote = "";
+      } else if (c === '"' || c === "'") quote = c;
+      else if (c === "[" || c === "{") depth++;
+      else if (c === "]" || c === "}") depth = Math.max(0, depth - 1);
+      else if (!depth && c === ",") { list.push(text.slice(start, i).trim()); start = i + 1; }
+    }
+    return list.concat(text.slice(start).trim());
+  }
   // v2 三个入口会被单独提取。声明只在这里读取，主流程也用同一份默认值。
-  function _moduleItems(content) {
+  function _moduleItems(content, argInfo) {
     var items = [], seen = Object.create(null);
+    content = content.replace(/^\uFEFF/, "");
     function scalar(value) {
       var s = value.trim();
       if (/^".*"$/.test(s)) {
@@ -137,23 +291,14 @@ $parser.hashSchema = function () {
       }
       return /^'.*'$/.test(s) ? s.slice(1, -1).replace(/''/g, "'") : s;
     }
-    function fields(text) {
-      var list = [], start = 0, quote = "";
-      for (var i = 0; i < text.length; i++) {
-        var c = text[i];
-        if (quote) {
-          if (c === "\\") i++;
-          else if (c === quote) quote = "";
-        } else if (c === '"' || c === "'") quote = c;
-        else if (c === ",") { list.push(text.slice(start, i).trim()); start = i + 1; }
-      }
-      return list.concat(text.slice(start).trim());
-    }
     function add(source, name, spec) {
       if (!name || seen[name] || /[{}\x00-\x1f]/.test(name)) return;
       var key;
       try { key = "arg." + encodeURIComponent(name); } catch (e) { return; }
-      var type = spec.type === "input" ? "text" : spec.type;
+      var type = String(spec.type || "").trim().toLowerCase();
+      if (/^(number|integer|url)$/.test(type)) { spec["value-type"] = type; type = "text"; }
+      if (type === "input") type = "text";
+      var numeric = /^(number|integer)$/i.test(spec["value-type"]);
       var item = { type: type, key: key, label: spec.title || name, value: spec.default || "" };
       if (spec.description) item.description = spec.description;
       if (type === "switch") {
@@ -165,52 +310,137 @@ $parser.hashSchema = function () {
         item.options = spec.options.filter(function (option) { return option.value !== undefined; })
           .map(function (option) { return { label: option.label || option.value, value: option.value }; });
         if (!item.options.length) return;
-        if (source === "stash" && spec.default === undefined) {
+        if (!item.options.some(function (option) { return option.value === item.value; })) {
+          item.value = source === "stash" ? "" : item.options[0].value;
+        }
+        if (!item.value && !item.options.some(function (option) { return option.value === ""; })) {
           item.options = [{ label: "请选择", value: "" }].concat(item.options);
         }
       } else if (type !== "text") return;
-      // 绑定规则仅供 JS 主流程读取，不写入原生控件 JSON。
-      Object.defineProperty(item, "binding", { value: { source: source, name: name, spec: spec } });
+      var hints = [];
+      if (type === "text") {
+        if (numeric) item.keyboard = "numeric";
+        else if (/^url$/i.test(spec["value-type"]) || /^https?:\/\//i.test(item.value)) item.keyboard = "url";
+      }
+      if (source === "stash") {
+        if (/^(true|yes|1)$/i.test(spec.required)) hints.push("必填");
+        var min = spec[numeric ? "minimum" : "min-length"], max = spec[numeric ? "maximum" : "max-length"];
+        var limit = min != null && max != null ? min + "–" + max : min != null ? "至少 " + min : max != null ? "至多 " + max : "";
+        if (limit) hints.push((numeric ? "范围 " : "长度 ") + limit + (numeric ? "" : " 字符"));
+      }
+      if (hints.length) item.description = [item.description, hints.join(" · ")].filter(Boolean).join("\n");
+      // 绑定信息仅供脚本使用，不写入原生控件 JSON。
+      // 同一校验同时供旧链接回填及实际保存使用。
+      function validate(value) {
+        if (/[\x00-\x1f\x7f\u0085\u2028\u2029]/.test(value)) return item.label + " 只能填写单行内容";
+        if (type === "switch" && !/^(true|false|1|0|yes|no|on|off)$/i.test(value)) return item.label + " 需要开关值";
+        if (type === "select" && !item.options.some(function (option) { return option.value === value; })) return "请重新选择「" + item.label + "」";
+        if (numeric && value && (!/^[+-]?(?:\d+\.?\d*|\.\d+)(?:e[+-]?\d+)?$/i.test(value) || !Number.isFinite(+value) ||
+            /^integer$/i.test(spec["value-type"]) && !Number.isSafeInteger(+value))) return item.label + " 的数字无效";
+        if (source !== "stash") return "";
+        if (/^(true|yes|1)$/i.test(spec.required) && !value.trim()) return "请填写「" + item.label + "」";
+        var size = numeric ? Number(value) : Array.from(value).length;
+        if (value && (size < Number(spec[numeric ? "minimum" : "min-length"]) ||
+            size > Number(spec[numeric ? "maximum" : "max-length"]))) return item.label + " 超出允许范围";
+        return "";
+      }
+      Object.defineProperty(item, "binding", { value: { source: source, name: name, spec: spec, numeric: numeric, validate: validate } });
       seen[name] = true;
       items.push(item);
     }
 
-    var lines = content.split(/\r?\n/);
-    // 面板没有全局 YAML()。只读取 Stash v1 的块式声明，正文留给原有 YAML 解析器。
-    if (/^arguments-version:[ \t]*1[ \t]*(?:#.*)?\r?$/m.test(content)) {
-      var indent = 0, spec, option, name, inside = false;
+    var lines;
+    // 面板没有全局 YAML()。只读参数声明，正文留给主流程的 YAML 解析器。
+    function mapping(value) {
+      var result = Object.create(null);
+      fields(value.slice(1, -1)).forEach(function (field) {
+        var pair = /^([\w-]+)\s*:\s*(.*)$/.exec(field);
+        if (pair) result[pair[1]] = pair[1] === "options" ? choices(pair[2]) : scalar(pair[2]);
+      });
+      return result;
+    }
+    function choices(value) {
+      return /^\[.*\]$/.test(value) ? fields(value.slice(1, -1)).filter(Boolean).map(function (entry) {
+        return /^\{.*\}$/.test(entry) ? mapping(entry) : choice(scalar(entry));
+      }) : [];
+    }
+    if (content.includes("arguments:") && /^http:/m.test(content)) {
+      var inline = /^arguments:[ \t]*\{(.*)\}[ \t]*(?:#.*)?\r?$/m.exec(content);
+      if (inline) {
+        fields(inline[1]).forEach(function (pair) {
+          var entry = /^([\w.-]+)\s*:\s*(\{.*\})$/.exec(pair);
+          if (entry) add("stash", entry[1], mapping(entry[2]));
+        });
+        return items;
+      }
+    }
+    if (content.includes("arguments") && (/^arguments-version:[ \t]*["']?1["']?[ \t]*(?:#.*)?\r?$/m.test(content) ||
+        /^arguments:[ \t]*(?:#.*)?\r?$/m.test(content) && /^http:[ \t]*(?:#.*)?\r?$/m.test(content))) {
+      var indent = 0, spec, option, name;
+      var start = /^arguments:[ \t]*(?:#.*)?\r?$/m.exec(content);
+      if (!start) return items;
+      var rest = content.slice(start.index + start[0].length);
+      var stop = /^[^ \t\r\n#]/m.exec(rest);
+      lines = (stop ? rest.slice(0, stop.index) : rest).split(/\r?\n/);
       for (var line of lines) {
         if (/^(?:\s*#|\s*$)/.test(line)) continue;
-        if (/^arguments:\s*(?:#.*)?$/.test(line)) { inside = true; continue; }
-        if (!inside) continue;
-        if (/^\S/.test(line)) break;
-        var field = /^( +)(-\s+)?([a-zA-Z][\w-]*)\s*:\s*(.*)$/.exec(line);
+        var inlineOption = /^( +)-\s*(\{.*\})\s*(?:#.*)?$/.exec(line);
+        if (spec && inlineOption) { spec.options.push(mapping(inlineOption[2])); option = null; continue; }
+        var field = /^( +)(-\s+)?([\w.-]+)\s*:\s*(.*)$/.exec(line);
         if (!field) continue;
         if (!indent) indent = field[1].length;
         var prop = field[3], value = scalar(field[4].replace(/("(?:\\.|[^"\\])*"|'(?:''|[^'])*')|\s+#.*$/g, function (_, s) { return s || ""; }));
         if (field[1].length === indent) {
           if (spec) add("stash", name, spec);
           name = prop;
-          spec = Object.create(null);
-          spec.options = [];
+          spec = /^\{.*\}$/.test(value) ? mapping(value) : Object.create(null);
+          if (!Array.isArray(spec.options)) spec.options = [];
           option = null;
         } else if (field[2] || option && field[1].length > option.depth) {
           if (field[2]) { option = { depth: field[1].length }; spec.options.push(option); }
           if (prop === "label" || prop === "value") option[prop] = value;
-        } else if (prop !== "options") spec[prop] = value;
+        } else {
+          option = null;
+          spec[prop] = prop === "options" ? choices(value) : value;
+        }
       }
       if (spec) add("stash", name, spec);
       return items;
     }
 
-    var desc = /^[ \t]*#!arguments-desc[ \t]*=[ \t]*(.*)$/im.exec(content);
+    var desc = /#!arguments-desc/i.test(content.slice(0, 16384)) && /^[ \t]*#!arguments-desc[ \t]*=[ \t]*(.*)$/im.exec(content);
+    var descriptions = Object.create(null);
+    if (desc) desc[1].split(/\\n/).forEach(function (entry) {
+      var pair = /^\s*([^:：\s]+)\s*[:：]\s*(.+)$/.exec(entry);
+      if (pair) descriptions[pair[1]] = pair[2];
+    });
+    // 大部分模块只有几行声明，不为每条重写创建子串或逐条执行字段解析。
     var loon = false;
+    lines = [];
+    for (var at = content.indexOf("#!"); at >= 0; at = content.indexOf("#!", at + 2)) {
+      if (content.slice(at, at + 5).toLowerCase() !== "#!arg") continue;
+      var left = at;
+      while (left && /[ \t\uFEFF]/.test(content[left - 1])) left--;
+      if (left && !/[\r\n]/.test(content[left - 1])) continue;
+      var end = content.indexOf("\n", at);
+      lines.push(content.slice(at, end < 0 ? content.length : end));
+      if (end < 0) break;
+      at = end - 2;
+    }
+    if (content.includes("[") && /\[\s*argument\s*\]/i.test(content)) {
+      lines = content.match(/^[ \t]*(?:#!arg[^\r\n]*|\[[^\r\n]*\]|[^\s=;#]+[ \t]*=[ \t]*(?:input|select|switch|number|integer|url)\b[^\r\n]*)/gim) || [];
+    }
     lines.forEach(function (line) {
       line = line.trim();
       if (/^\[.+\]/.test(line)) loon = /^\[\s*argument\s*\]/i.test(line);
-      var arg = /^#!arg\s+(switch|text|select)\s+([^\s=]+)\s*=\s*(.*)$/i.exec(line);
+      var arg = /^#!arg\s+(switch|text|select|number|integer|url|info)\s+([^\s=]+)\s*=\s*(.*)$/i.exec(line);
       if (arg) {
         var type = arg[1].toLowerCase();
+        if (type === "info") {
+          // 说明可写在同名参数之前或之后，取首条非空说明，不创建参数。
+          if (arg[3] && !argInfo.has(arg[2])) argInfo.set(arg[2], arg[3]);
+          return;
+        }
         var values = type === "select" ? arg[3].split(/\s*\|\s*/).filter(Boolean) : [arg[3]];
         add("qx", arg[2], { type: type, default: values[0], options: values.map(choice) });
         return;
@@ -222,11 +452,11 @@ $parser.hashSchema = function () {
           var name = (split < 0 ? pair : pair.slice(0, split)).trim();
           var value = split < 0 ? "" : scalar(pair.slice(split + 1));
           add("surge", name, { type: /^(true|false)$/i.test(value) ? "switch" : "text", default: value,
-            description: !i && desc ? desc[1].replace(/\\n/g, "\n") : "" });
+            description: descriptions[name] || (!i && desc ? desc[1].replace(/\\n/g, "\n") : "") });
         });
         return;
       }
-      var plugin = loon && /^([^\s=;#]+)\s*=\s*(input|select|switch)\s*(?:,(.*))?$/i.exec(line);
+      var plugin = loon && /^([^\s=;#]+)\s*=\s*(input|select|switch|number|integer|url)\s*(?:,(.*))?$/i.exec(line);
       if (plugin) {
         var spec = { type: plugin[2].toLowerCase(), options: [] };
         fields(plugin[3] || "").forEach(function (entry) {
@@ -244,6 +474,673 @@ $parser.hashSchema = function () {
   }
 
 
+  function argumentValues(items, para, defer = false) {
+    // 参数名区分大小写，原始文本不参与节点改名宏（$type、$index 等）的预处理。
+    var overrides = new Map()
+    if (para.includes("#")) {
+      for (var pair of para.slice(para.indexOf("#") + 1).split("&")) {
+        var pos = pair.indexOf("=")
+        if (pos <= 4 || !pair.startsWith("arg.")) continue
+        var key
+        try { key = decodeURIComponent(pair.slice(4, pos)) } catch (err) { continue }
+        if (!overrides.has(key)) overrides.set(key, pair.slice(pos + 1))
+      }
+    }
+    var args = Object.create(null)
+    for (var item of items) {
+      var {name, source, numeric, validate} = item.binding
+      var raw = overrides.get(name)
+      var value = String(item.value), error = ""
+      if (raw !== undefined) {
+        try { value = decodeURIComponent(raw) }
+        catch (err) { error = item.label + " 的参数编码无效" }
+      }
+      error = error || validate(value)
+      if (error && source != "stash" && !defer) {
+        if (item.binding.hidden) value = String(item.value)
+        else throw new Error(error)
+      }
+      if (item.type == "switch") value = /^(true|1|yes|on)$/i.test(value) ? "true" : "false"
+      args[name] = { source, value, numeric, toggle: item.type == "switch", error, explicit: raw !== undefined, label: item.label }
+    }
+
+    return args
+  }
+
+  // 节点和分流仅处理文件头明确声明的 #!arg。限制作用位置，绝不对全文进行模板替换。
+  function sourceArguments(text, server, link, preview) {
+    if (!text.includes("{{{") || !/#!arg[ \t]/i.test(text.slice(0,16384))) return;
+    var declarations = [], hints = new Map();
+    var header = text.slice(0,16384);
+    if (text.length > header.length && text[header.length] !== "\n") header = header.slice(0,Math.max(0,header.lastIndexOf("\n")));
+    for (var line of header.split("\n")) {
+      if (!/^\s*(?:[#;]|\/\/|$)/.test(line)) break;
+      if (/^\s*#!arg[ \t]+(?:switch|select|text|info)\s+/i.test(line) && line.length <= 1024) declarations.push(line);
+    }
+    if (!declarations.length) return;
+    var items = _moduleItems(declarations.join("\n"), hints);
+    var args = argumentValues(items,link,true);
+    var section = "", disabled = 0, enabled = 0, error = "", used = new Set();
+    var budget = Math.max(1048576, text.length * 2);
+    var output = text.replace(/^[^\r\n]*\{\{\{[^\r\n]*$|^[ \t]*\[[\w -]+\][ \t]*$/gm, function (line) {
+      var heading = /^\s*\[([\w -]+)\]\s*$/.exec(line);
+      if (heading) { section = heading[1].trim().toLowerCase(); return line; }
+      if (section && !(server ? /^(server_local|proxy)$/ : /^(rule|rules|filter_local)$/).test(section)) return line;
+      var row = line.trim();
+      if (!row || /^(?:[#;]|\/\/)/.test(row)) return line;
+      var gate = /^\{\{\{([^{}\s]+)\}\}\}\s*/.exec(row);
+      if (gate) {
+        var toggle = args[gate[1]];
+        if (!toggle?.toggle) return line;
+        row = row.slice(gate[0].length);
+      }
+      var start = -1, end = row.length, uri = false, policy = false;
+      if (server) {
+        var match = /^(?:ssr?|vmess|vless|trojan|hysteria2|hy2|anytls|any|mierus?|https?|socks5?|ssocks):\/\/[^#\s]+#/i.exec(row);
+        if (match) { start = match[0].length; uri = true; }
+        else if (/^(?:shadowsocks|vmess|vless|trojan|hysteria2|anytls|mieru|http|socks5)\s*=/i.test(row)) {
+          var tag = /,\s*tag\s*=\s*/i.exec(row);
+          if (tag && !row.slice(tag.index+tag[0].length).includes(",")) start = tag.index+tag[0].length;
+        } else if (!gate || !/^(?:ssr?|vmess|vless|trojan|hysteria2|hy2|anytls|any|mierus?|https?|socks5?|ssocks):\/\/\S+/i.test(row)) return line;
+      } else {
+        var rule = /^(?:(?:host|domain)(?:-keyword|-suffix|-wildcard)?|ip-cidr6?|ip6-cidr|geoip|ip-asn|user-agent)\s*,[^,"']+,\s*|^(?:final|match)\s*,\s*/i.exec(row);
+        if (rule) {
+          var slot = /^(\{\{\{[^{}\s]+\}\}\})(?=\s*(?:,|$))/.exec(row.slice(rule[0].length));
+          if (slot) { start = rule[0].length; end = start + slot[1].length; policy = true; }
+        } else if (!gate || !/^(?:(?:host|domain)(?:-keyword|-suffix|-wildcard)?|ip-cidr6?|ip6-cidr|geoip|ip-asn)\s*,/i.test(row)) return line;
+      }
+      var off = false;
+      if (gate) {
+        used.add(gate[1]);
+        if (toggle.error) error ||= toggle.error;
+        off = toggle.value === "false";
+      }
+      if (start >= 0 && row.includes("{{{",start)) {
+        var field = row.slice(start,end), size = 0;
+        var changed = field.replace(/\{\{\{([^{}\s]+)\}\}\}/g, function (token, key) {
+          var arg = args[key];
+          if (!arg || arg.toggle) return token;
+          used.add(key);
+          var value = arg.value;
+          if (arg.error || value.length > 256 || /[,;{}]|node_(?:type|emoji|tag|index)_prefix/i.test(value) ||
+              policy && (!value.trim() || /[#="'\\]|:\/\//.test(value))) {
+            if (!off) error ||= arg.error || "请检查「"+arg.label+"」的填写内容";
+            return token;
+          }
+          if (uri) value = encodeURIComponent(value);
+          size += value.length;
+          budget -= Math.max(0,value.length - token.length);
+          if (size > 4096 || budget < 0) { error ||= "参数展开内容过长"; return token; }
+          return value;
+        });
+        row = row.slice(0,start) + changed + row.slice(end);
+      }
+      if (off) disabled++;
+      else enabled++;
+      return off && !preview ? "" : row;
+    });
+    if (!used.size) return;
+    items = items.filter(it => used.has(it.binding.name));
+    for (var item of items) {
+      var desc = hints.get(item.binding.name);
+      if (desc) item.description = desc;
+    }
+    return {items,output,disabled,error,empty:!preview && disabled && !enabled &&
+      !output.split("\n").some(row => !/^\s*(?:[#;]|\/\/|\[[\w -]+\]\s*$|$)/.test(row))};
+  }
+
+  // 992+ 只整理面板副本。原声明仍按作者顺序供正文替换和校验使用。
+  function _moduleGroups(items) {
+    var switches = [], groups = new Map(), rest = [], sections = [];
+    var counts = new Map(), apps = new Set();
+    var entries = items.map(function (original) {
+      var item = Object.assign({}, original);
+      Object.defineProperty(item, "binding", { value: original.binding });
+      var title = item.label.trim();
+      // 只使用标题中的明确前缀，不靠相邻参数猜归属，也不拆普通英文键名或网址。
+      var prefix = (original.binding.spec.title || /[\u3400-\u9fff]/.test(title)) &&
+        /^([^-－–—|｜:：\[\]【】\/]{1,24})[-－–—|｜:：]\s*([^\s\/-].*)$/.exec(title);
+      var name = prefix && prefix[1].trim(), label = name ? prefix[2] : title;
+      if (item.description && item.description.trim() === title) delete item.description;
+      if (item.type === "select") formatChoices(item, label);
+      var app = item.type === "switch" && name && label === "脚本开关";
+      if (app) apps.add(name);
+      else if (name) counts.set(name, (counts.get(name) || 0) + 1);
+      return { item, name, label, app };
+    });
+    for (var entry of entries) {
+      var { item, name, label, app } = entry;
+      if (app && (apps.size > 1 || counts.has(name))) {
+        item.label = name;
+        switches.push(item);
+      } else if (!app && name && (apps.has(name) || counts.get(name) > 1 ||
+                 apps.size > 1 && /[\u3400-\u9fff]/.test(name))) {
+        if (!groups.has(name)) groups.set(name, []);
+        item.label = label;
+        groups.get(name).push(item);
+      } else rest.push(item);
+    }
+    function group(title, rows) {
+      if (rows.length) sections.push({ type: "group", title: title, items: rows });
+    }
+    group("🧩 应用开关", switches);
+    groups.forEach(function (rows, name) { group("⚙️ " + name, rows); });
+    group("🧩 模块设置", rest);
+    return sections;
+
+    function formatChoices(item, label) {
+      var options = item.options;
+      // 作者自定义的选项文字优先。0/1 也可能是次数或档位，必须有明确的开关语义。
+      if (options.some(function (o) { return o.label !== o.value; })) return;
+      var values = options.map(function (o) { return o.value.toLowerCase(); });
+      if (values.length === 2 && values.includes("0") && values.includes("1")) {
+        var hint = /^(?:设置为|设为)\s*([01])\s*(?:则|时)\s*(.+?)\s*[。.]?$/.exec(item.description || "");
+        var exact = hint && (hint[2] === label || hint[2] === item.label);
+        if (!exact && !(label === "脚本开关" && !item.description)) return;
+        item.type = "switch";
+        item.onValue = exact ? hint[1] : "1";
+        item.offValue = item.onValue === "1" ? "0" : "1";
+        item.value = item.value === item.onValue;
+        delete item.options;
+        if (exact) delete item.description;
+        return;
+      }
+      var labels;
+      if (values.includes("show") && values.includes("hide")) labels = {show:"显示", hide:"隐藏", auto:"自动"};
+      else if (values.includes("on") && values.includes("off")) labels = {on:"开启", off:"关闭", auto:"自动"};
+      else if (/日志(?:等级|级别)|log[ _-]?level/i.test(label)) {
+        labels = {error:"错误", warn:"警告", warning:"警告", info:"信息", debug:"调试", trace:"跟踪",
+          off:"关闭", none:"无", verbose:"详细", fatal:"致命错误", silent:"静默", default:"默认"};
+      }
+      if (!labels || !values.every(function (v) { return Object.prototype.hasOwnProperty.call(labels, v); })) return;
+      var translated = values.map(function (v) { return labels[v]; });
+      if (new Set(translated).size !== values.length) return;
+      item.options = options.map(function (o, i) { return { label: translated[i], value: o.value }; });
+    }
+  }
+
+  // 993+ 的节点、分流面板只看上一次原文。三个入口独立执行，不调用转换器或运行用户脚本。
+  function _sourceSchema(schema) {
+    function addSelectors(data) {
+      var quick = [];
+      if (server) {
+        var order = map => Array.from(map).sort((a,b) => b[1]-a[1]);
+        var regions = order(data.regions).slice(0,64).map(([flag,n]) => {
+          var value = regionCode(flag);
+          return {label:flag+" "+value+" ｜ "+n+" 条",value};
+        });
+        var kinds = order(data.counts).filter(([label]) => !data.hints.has(label))
+          .map(([label,n]) => ({label:label+" ｜ "+n+" 条",value:label.toLowerCase()}));
+        if (regions.length > 1 || /[#&]node-region=[A-Z]{2}(?:&|$)/.test(fragment)) quick.push(selector("node-region","保留地区","按原节点名称中的旗帜或地区简称筛选，和其他筛选同时生效。",regions));
+        if (kinds.length > 1 || /[#&]node-protocol=[a-z0-9-]{1,16}(?:&|$)/.test(fragment)) quick.push(selector("node-protocol","保留协议","按转换后的节点协议筛选，在改名和编号前执行。",kinds));
+      } else {
+        var policies = Array.from(data.originalPolicies);
+        if (policies.length > 1 && !/[#&]policy=/.test(link)) {
+          quick.push(selector("pick-policy","选用已有策略","保存为统一策略 policy。手填的统一策略优先。",policies.map(value => ({label:value,value}))));
+        }
+      }
+      if (quick.length) {
+        var group = schema.sections.find(g => g.title === "⚡️ 快捷选择");
+        if (group) group.items = quick;
+        else schema.sections.push({type:"group",title:"⚡️ 快捷选择",items:quick});
+      }
+    }
+
+    var text = resource.content;
+    var link = String(resource.link || "");
+    var fragment = link.includes("#") ? link.slice(link.indexOf("#")) : "";
+    var server = resourceType === "server";
+    if (server && build >= 993 && (/[#&]del=1(?:&|$)/.test(fragment) ||
+        !/^https?:\/\//i.test(link) && !link.includes("#") && typeof text === "string" && /[#&]del=1(?:&|$)/.test(/^[^\n]*/.exec(text)[0].trim()))) {
+      schema.sections[0].items.push({type:"switch",key:"del",label:"删除重名节点",onValue:"1",offValue:"",
+        description:"用 del=1 按最终名称去重，同名仅保留第一条。"});
+    }
+    if (server && build >= 993 && !saving && /[#&]node-(?:region|protocol)=/.test(fragment)) {
+      // 原文缺失、超限或协议消失后，已有筛选仍可在主页撤销。
+      addSelectors({regions:new Map(),counts:new Map(),hints:new Set()});
+    }
+    if (build < 993 || !Number.isFinite(build) || !text || typeof text !== "string" ||
+        (resourceType !== "server" && resourceType !== "filter") || text.length > 1048576) return schema;
+    try {
+      if (saving && !/#!arg[ \t]/i.test(text.slice(0,16384))) return schema;
+      // App 按 UTF-8 大小限制原文。离线模拟或旧缓存也遵守相同上限。
+      if (text.length > 349525 && /[^\x00-\x7f]/.test(text)) {
+        var bytes = text.length;
+        for (var i = 0; i < text.length; i++) {
+          var c = text.charCodeAt(i);
+          if (c < 128) continue;
+          bytes += c < 2048 || c >= 0xd800 && c <= 0xdfff ? 1 : 2;
+          if (bytes > 1048576) return schema;
+        }
+      }
+      var own = sourceArguments(text,server,link,true);
+      if (own) {
+        schema.version = 2;
+        schema.sections.unshift({type:"group",title:server ? "🧩 订阅设置" : "🧩 分流设置",items:own.items});
+        Object.defineProperty(schema,"bindings",{value:own.items});
+        Object.defineProperty(schema,"moduleGroupCount",{value:1});
+        text = own.output;
+      }
+      if (saving) return schema;
+      var data = _inspectSource(text, server);
+      if (own) { data.disabled = own.disabled; data.preview = null; }
+      if (!data.total && !data.header && !data.hints.size) return schema;
+      var hidden = new Set();
+      var localParams = !/^https?:\/\//i.test(link) && !link.includes("#") && /^\s*#[ \t]*[a-z][\w-]*=/i.test(text);
+      if (data.total && !data.partial && !localParams) {
+        if (server) {
+          if (!data.counts.has("VMess")) hidden.add("aead");
+          if (!data.counts.has("SS") && !data.counts.has("SSR")) hidden.add("uot");
+          if (data.plain) { hidden.add("cert"); hidden.add("alpn"); }
+        } else {
+          // 纯域名也可按域名做 pset 映射。relay 只用于以节点订阅生成分流的场景。
+          hidden.add("relay");
+        }
+      }
+      if (link.includes("#")) {
+        for (var pair of link.slice(link.indexOf("#") + 1).split("&")) {
+          var key = pair.split("=", 1)[0].trim();
+          hidden.delete(key === "tls-verification" ? "cert" : key);
+        }
+      }
+      addSelectors(data);
+      // 仅精简「添加参数」。旧链接、正在编辑的值和保存逻辑始终使用完整定义。
+      Object.defineProperty(schema, "sourceInfo", { value: data });
+      if (hidden.size) {
+        Object.defineProperty(schema, "fullSections", { value: schema.sections });
+        schema.sections = schema.sections.map(function (group) {
+          return Object.assign({}, group, {items: group.items.filter(it => !hidden.has(it.key))});
+        }).filter(group => group.items.length);
+      }
+    } catch (e) { /* 无法识别时保留原面板 */ }
+    return schema;
+  }
+
+  function _inspectSource(text, server) {
+    var data = {total:0, counts:new Map(), regions:new Map(), policies:new Map(), info:0, flow:{},
+      plain:true, partial:false, originalPolicies:new Set(), preview:[], header:"", format:"", otherPolicies:0, hints:new Set()};
+    var formats = new Set(), wrapped = false, limit = 30000;
+    var plan = server && flow();
+    // 只有回填时才统计去重。添加页和无关键词的主页不建立逐行索引。
+    var hasKeywords = previewHash !== null && (/(?:^|&)\s*(?:in|out)=/.test(previewHash) ||
+      !previewHash && !/^https?:\/\//i.test(resource.link || "") && /^\s*#\w+=/.test(text));
+    if (!hasKeywords) data.preview = null;
+    var ruleKeys = !server && hasKeywords ? new Set() : null;
+    function count(map, key) { map.set(key, (map.get(key) || 0) + 1); }
+    function unquote(s) { return s.trim().replace(/^(["'])(.*)\1$/, "$2"); }
+    function displayName(raw) {
+      try { return decodeURIComponent(raw); } catch (e) { return ""; }
+    }
+    // 面板没有 Buffer、atob 或解析主流程的 Base64Code。
+    var lookup;
+    function decode(input) {
+      var s = input.replace(/\s/g,"").replace(/-/g,"+").replace(/_/g,"/").replace(/={1,2}$/,"");
+      if (!s || s.length % 4 === 1 || /[^a-z0-9+/]/i.test(s)) return "";
+      if (!lookup) {
+        lookup = new Uint8Array(128);
+        var alphabet = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/";
+        for (var j = 0; j < 64; j++) lookup[alphabet.charCodeAt(j)] = j;
+      }
+      var decoded = new Uint8Array(Math.floor(s.length * 3 / 4)), n = 0, bits = 0, value = 0;
+      for (var i = 0; i < s.length; i++) {
+        value = (value << 6) | lookup[s.charCodeAt(i)];
+        bits += 6;
+        if (bits >= 8) { bits -= 8; decoded[n++] = value >> bits; }
+      }
+      var bytes = "";
+      for (var p = 0; p < n; p += 4096) bytes += String.fromCharCode.apply(null,decoded.subarray(p,p+4096));
+      return displayName(bytes.replace(/[%\x80-\xff]/g, c => "%" + c.charCodeAt(0).toString(16)));
+    }
+    var protocols = protocolNames();
+    function node(kind, name, source, plain) {
+      var key = typeof kind === "string" ? kind.toLowerCase() : "";
+      if (!Object.prototype.hasOwnProperty.call(protocols,key)) { data.partial = true; return; }
+      var label = protocols[key];
+      if (["TUIC","Hy1","WireGuard","Tailscale"].includes(label)) {
+        data.hints.add(label); data.partial = true;
+        if (label === "Tailscale") return;
+      }
+      count(data.counts,label);
+      formats.add(source);
+      data.total++;
+      if (!plain || !["SS","SSR","HTTP","SOCKS5"].includes(label)) data.plain = false;
+      if (typeof name !== "string" || !name || name.length > 512) { data.preview = null; return; }
+      if (data.preview) data.preview.push(name);
+      var tag = name.trim().replace(/^[^\p{L}\p{N}]+/u, "");
+      if (/流量|剩[余餘]|[到过過]期|有效期|traffic|bandwidth|data|expir/i.test(tag) && plan.read(name) ||
+          /^(?:剩[余餘]流量|流量剩[余餘]|已用流量|[总總]流量|到期|套餐到期|订阅到期|訂閱到期|有效期至|重置|距[离離]下次重置|expires?\b|remaining traffic|(?:官网|官網|电报群|TG群|Telegram)\s*[:：|])/i.test(tag)) {
+        data.info++;
+        return;
+      }
+      var flag = regionFlag(name);
+      if (flag) count(data.regions,flag);
+    }
+    function nodeLine(line) {
+      if (hasKeywords && /[?&](?:type|network|transport)=(?:grpc|h2|httpupgrade|xhttp|splithttp|kcp|quic)(?:[&#]|$)/i.test(line)) data.uncertain = true;
+      var uri = /^([\w-]+):\/\/(\S.*)$/.exec(line);
+      if (uri) {
+        var kind = uri[1].toLowerCase(), body = uri[2], pos = body.indexOf("#");
+        if (/^https?$/.test(kind) && !/^(?:[^/?#]*@)?(?:\[[^\]]+\]|[^:/?#]+):\d+(?:[?#]|\/?(?:[?#]|$))/.test(body)) {
+          data.partial = true; return;
+        }
+        var name = pos < 0 ? "" : displayName(body.slice(pos + 1));
+        if (kind === "mierus" && !name) {
+          var profile = /[?&]profile=([^&]+)/.exec(body);
+          if (profile) name = displayName(profile[1]);
+        } else if (kind === "vmess" && !name) {
+          try {
+            var record = JSON.parse(decode(body.split("?",1)[0]));
+            name = record.ps;
+            if (/^(?:grpc|h2|kcp|quic|httpupgrade|xhttp)$/i.test(record.net)) data.uncertain = true;
+          } catch (e) {}
+        } else if (kind === "ssr" && !name) {
+          var remark = /[?&]remarks=([^&]+)/.exec(decode(body));
+          if (remark) name = decode(remark[1]);
+        }
+        node(kind, name, "URI", /^(ss|ssr|http|socks5?)$/.test(kind) && !/[?]/.test(body));
+        return;
+      }
+      var pair = /^([^=]+)=([^,]+),/.exec(line);
+      if (!pair) { data.partial = true; return; }
+      var tag = /,\s*tag\s*=\s*(.+)$/i.exec(line);
+      var noTLS = !/tls|obfs|plugin|security|reality/i.test(line.replace(/,\s*over-tls\s*=\s*false\b/i,""));
+      if (tag || /:\d+\s*$/.test(pair[2])) {
+        var type = pair[1].trim();
+        if (/^shadowsocks$/i.test(type) && /,\s*ssr-protocol\s*=/i.test(line)) type = "ssr";
+        if (/^http$/i.test(type) && /,\s*over-tls\s*=\s*true/i.test(line)) type = "https";
+        node(type, tag && tag[1], "Quantumult X", noTLS);
+      } else node(pair[2].trim(), unquote(pair[1]), "代理配置", noTLS);
+    }
+    function rule(kind, policy, match) {
+      count(data.counts,kind);
+      data.total++;
+      if (policy) {
+        if (typeof policy !== "string" || policy.length > 40 || /[=:@/?#%\\\x00-\x1f]|[a-z0-9_-]{28,}|tskey-|token|password|bearer/i.test(policy)) {
+          policy = "自定义";
+        }
+        if (data.originalPolicies.size < 12 && policy !== "自定义" && !/[,{}$&\x7f]|^reject-(?:drop|tinygif)$/i.test(policy)) data.originalPolicies.add(policy);
+        if (/^(?:direct|reject|proxy|reject-drop|reject-tinygif)$/i.test(policy)) policy = policy.toUpperCase();
+        if (data.policies.size < 12 || data.policies.has(policy)) count(data.policies,policy);
+        else data.otherPolicies++;
+      }
+      if (!match || match.length > 512) data.preview = null;
+      if (data.preview) data.preview.push(match);
+    }
+    function ruleLine(row) {
+      if (row.length > 8192) { data.partial = true; return; }
+      var s = unquote(row.replace(/^\{#.*?#\}\s*/, "").replace(/^-\s+/,"").replace(/\s+#.*$/,""));
+      if (!s) return;
+      if (ruleKeys && data.preview) {
+        if (ruleKeys.has(row)) {
+          if (!data.duplicates) data.duplicates = new Set();
+          data.duplicates.add(data.total);
+        } else ruleKeys.add(row);
+      }
+      var comma = s.indexOf(",");
+      if (comma < 0) {
+        if (/^(?:\d{1,3}\.){3}\d{1,3}(?:\/\d+)?$|^[a-f0-9]*:[a-f0-9:]+(?:\/\d+)?$/i.test(s)) rule("IP","",s);
+        else if (/^(?:\+?\.)?[\p{L}\p{N}*?_.-]+\.[\p{L}\p{N}_-]+\.?$/u.test(s)) rule("域名","",s);
+        else data.partial = true;
+        return;
+      }
+      var key = s.slice(0,comma).trim().replace(/_/g,"-").toLowerCase();
+      var fields = s.split(",",4), policy = unquote(fields[2] || "");
+      var modifier = /^(?:no-resolve|pre-matching|extend(?:ed)?-matchi(?:n)?g)$/i;
+      if (modifier.test(policy.replace(/_/g,"-"))) {
+        policy = unquote(fields[3] || "");
+        if (modifier.test(policy.replace(/_/g,"-"))) policy = "";
+      }
+      if (/^via-interface=/i.test(policy)) policy = "";
+      if (fields.length > 3 || /\s+#/.test(row)) data.preview = null;
+      var match = unquote(fields[1]);
+      formats.add(/^host(?:-|$)/.test(key) ? "Quantumult X" : "规则列表");
+      if (/^(?:host|domain)(?:-suffix|-keyword|-wildcard)?$/.test(key)) rule("域名",policy,match);
+      else if (/^(?:ip-cidr6?|ip6-cidr|geoip|ip-asn)$/.test(key)) rule("IP",policy,match);
+      else if (/^(?:match|final)$/.test(key)) rule("兜底", match);
+      else if (/^(?:process-name|process-path|user-agent|rule-set|url-regex|domain-regex|and|or|not|src-port|dest-port|dst-port|src-ip-cidr)$/.test(key)) {
+        rule("其他", /^(?:and|or|not|url-regex|domain-regex)$/.test(key) ? "" : policy);
+        data.hints.add(key.toUpperCase());
+      } else data.partial = true;
+    }
+    // 只读取规则集自身的短文本字段，不枚举或展示规则正文中的任意键值。
+    function metadata(key, value) {
+      if (!/^(?:name|title|author|date|updated?|updated[_-]?at|last[_-]?update[dr]?|version|desc|description|homepage|homepage-url|repo|repository)$/i.test(key) ||
+          typeof value !== "string" || value.length > 512 || /[\r\n]/.test(value) || data.header.length >= 16384) return;
+      data.header += "\n# " + key + ": " + value;
+    }
+    function jsonSource(obj) {
+      if (!obj || typeof obj !== "object") return false;
+      if (server) {
+        var list = Array.isArray(obj) ? obj : obj.proxies || obj.servers || obj.outbounds;
+        if (!Array.isArray(obj)) for (var k of Object.keys(obj)) metadata(k,obj[k]);
+        if (!list && obj.ps && obj.add) list = [obj];
+        if (obj["proxy-providers"] && typeof obj["proxy-providers"] === "object") {
+          list = Array.isArray(list) ? list.slice() : [];
+          for (var provider of Object.values(obj["proxy-providers"])) {
+            if (provider?.type === "inline" && Array.isArray(provider.payload)) {
+              for (var item of provider.payload) list.push(item);
+            } else data.partial = true;
+          }
+        }
+        if (!Array.isArray(list)) return false;
+        for (var entry of list) {
+          if (typeof entry === "string") { nodeLine(entry); continue; }
+          if (!entry || typeof entry !== "object") { data.partial = true; continue; }
+          var kind = entry.type || entry.protocol || (entry.add && entry.id ? "vmess" : entry.method ? "ss" : "");
+          if (obj.outbounds && /^(direct|freedom|reject|block|blackhole|dns|selector|urltest)$/i.test(kind)) continue;
+          if (/(?:grpc|xhttp|quic|kcp|httpupgrade)/i.test(entry.network || entry.streamSettings?.network || "")) data.uncertain = true;
+          node(kind,entry.name || entry.ps || entry.remarks || entry.tag, obj.proxies || obj["proxy-providers"] ? "Clash / Stash" :
+            entry.ps && entry.add ? "VMess JSON" : obj.servers && entry.method ? "SIP008" : "JSON", false);
+        }
+      } else {
+        var list = Array.isArray(obj) ? obj : obj.payload || obj.rules;
+        if (!Array.isArray(list)) return false;
+        data.format = "JSON";
+        if (!Array.isArray(obj)) {
+          for (var key of Object.keys(obj)) metadata(key,obj[key]);
+        }
+        for (var entry of list) {
+          if (typeof entry === "string") { ruleLine(entry); continue; }
+          if (!entry || (!Array.isArray(entry.ip) && !Array.isArray(entry.domain))) { data.partial = true; continue; }
+          data.format = "v2rayN";
+          if (entry.enabled === false || /^(?:2|dns)$/i.test(entry.ruleType)) continue;
+          for (var field of ["domain","ip"]) if (Array.isArray(entry[field])) {
+            for (var term of entry[field]) {
+              if (typeof term !== "string" || !term || term.startsWith("#")) continue;
+              rule(field === "ip" ? "IP" : "域名",entry.outboundTag || "");
+            }
+          }
+          if (entry.process?.length) data.hints.add("进程条件");
+        }
+      }
+      return true;
+    }
+    // 仅提取代理列表顶层的 name / type，不把网络选项中的 type 当作协议。
+    function yamlProxy(line) {
+      var item = {};
+      if (line.length > 8192 || !line.includes("}")) { data.partial = true; return; }
+      for (var field of fields(line.slice(line.indexOf("{") + 1, line.lastIndexOf("}")))) {
+        var part = /^["']?(name|type)["']?\s*:\s*(.+)$/.exec(field);
+        if (part) item[part[1]] = unquote(part[2]);
+      }
+      node(item.type,item.name,"Clash / Stash",false);
+    }
+    // 把明确声明为 inline 的 payload 交给同一个列表扫描器。忽略远程 URL 和嵌套选项。
+    function yamlNodes(lines) {
+      if (!/^proxy-providers\s*:/im.test(text) && !/^(?:title|name|description|updated|author|homepage|version):/im.test(text)) return yamlList(lines);
+      var inside = false, level = 0, prop = 0, inline = false, payload = [], collecting = false;
+      function finishProvider() {
+        if (inline && payload.length) yamlList(payload);
+        else if (level) data.partial = true;
+        payload = []; prop = 0; inline = collecting = false;
+      }
+      for (var line of lines) {
+        if (!line || /^\s*#/.test(line)) continue;
+        if (/^\S/.test(line)) {
+          if (inside) finishProvider();
+          level = 0;
+          inside = /^proxy-providers\s*:/i.test(line);
+          var meta = /^([a-z][\w-]*):\s*(.+)$/i.exec(line);
+          if (meta && meta[2].length < 512) metadata(meta[1],unquote(meta[2]));
+          continue;
+        }
+        if (!inside) continue;
+        var depth = line.search(/\S/);
+        if (depth < 0) continue;
+        if (!level || depth <= level) {
+          if (level) finishProvider();
+          level = depth;
+          var compact = /^\s*[^:]+:\s*\{(.+)\}\s*(?:#.*)?$/.exec(line);
+          if (compact) for (var field of fields(compact[1])) {
+            if (/^["']?type["']?\s*:\s*["']?inline["']?$/i.test(field)) inline = true;
+            var list = /^["']?payload["']?\s*:\s*(\[.*\])$/i.exec(field);
+            if (list) payload.push("proxies: " + list[1]);
+          }
+          continue;
+        }
+        if (!prop) prop = depth;
+        if (collecting && (depth > prop || depth === prop && /^\s*-/.test(line))) { payload.push(line); continue; }
+        if (depth !== prop) continue;
+        collecting = false;
+        if (/^\s*type:\s*["']?inline["']?\s*(?:#.*)?$/i.test(line)) inline = true;
+        if (/^\s*payload\s*:/i.test(line)) {
+          payload.push(line.trimStart().replace(/^payload/i,"proxies"));
+          collecting = true;
+        }
+      }
+      if (inside) finishProvider();
+      yamlList(lines);
+    }
+    function yamlList(lines) {
+      var open = false, indent, current, propertyIndent;
+      function flush() {
+        if (current) node(current.type,current.name,"Clash / Stash",false);
+        current = null;
+      }
+      for (var line of lines) {
+        if (!line.trim() || /^\s*#/.test(line)) continue;
+        if (/^proxies\s*:/i.test(line)) {
+          flush();
+          var inline = /^proxies\s*:\s*\[(.*)\]\s*(?:#.*)?$/i.exec(line);
+          indent = undefined;
+          open = !inline;
+          if (inline) {
+            for (var record of fields(inline[1])) if (record) yamlProxy(record);
+          } else if (!/^proxies\s*:\s*(?:#.*)?$/i.test(line)) data.partial = true;
+          continue;
+        }
+        if (!open) continue;
+        if (hasKeywords && /\bnetwork\s*:\s*["']?(?:grpc|h2|httpupgrade|xhttp|kcp|quic)\b/i.test(line)) data.uncertain = true;
+        if (/^[^\s-]/.test(line)) { flush(); open = false; continue; }
+        var start = /^(\s*)-\s+/.exec(line);
+        if (start && (indent == null || start[1].length <= indent)) {
+          flush();
+          indent = start[1].length;
+          propertyIndent = start[0].length;
+          current = {};
+          line = line.slice(propertyIndent);
+        } else if (!current || line.search(/\S/) !== propertyIndent) continue;
+        if (line.length > 8192) { data.partial = true; continue; }
+        if (/^\s*\{/.test(line)) {
+          yamlProxy(line);
+          current = null;
+        } else {
+          var part = /^\s*(name|type)\s*:\s*(.+?)\s*$/.exec(line);
+          if (part) current[part[1]] = unquote(part[2].replace(/\s+#.*$/,""));
+        }
+      }
+      flush();
+    }
+
+    text = text.trim();
+    if (server && text.length >= 12 && !/[.:,#]/.test(text)) {
+      var decoded = decode(text);
+      if (decoded) { text = decoded.trim(); wrapped = true; }
+    }
+    if (!text) return data;
+    var first = 0;
+    while (first < text.length && first < 16384) {
+      var end = text.indexOf("\n",first);
+      var head = text.slice(first, end < 0 ? text.length : end).trim();
+      if (head && !/^(?:#|;|\/\/)/.test(head)) break;
+      first = end < 0 ? text.length : end + 1;
+    }
+    if (first <= 16384) data.header = text.slice(0,first);
+    text = text.slice(first).trim();
+    if (server && first && text.length >= 12 && !/[.:,#]/.test(text)) {
+      var decoded = decode(text);
+      if (decoded) { text = decoded.trim(); wrapped = true; }
+    }
+    if (/^(?:\{(?!#)|\[\s*["{\]])/.test(text)) {
+      try { if (jsonSource(JSON.parse(text))) return finish(); } catch (e) { data.partial = true; }
+    }
+    var lines = text.split(/\r?\n/,limit + 1);
+    if (lines.length > limit) { lines.pop(); data.limited = limit; data.partial = true; }
+    if (!server && !data.limited && /^(?:0\.0\.0\.0|127\.0\.0\.1|::)[ \t]/m.test(text)) {
+      var hosts = HostsBlockRows(text);
+      if (hosts) {
+        for (var row of hosts) ruleLine(row);
+        data.format = "Hosts";
+        return finish();
+      }
+    }
+    if (server && /^(?:proxies|proxy-providers)\s*:/im.test(text)) yamlNodes(lines);
+    else {
+      var area = "", yaml = !server && /^(?:payload|rules):/mi.test(text);
+      if (yaml) data.format = "Clash / Stash";
+      for (var raw of lines) {
+        var line = raw.trim();
+        if (!line || /^(?:#|;|\/\/)/.test(line)) continue;
+        var section = /^\[([\w -]+)\]$/.exec(line);
+        if (section) { area = section[1].trim().toLowerCase(); continue; }
+        if (yaml && !/^(?:payload|rules):/i.test(raw) && /^[a-z][\w-]*:/i.test(raw)) {
+          var pair = /^([a-z][\w-]*):\s*(.*)$/i.exec(raw);
+          if (pair) metadata(pair[1],unquote(pair[2]));
+          area = "other";
+          continue;
+        }
+        var inline = yaml && /^(?:payload|rules):\s*\[(.*)\]\s*(?:#.*)?$/i.exec(raw);
+        if (inline) {
+          for (var record of fields(inline[1])) if (record) ruleLine(record);
+          area = "other";
+          continue;
+        }
+        if (yaml && /^(payload|rules):\s*(?:#.*)?$/i.test(raw)) { area = "rules"; continue; }
+        if (area && !(server ? /^(proxy|server_local)$/ : /^(rule|rules|filter_local)$/).test(area)) continue;
+        if (line.length > 8192) { data.partial = true; continue; }
+        if (server) nodeLine(line);
+        else ruleLine(line);
+      }
+    }
+    return finish();
+    function finish() {
+      var values = plan && plan.result();
+      if (values) {
+        var left = values.remaining;
+        if (left === undefined && values.used !== undefined && values.total !== undefined) left = values.total - values.used;
+        if (left !== undefined) {
+          var unit = 0;
+          while (left >= 1024 && unit < 4) { left /= 1024; unit++; }
+          data.flow.remaining = Number(left.toFixed(2)) + ["B","KB","MB","GB","TB"][unit];
+        }
+        data.flow.expiry = values.day;
+      }
+      var format = data.format || (formats.size === 1 ? formats.values().next().value : "");
+      if (format === "规则列表" || format === "代理配置" || format === "URI") format = "";
+      data.format = [wrapped && "Base64", format].filter(Boolean).join(" / ");
+      return data;
+    }
+  }
+
+  function selector(key,label,description,options) {
+    var current = String(resource.link || "").split("#").slice(1).join("#").split("&").find(p => p.startsWith(key+"="));
+    if (current && key.startsWith("node-")) {
+      var value = current.slice(key.length+1);
+      if (value && /^[a-z0-9-]{1,16}$/i.test(value) && !options.some(o => o.value === value))
+        options.push({label:value+"（当前未识别）",value});
+    }
+    return {type:"select",key,label,description,value:"",options:[{label:key.startsWith("node-")?"全部":"不更改",value:""}].concat(options)};
+  }
   function _overrideOptions() {
     return [
       { label: "沿用来源", value: "" },
@@ -303,8 +1200,6 @@ $parser.hashSchema = function () {
   }
 
   function _userAgentItems() {
-    var build = typeof $environment !== "undefined" && $environment ?
-      Number(String($environment.version || "").split("build")[1]) : NaN;
     var link = resource.link;
     if ((build > 0 && build < 921) ||
         (typeof link === "string" && link && !/^https?:\/\//i.test(link))) return [];
@@ -319,7 +1214,11 @@ $parser.hashSchema = function () {
     ];
     return [{
       type: "select", key: "UA", label: "UA 替换",
-      description: (automatic ? "默认先用 Quantumult X。节点订阅无法导入且符合条件时自动换 UA 重取一次。" : "") +
+      description: grouped ? (automatic ? "默认先用 Quantumult X，订阅无法识别时可自动换 UA 重试一次。" +
+        (build >= 993 ? "更改后保存资源会重新下载。" : "") :
+        "UA=1 使用 Shadowrocket。自定义填 user-agent。" + (resourceType === "rewrite" ? "保存后需手动更新资源才会重新下载。" :
+          resourceType === "filter" && build >= 993 ? "更改后保存资源会重新下载。已停用的分流等启用后再更新。" : "")) :
+        (automatic ? "默认先用 Quantumult X。节点订阅无法导入且符合条件时自动换 UA 重取一次。" : "") +
         "build 921+ 的远程 HTTP(S) 资源可用所选 UA 重取一次。Shadowrocket 对应 UA=1，自定义使用 user-agent。",
       options: [
         { label: automatic ? "自动重试（默认）" : "Quantumult X 默认", value: "" },
@@ -339,10 +1238,11 @@ $parser.hashSchema = function () {
         { type: "tags", key: "in", label: "保留规则",
           description: "用 in 保留正文命中任一关键词的规则。", placeholder: "weibo" },
         { type: "tags", key: "out", label: "排除规则",
-          description: "用 out 排除正文命中任一关键词的规则。", placeholder: "ad.example.com" },
-        { type: "select", key: "hide", label: "筛除处理",
-          description: (rewrite ? "hide=0 将关键词筛除的规则保留为禁用。" :
-            "同时使用 in 和 out 时，hide=0 仅将 out 命中的规则保留为禁用。") + "正则筛除直接移除。",
+          description: "用 out 排除正文命中任一关键词的规则。" + (grouped ? "与 in 同时命中时，排除优先。" : ""), placeholder: "ad.example.com" },
+        { type: "select", key: "hide", label: "筛除处理", value: "1",
+          description: grouped && rewrite ? "hide=0 将关键词筛除的规则保留为禁用。全部筛空时，可禁用的规则仍会保留为关闭状态。" :
+            (rewrite ? "hide=0 将关键词筛除的规则保留为禁用。build 991+ 若全部筛空，可禁用的重写会保留为关闭状态。" :
+            "同时使用 in 和 out 时，hide=0 仅将 out 命中的规则保留为禁用。正则筛除直接移除。"),
           options: [
             { label: "移除（默认）", value: "1" },
             { label: "保留为禁用", value: "0" }
@@ -359,8 +1259,11 @@ $parser.hashSchema = function () {
   var replaceHelp = "填写 正则@替换文本。多项用 + 连接。正则中的 @ 写作 %40，替换文本中的 + 写作 %2B。";
   var resource = typeof $resource === "undefined" || !$resource ? {} : $resource;
   var resourceType = String(resource.type || "").toLowerCase();
+  var build = typeof $environment === "object" && $environment ?
+    Number(String($environment.version || "").split("build")[1]) : NaN;
+  var grouped = build >= 992;
   if (resourceType === "server" || resourceType === "uri") {
-    return {
+    return _sourceSchema({
       version: 1,
       sections: [
         { type: "group", title: "🔎 节点筛选",
@@ -369,11 +1272,11 @@ $parser.hashSchema = function () {
               description: "用 in 按节点名匹配，命中任一标签即可保留。同一标签内用 . 连接时须同时命中，字面点写作 \\.",
               placeholder: "香港.IPLC" },
             { type: "tags", key: "out", label: "排除节点",
-              description: "用 out 按节点名排除，关键词写法同 in。", placeholder: "BGP.试用" },
+              description: grouped ? "用 out 排除命中的节点。与 in 同时命中时，排除优先。" : "用 out 按节点名排除，关键词写法同 in。", placeholder: "BGP.试用" },
             { type: "text", key: "regex", label: "正则保留",
-              description: "用 regex 匹配整条配置，保留命中的节点。", placeholder: "香港|IPLC" },
+              description: grouped ? "用 regex 匹配整条配置，在改名和排序前保留命中的节点。" : "用 regex 匹配整条配置，保留命中的节点。", placeholder: "香港|IPLC" },
             { type: "text", key: "regout", label: "正则排除",
-              description: "用 regout 匹配整条配置，排除命中的节点。", placeholder: "试用|到期" }
+              description: grouped ? "用 regout 匹配整条配置，在改名和排序前排除命中的节点。" : "用 regout 匹配整条配置，排除命中的节点。", placeholder: "试用|到期" }
           ] },
         { type: "group", title: "🏷️ 命名排序",
           items: [
@@ -406,7 +1309,7 @@ $parser.hashSchema = function () {
             { type: "select", key: "aead", label: "VMess AEAD",
               description: "用 aead 调整 VMess AEAD，留空沿用来源。", options: _overrideOptions() },
             { type: "text", key: "cert", label: "证书校验",
-              description: "cert 填 1 开启，-1 关闭。build 938+ 可填独立于握手 SNI 的校验域名。",
+              description: grouped ? "cert 优先于来源设置。填 1 开启、-1 关闭，或指定独立的校验域名。" : "cert 填 1 开启，-1 关闭。build 938+ 可填独立于握手 SNI 的校验域名。",
               placeholder: "1 / -1 / cert.example.com" },
             { type: "text", key: "host", label: "主机名",
               description: "用 host 替换 TLS 或混淆主机名。协议支持时，末尾加 ☠️ 可补写缺失字段。",
@@ -424,7 +1327,7 @@ $parser.hashSchema = function () {
               description: "用 info 显示有效流量数据，可并入解析通知。",
               onValue: "1", offValue: "" },
             { type: "text", key: "flow", label: "手填流量",
-              description: "无流量响应头时自动读取信息节点。flow 可填到期日或 到期日:总量:已用量（GB）。",
+              description: "无流量响应头时，自动从订阅提示中读取流量和到期日。flow 可填到期日或 到期日:总量:已用量（GB）。",
               placeholder: "2027-06-30:1000:54" }
           ]) },
         { type: "group", title: "⚙️ 高级设置",
@@ -442,7 +1345,7 @@ $parser.hashSchema = function () {
               placeholder: "Example@Sample" }
           ]) }
       ]
-    };
+    });
   }
 
   var isFilter = resourceType === "filter";
@@ -455,7 +1358,7 @@ $parser.hashSchema = function () {
             description: "用 policy 统一策略。留空沿用原策略，来源无策略时用 Shawn。",
             placeholder: "Proxy" },
           { type: "text", key: "pset", label: "策略映射",
-            description: "pset 在 policy 之后生效。填 正则@策略，多项用 + 连接。正则中的 @ 写作 %40，策略名中的 + 写作 %2B。",
+            description: grouped ? "先应用 policy，再用 pset 映射。填 正则@策略，多项用 + 连接。字面 @ 和 + 分别写 %40 和 %2B。" : "pset 在 policy 之后生效。填 正则@策略，多项用 + 连接。正则中的 @ 写作 %40，策略名中的 + 写作 %2B。",
             placeholder: "weibo@Proxy" }
         ] },
       { type: "group", title: "🔗 网络路由",
@@ -506,7 +1409,7 @@ $parser.hashSchema = function () {
   if (isFilter) {
     typeOptions.push({ label: "分流规则", value: "rule" }, { label: "域名集合", value: "domain-set" });
   } else {
-    typeOptions.push({ label: "Surge 模块", value: "module" });
+    typeOptions.push({ label: "Surge 模块", value: "module" }, { label: "Loon 插件", value: "loon" });
   }
   var conversion = [
     { type: "select", key: "type", label: "来源格式", description: formatHelp, options: typeOptions },
@@ -523,38 +1426,127 @@ $parser.hashSchema = function () {
       description: "用 replace 对规则正文做正则替换，保留行首说明。" + replaceHelp,
       placeholder: "example@sample" });
   }
+  if (resourceType === "rewrite" && /^https?:\/\//i.test(resource.link || "") &&
+      build >= 991 &&
+      (/[#&]script-base=/.test(resource.link) || String(resource.content || "").includes("./") && /(?:script-path\s*=|script\(|\burl:)\s*["']?\.\.?\//i.test(resource.content || ""))) {
+    conversion.push({ type: "text", key: "script-base", label: "相对脚本目录", keyboard: "url",
+      description: "用 script-base 固定 ./ 和 ../ 的起点。仅当资源有跳转且保存后脚本路径变化时填写可信目录。",
+      placeholder: "https://cdn.example.com/module/" });
+  }
   sections.push({ type: "group", title: "⚙️ 高级设置", items: conversion.concat(_userAgentItems()) });
+  // 快捷选择只生成已有的 inhn 参数。排除项、变量及含凭据的地址不进入选项。
+  if (!saving && resourceType === "rewrite" && build >= 993 && typeof resource.content === "string" && !/[#&]inhn=/.test(resource.link || "")) {
+    var hosts = new Set(), sample = resource.content.slice(0,65537);
+    for (var row of sample.split("\n").slice(0,sample.length > 65536 ? -1 : undefined)) {
+      var declared = /^\s*hostname\s*=\s*(?:%[a-z]+%\s*)?(.+)$/i.exec(row);
+      if (!declared || declared[1].length > 8192) continue;
+      for (var text of declared[1].split(",")) {
+        var host = text.trim().replace(/:\d+$/,"");
+        if (/^(?!-)[a-z0-9_.*?-]{1,128}\.[a-z0-9_-]+$/i.test(host) && !/[a-z0-9_-]{28,}/i.test(host)) hosts.add(host);
+        if (hosts.size >= 32) break;
+      }
+      if (hosts.size >= 32) break;
+    }
+    if (hosts.size > 1) sections.push({type:"group",title:"⚡️ 快捷选择",items:[
+      selector("pick-host","选用主机名","保存为保留主机名 inhn，按关键词匹配。手填主机名优先。",Array.from(hosts,value => ({label:value,value})))
+    ]});
+  }
   if (resourceType === "rewrite" && typeof resource.content === "string" && resource.content &&
-      /(?:^[ \t]*#!arg(?:uments\s*=|\s)|^[ \t]*\[\s*argument\s*\]|^arguments-version:)/im.test(resource.content)) {
-    var items = _moduleItems(resource.content);
+      (resource.content.includes("#!") || resource.content.includes("[") && /\[\s*argument\s*\]/i.test(resource.content) ||
+       resource.content.includes("arguments:") || resource.content.includes("arguments-version:"))) {
+    var argInfo = new Map();
+    var items = _moduleItems(resource.content, argInfo);
     if (items.length) {
-      sections.unshift({ type: "group", title: "🧩 模块设置", items: items });
-      return { version: 2, sections: sections };
+      // 只隐藏所有引用都能确定与本次转换无关的参数。未知或混合用途保留。
+      var unused = Object.create(null), active = Object.create(null);
+      var stash = items[0].binding.source === "stash";
+      var area = "";
+      if (stash || items.some(function (item) { return item.binding.source === "surge"; })) {
+        var lines = stash ? resource.content.match(/^(?:[\w-]+:.*|[^\r\n]*\$\{args\..*)$/gm) :
+          resource.content.match(/^.*\{\{\{.*$/gm);
+        if (!lines) lines = [];
+        for (var row of lines) {
+          if (/^\s*(?:[#;]|\/\/)/.test(row)) continue;
+          if (stash) {
+            var section = /^([\w-]+):/.exec(row);
+            if (section) area = section[1];
+          }
+          if (!row.includes(stash ? "${args." : "{{{")) continue;
+          var blocked = stash ? /^(dns|proxies|proxy-groups|rules|rule-providers|proxy-providers)$/.test(area) :
+            /^\s*\S+\s+\S+\s+header(?:\s+(?:#|;|\/\/).*)?\s*$/i.test(row);
+          var refs = stash ? /\$\{args\.([\w.-]+)\}/g : /\{\{\{([^{}]+)\}\}\}/g;
+          var match;
+          while ((match = refs.exec(row))) (blocked ? unused : active)[match[1]] = true;
+        }
+      }
+      var editable = items.filter(function (item) {
+        var name = item.binding.name;
+        item.binding.hidden = !!unused[name] && !active[name];
+        return !item.binding.hidden;
+      });
+      var moduleGroups = grouped ? _moduleGroups(editable) :
+        editable.length ? [{ type: "group", title: "🧩 模块设置", items: editable }] : [];
+      // 分组和控件类型确定后再附加说明，避免说明文字影响 0/1 选项的显示方式。
+      if (argInfo.size) {
+        for (var group of moduleGroups) for (var control of group.items) {
+          var binding = control.binding;
+          if (binding.source === "qx" && argInfo.has(binding.name)) control.description = argInfo.get(binding.name);
+        }
+      }
+      var schema = { version: 2, sections: moduleGroups.concat(sections) };
+      Object.defineProperty(schema, "bindings", { value: items });
+      Object.defineProperty(schema, "moduleGroupCount", { value: moduleGroups.length });
+      return schema;
     }
   }
-  return {version: 1, sections: sections};
+  return _sourceSchema({version: 1, sections: sections});
 };
 
 // hashToUI：回填已声明的字段，保留未识别参数的原文。
 $parser.hashToUI = function (hash) {
   hash = hash || "";
 
-  var schema = $parser.hashSchema();
+  var schema = arguments[1] || $parser.hashSchema("preview",hash);
+  var definitions = schema.fullSections || schema.sections;
   var allItems = Object.create(null);
-  schema.sections.forEach(function (g) {
+  definitions.forEach(function (g) {
     g.items.forEach(function (it) { allItems[it.key] = it; });
   });
 
+  // 本地首行只回填能安全迁移的普通字段。不可把文件正文中的脚本、凭据或未知项提升为路径参数。
+  var local = typeof $resource === "object" && $resource;
+  var inherited = false, omitted = false;
+  if (!hash && local && local.link && !/^(?:https?):\/\//i.test(local.link) && !local.link.includes("#") &&
+      typeof local.content === "string" && local.content && typeof $environment === "object" && $environment &&
+      Number(String($environment.version || "").split("build")[1]) >= (local.type === "rewrite" ? 991 : 993)) {
+    var first = /^[^\n]*/.exec(local.content)[0].trim();
+    if (/^#[ \t]*[a-z][\w-]*=/i.test(first)) {
+      inherited = true;
+      hash = first.slice(1).split("&").filter(function (part) {
+        var eq = part.indexOf("="), key = part.slice(0,eq).trim();
+        if (eq > 0 && allItems[key] && /^(?:in|out|inhn|outhn|regex|regout|policy|pset|hide|del|ntf|cnt|info|emoji|sort|type|dst)$/.test(key)) {
+          try {
+            var value = decodeURIComponent(part.slice(eq + 1));
+            if (value.length <= 512 && !/[\x00-\x1f\x7f\u2028\u2029]|:\/\/|(?:token|secret|password|auth|key)\s*[:=]|[a-z0-9_-]{28,}/i.test(value)) return true;
+          } catch (e) {}
+        }
+        if (part) omitted = true;
+        return false;
+      }).join("&");
+    }
+  }
   var pairs = hash.split("&");
   var values = Object.create(null);
   var unknown = [];
+  var repairs = Object.create(null);
   var customUserAgent;
-  var decodedTextKeys = ["checkurl", "regex", "regout", "policy", "relay"];
+  var decodedTextKeys = ["script-base", "checkurl", "regex", "regout", "policy", "relay"];
 
   pairs.forEach(function (p) {
     if (!p) return;
     var eq = p.indexOf("=");
     var k = eq < 1 ? "" : p.substring(0, eq).trim();
+    if (k === "pick-policy" || k === "pick-host") { unknown.push(p); return; }
     if (k.startsWith("arg.") && !allItems[k]) {
       try { k = "arg." + encodeURIComponent(decodeURIComponent(k.slice(4))); } catch (err) {}
     }
@@ -579,11 +1571,13 @@ $parser.hashToUI = function (hash) {
     if (k.startsWith("arg.")) {
       try {
         var value = decodeURIComponent(raw);
-        if (meta.type === "switch" && !/^(true|false|1|0)$/i.test(value)) throw new Error();
-        values[k] = meta.type === "switch" ? /^(true|1)$/i.test(value) : value;
+        if (meta.binding.validate(value)) throw new Error();
+        values[k] = meta.type !== "switch" ? value :
+          meta.onValue === "true" ? /^(true|1|yes|on)$/i.test(value) : value === meta.onValue;
       } catch (err) {
-        values[k] = undefined;
-        unknown.push(p);
+        // 已知参数的错误值必须能被默认值覆盖，不能在 __unknown 中再次带回来。
+        values[k] = meta.value;
+        repairs[k] = (meta.type !== "switch" && meta.binding.validate(String(meta.value))) || "原值已失效，保存后采用当前选择。";
       }
       return;
     }
@@ -607,6 +1601,9 @@ $parser.hashToUI = function (hash) {
     }
   });
 
+  if (inherited && unknown.length) { omitted = true; unknown.length = 0; }
+  if (arguments[1]) return inherited ? values : null;
+
   // 单选项携带对应的 UA 参数，保留旧链接中预设与自定义值的组合。
   if (values.UA !== undefined) {
     var defaultUA = values.UA === "0" &&
@@ -627,7 +1624,7 @@ $parser.hashToUI = function (hash) {
 
   var sections = [];
 
-  schema.sections.forEach(function (g) {
+  definitions.forEach(function (g) {
     var items = [];
     g.items.forEach(function (it) {
       if (it.key.startsWith("arg.") && !(it.key in values)) values[it.key] = it.value;
@@ -635,6 +1632,7 @@ $parser.hashToUI = function (hash) {
 
       var clone = JSON.parse(JSON.stringify(it));
       clone.value = values[it.key];
+      if (repairs[it.key]) clone.description = [clone.description, repairs[it.key]].filter(Boolean).join("\n");
       if (it.type === "select") {
         if (it.key === "udp" || it.key === "tfo") {
           var number = Number(clone.value);
@@ -669,41 +1667,360 @@ $parser.hashToUI = function (hash) {
     }
   });
 
-  // info 只属于回填面板，无 key，不进入添加页或链接。仅读取顶层模块声明。
+  // build 991+ 的只读行仅在主页显示，不参与参数保存。
   var resource = typeof $resource === "object" && $resource;
   var build = typeof $environment === "object" && $environment ?
     Number(String($environment.version || "").split("build")[1]) : 0;
   var panelVersion = schema.version;
-  if (resource && resource.type === "rewrite" && resource.content && build >= 991) {
-    var meta = Object.create(null);
-    var stash = /^arguments-version:[ \t]*1\b/m.test(resource.content);
-    var header = String(resource.content).slice(0, 16384).replace(/^\uFEFF/, "");
+  if (resource && build >= 991) {
+    var rewrite = resource.type === "rewrite", server = resource.type === "server";
+    var info = [];
+    var controls = sections.reduce(function (n, g) { return n + g.items.length; }, 0);
+    var moduleGroups = schema.moduleGroupCount || 0;
+    var moduleCount = sections.slice(0, moduleGroups).reduce(function (n, g) { return n + g.items.length; }, 0);
+    var active = controls - moduleCount;
+    if (rewrite && resource.content) moduleInfo(String(resource.content));
+    if (schema.sourceInfo) {
+      try { info = sourceInfo(schema.sourceInfo); } catch (e) { info = []; }
+    } else if (build >= 993 && (server || resource.type === "filter") && !resource.content) {
+      // 尚未更新和超过 1 MB 时客户端都传空串，不能据此判定下载失败。
+      info.push({ type: "info", label: server ? "暂无订阅原文" : "暂无分流原文",
+        description: "请更新" + (server ? "节点订阅" : "分流资源") + "后重新打开此页。原文超过 1 MB 时无法显示概览。" });
+    }
+    // 992 起说明跟随各自控件，主页与添加页复用同一份分组和说明。
+    if (build < 992) {
+      var tips = [], origin = host(resource.link);
+      if (values.in?.length && values.out?.length) tips.push("同时命中保留和排除时，排除优先。");
+      if (values.regex || values.regout) tips.push("正则匹配" + (server ? "整条节点配置，先筛选再改名和排序。" : rewrite ? "规则正文和主机名。" : "规则正文。"));
+      if (server && values.cert) tips.push("证书校验以这里的设置为准。");
+      if (values.cnt && values.ntf !== undefined) tips.push("明细优先于通知设置，关闭明细后恢复原选项。");
+      if (rewrite && values.UA) tips.push("保存时沿用缓存。手动更新资源后才会使用新 UA 下载。");
+      if (values.policy && values.pset) tips.push("先统一策略，再应用策略映射。");
+      if (active && (tips.length || active >= 3)) {
+        var tag = clean(resource.tag || "", 36);
+        if (/[\/?#@=]|%[a-f0-9]{2}|[a-z0-9_-]{28,}/i.test(tag)) tag = "";
+        var identity = [tag, origin].filter(Boolean).join(" · ");
+        info.push({type: "info", label: "解析器设置", value: active + " 项",
+          description: [identity].concat(tips).filter(Boolean).join("\n")});
+      }
+    }
+    if (inherited) info.push({type:"info", label:"文件首行参数", description: omitted ?
+      "修改后以路径参数为准。首行中未显示的选项不会复制到路径。" : "修改后，以上设置随路径保存，优先于文件首行。"});
+    if (info.length) {
+      var title = rewrite ? "📦 模块概览" : build < 993 ? "📋 设置说明" :
+        server ? "📦 订阅概览" : "📦 规则集概览";
+      sections.splice(moduleGroups, 0, { type: "group", title: title, items: info });
+      panelVersion = 2;
+    }
+  }
+
+  function host(url) {
+    var match = /^https?:\/\/([a-z0-9._-]+)(?::\d+)?(?:[\/?#]|$)/i.exec(url);
+    return match && match[1].length <= 96 ? match[1] : "";
+  }
+  function clean(value, max) {
+    var text = String(value).replace(/\\n|[\x00-\x1f\x7f\u0085\u2028\u2029\u202a-\u202e\u2066-\u2069]/g, " ").trim();
+    if (/(?:token|password|secret|authorization|api[-_]?key)\s*[:=]|tskey-|bearer\s/i.test(text)) return "";
+    text = text.replace(/https?:\/\/[^\s\]）)]+/gi, function (url) { return host(url); });
+    var chars = Array.from(text);
+    return chars.length > max ? chars.slice(0, max - 1).join("") + "…" : text;
+  }
+  // 仅使用作者明确声明的页面。避免把订阅、下载地址和访问参数变成面板链接。
+  function pageLink(text) {
+    if (build < 992 || !text) return "";
+    var page = text.split(/[?#]/, 1)[0];
+    if (page.length > 256 || !/^https?:\/\/(?:[a-z0-9-]+\.)+[a-z]{2,}(?::\d{1,5})?(?:\/[a-z0-9._~+\/-]*)?$/i.test(page) ||
+        /\/(?:sub|subscribe|subscription|token|auth|private|secret|password)(?:\/|$)|\/[a-z0-9_-]{28,}|\/\.{1,2}(?:\/|$)|\.$/i.test(page)) return "";
+    return page;
+  }
+  function stat(label, count, unit) {
+    return count ? label + " " + count + " " + (unit || "条") : "";
+  }
+  // 普通统计短项每行最多三项。地区分布交给系统换行。
+  function statLines(parts) {
+    var items = parts.filter(Boolean), lines = [];
+    for (var start = 0; start < items.length;) {
+      var end = start, width = 0;
+      while (end < items.length && end - start < 3) {
+        var size = items[end].replace(/[\u{1f1e6}-\u{1f1ff}]{2}/gu, "xxx").replace(/[^\x00-\x7f]/g, "xx").length;
+        if (end > start && width + 4 + size > 40) break;
+        width += size + (end > start ? 4 : 0);
+        end++;
+      }
+      lines.push(items.slice(start, end).join(" ｜ "));
+      start = end;
+    }
+    return lines.join("\n");
+  }
+  function sourceInfo(data) {
+    var rows = [];
+    function add(label, value, description) {
+      var item = {type:"info", label:label};
+      if (value) item.value = value;
+      if (description) item.description = description;
+      rows.push(item);
+    }
+    function sortedCounts(map) {
+      return Array.from(map).sort((a,b) => b[1] - a[1]);
+    }
+    function distribution(map, unsupported) {
+      return sortedCounts(map).map(([label, n]) => stat(label, n) + (unsupported?.has(label) ? " ❌" : ""));
+    }
+    function regionText(map) {
+      // 国旗、数量和分隔线用窄不换行空格连接，允许在分隔线后换行。
+      return sortedCounts(map).map(([flag,n]) => flag + "\u202f" + n + "\u202f条").join("\u202f|\u2009");
+    }
+    if (data.header) {
+      var meta = Object.create(null);
+      for (var line of data.header.split(/\r?\n/)) {
+        var field = /^\s*(?:#!?|;|\/\/)\s*@?([\w\u3400-\u9fff-]+)\s*[:：=]\s*(.+)$/.exec(line);
+        if (!field) continue;
+        var key = field[1].toLowerCase(), raw = field[2].trim();
+        if (/^(?:homepage|homepage-url|repo|repository|主页|项目主页)$/.test(key)) {
+          meta.page ||= pageLink(raw);
+          continue;
+        }
+        if (/^(?:author|作者)$/.test(key)) {
+          var profile = /\[(https?:\/\/[^\]]+)\]/i.exec(raw);
+          if (profile) { meta.profile = pageLink(profile[1]); raw = raw.replace(profile[0],""); }
+        }
+        if (/(?:\w+:\/\/|[\w-]{28,}|%[0-9a-f]{2}|[?&][^ ]+=|[\w.-]+:[^ ]+@)/i.test(raw)) continue;
+        var value = clean(raw,80);
+        if (/^(?:name|title|名称|规则名称)$/.test(key)) meta.name ||= value;
+        if (/^(?:author|作者)$/.test(key)) meta.author ||= value;
+        if (/^(?:version|版本)$/.test(key)) meta.version ||= value;
+        if (/^(?:date|updated?|updated[_-]?at|last[_-]?update[dr]?|更新时间|更新日期|更新)$/.test(key)) meta.date ||= value;
+        if (/^(?:desc|description|说明|简介)$/.test(key)) meta.desc ||= value;
+      }
+      if (meta.name || meta.desc) add(meta.name ? "名称" : "说明", meta.name, meta.desc !== meta.name && meta.desc);
+      if (meta.author) add("作者",meta.author,meta.profile);
+      if (meta.version) add("版本",meta.version);
+      if (meta.date) add("更新",meta.date);
+      if (meta.page && meta.page !== meta.profile) add("主页","",meta.page);
+    }
+    if (!data.total && !data.hints.size) return rows;
+    var notes = [];
+    if (data.total) {
+      notes.push(statLines(distribution(data.counts, server ? data.hints : null)));
+    }
+    if (data.disabled) notes.push("按上次保存的开关停用 " + data.disabled + " 条。");
+    if (data.limited) notes.push("仅统计前 " + data.limited + " 行可识别的条目。");
+    else if (data.partial && !(server && data.hints.size)) notes.push("仅统计已识别的条目。");
+    if (!server && data.hints.size) notes.push("含特殊规则 " + Array.from(data.hints).join("、"));
+    if (server && data.hints.has("Tailscale")) notes.push("Tailscale 请在 VPN 设置中启用。");
+    if (data.total) {
+      var total = (data.partial ? "已识别 " : "") + data.total + " 条";
+      if (server && data.info) total += "（含 " + data.info + " 条订阅提示）";
+      add(server ? "原始节点" : "原始规则", total, notes.join("\n"));
+    } else if (notes.length) add("识别说明","",notes.join("\n"));
+    if (server) {
+      if (data.regions.size) add("地区分布","",regionText(data.regions));
+      var flow = data.flow;
+      if (flow.remaining || flow.expiry) add("套餐信息","订阅原文",
+        statLines([flow.remaining && "🛜 " + flow.remaining, flow.expiry && "⌛️ " + flow.expiry]));
+      if (allItems.UA) {
+        var opt = allItems.UA.options.find(o => o.value === (values.UA || ""));
+        var ua = opt ? opt.label : values.UA === "UA=0" ? "仅 Quantumult X" : "自定义";
+        add("UA 设置", ua, data.info === data.total && data.total ? "仅识别到订阅提示，请检查订阅或尝试切换 UA。" : "");
+      }
+    } else if (data.policies.size) {
+      var policy = statLines(distribution(data.policies).concat(stat("其他策略", data.otherPolicies)));
+      if (values.policy) {
+        var same = !data.otherPolicies && data.policies.size === 1 && !data.policies.has("自定义") &&
+          data.policies.has(values.policy.trim());
+        policy += same ? "\n统一策略与原策略一致。" : "\n已设置统一策略，将覆盖原策略。";
+      }
+      if (values.pset) policy += "\n另有策略映射，按匹配结果调整。";
+      add("策略分布","",policy);
+    }
+    if (data.total && data.format) add("资源格式", data.format);
+    // 原文里能复现的关键词筛选才预估。正则作用于转换后的整行，面板不执行正则或脚本。
+    var include = values.in || [], exclude = values.out || [];
+    var combined = include.concat(exclude);
+    if (values["node-region"] || values["node-protocol"]) {
+      add("筛选说明","","地区和协议按转换后的节点筛选，保存后查看实际结果。");
+      return rows;
+    }
+    if (!combined.length && !values.regex && !values.regout) return rows;
+    var exact = data.total && data.preview && !data.partial && !data.hints.size &&
+      !values.regex && !values.regout && !values.relay && !values.replace &&
+      !/(?:^|&)\s*(?:sfilter|srename|regex|regout|profile|dst|delreg|replace)\s*=[^&]/.test(hash) &&
+      !unknown.some(p => /^\s*(?:in|out)=/.test(p)) && combined.length <= 32 &&
+      combined.every(s => s.length <= 128 && !/\$(?:type|emoji|tag|index)/.test(s));
+    if (!server && exact) {
+      var other = "domain,domain-suffix,domain-keyword,domain-wildcard,host,host-suffix,host-keyword,host-wildcard,ip-cidr6,ip6-cidr,geoip,ip-asn,no-resolve,Shawn,DIRECT," +
+        Array.from(data.policies.keys()).join(",") + "," + (values.policy || "");
+      if (data.otherPolicies || data.policies.has("自定义") || combined.some(t => /[,\s+*?]/.test(t) || other.toUpperCase().includes(t.toUpperCase()))) exact = false;
+    }
+    if (!exact) {
+      add("筛选说明","","当前条件需结合转换结果，未估算保留数量。");
+      return rows;
+    }
+    function keywords(list) {
+      if (!server) return s => list.some(word => s.includes(word));
+      var groups = list.map(s => s.toUpperCase().replace(/\\\./g,"\0").split(".").map(w => w.replace(/\0/g,".")));
+      return s => groups.some(g => g.every(word => s.includes(word)));
+    }
+    var keep = keywords(include), drop = keywords(exclude), filtered = 0;
+    var deleteDuplicates = server && (values.del === true || /(?:^|&)\s*del=1(?:&|$)/.test(hash));
+    var dedup = deleteDuplicates && !/(?:^|&)(?:emoji|rename|rrname|cap|ptn|npt|suffix)=/.test(hash);
+    var names = dedup && new Set(), repeated = 0;
+    var uncertain = data.uncertain || deleteDuplicates && !dedup;
+    for (var i = 0; i < data.preview.length; i++) {
+      var raw = data.preview[i], match = server ? raw.toUpperCase() : raw;
+      if ((include.length && !keep(match)) || (exclude.length && drop(match))) filtered++;
+      else if (!uncertain) {
+        if (names) {
+          var key = raw.trim();
+          if (names.has(key)) repeated++;
+          else names.add(key);
+        } else if (data.duplicates?.has(i)) repeated++;
+      }
+    }
+    var detail = [stat("关键词筛除",filtered),stat("重复",repeated)].filter(Boolean).join(" ｜ ");
+    add(uncertain ? "关键词命中" : server ? "预计保留" : "预计启用", (data.total - filtered - repeated) + " 条",
+      (detail ? detail + "。" : "") + (uncertain ? "仅按原文统计，实际导入以转换结果为准。" : "按上次原文预估，保存后重开面板更新。"));
+    return rows;
+  }
+
+  function moduleInfo(content) {
+    var meta = Object.create(null), links = Object.create(null);
+    var header = content.slice(0, 16384).replace(/^\uFEFF/, "");
+    if (build >= 992 && content.length > 16384 && content[16384] !== "\n") {
+      header = header.slice(0, Math.max(0, header.lastIndexOf("\n")));
+    }
+    var stash = /^(?:arguments-version|http):/m.test(header) && /^(?:arguments-version:|[ \t]+(?:url-rewrite|body-rewrite|script):)/m.test(header);
     for (var line of header.split(/\r?\n/)) {
-      var pair = /^[ \t]*#!(name|author|version|desc|description)[ \t]*=[ \t]*(.+)$/i.exec(line);
-      if (!pair && stash) pair = /^(name|author|version|desc|description):[ \t]*(.+)$/i.exec(line);
+      var pair = /^[ \t]*(?:#!|#|;|\/\/)[ \t]*@?([\w-]+)[ \t]*(?:=|:|：|\s)[ \t]*(.+)$/i.exec(line);
+      if (!pair && stash) pair = /^([\w-]+):[ \t]*(.+)$/.exec(line);
       if (!pair) {
         if (!stash && !/^\s*(?:[#;]|\/\/|$)/.test(line)) break;
         continue;
       }
       var key = pair[1].toLowerCase();
-      var text = pair[2].trim().replace(/^(["'])(.*)\1$/, "$2")
-        .replace(/\\n|[\x00-\x1f\x7f\u0085\u2028\u2029\u202a-\u202e\u2066-\u2069]/g, " ").trim();
+      if (!/^(name|author|version|desc|description|date|updated|category|homepage|support|requirement)$/.test(key)) continue;
+      var text = pair[2].trim().replace(/^(["'])(.*)\1$/, "$2");
+      if (key === "homepage" || key === "support") {
+        if (!meta[key]) links[key] = pageLink(text);
+        text = host(text);
+      } else if (build >= 992 && key === "author" && !meta.author) {
+        var profile = /\[(https?:\/\/[^\]]+)\]/i.exec(text);
+        links.author = profile && pageLink(profile[1]);
+      }
+      if (key === "author") text = text.replace(/\[https?:\/\/[^\]]+\]/ig, "");
+      text = clean(text, /^(desc|description)$/.test(key) ? 160 : 60);
       if (text && !/^[|>][-+]?$/.test(text) && !meta[key]) meta[key] = text;
     }
-    var info = [];
     var intro = meta.desc || meta.description;
     for (var [key, label] of [["name", "名称"], ["author", "作者"], ["version", "版本"]]) {
-      if (meta[key]) info.push({ type: "info", label: label, value: meta[key] });
+      if (!meta[key]) continue;
+      var entry = { type: "info", label: label, value: meta[key] };
+      if (key === "author" && links.author) entry.description = links.author;
+      info.push(entry);
     }
     if (intro && intro !== meta.name) {
-      var summary = Array.from(intro);
       if (!info.length) info.push({ type: "info", label: "说明" });
-      info[0].description = summary.length > 160 ? summary.slice(0, 159).join("") + "…" : intro;
+      info[0].description = [intro, info[0].description].filter(Boolean).join("\n");
     }
-    if (info.length) {
-      var afterSettings = sections.length && sections[0].items[0].key.startsWith("arg.") ? 1 : 0;
-      sections.splice(afterSettings, 0, { type: "group", title: "📦 模块信息", items: info });
-      panelVersion = 2;
+    var updated = meta.updated || meta.date;
+    if (updated) info.push({type: "info", label: "更新", value: updated});
+    var notes = [];
+    if (meta.category) notes.push("分类 " + meta.category);
+    if (meta.requirement) notes.push("来源要求 " + meta.requirement);
+    for (var [field, title] of [["homepage", "主页"], ["support", "支持"]]) {
+      if (links[field]) {
+        if ((meta.author && links[field] === links.author) || (field === "support" && links.support === links.homepage)) continue;
+        info.push({type: "info", label: title, description: links[field]});
+      } else if (meta[field] && !(field === "support" && meta.support === meta.homepage)) {
+        notes.push(title + " " + meta[field]);
+      }
+    }
+    var relative = !!allItems["script-base"];
+    if (build < 993 && !info.length && !notes.length && !controls && !relative && !schema.bindings &&
+        !/\b(?:echo-response|RULE-SET)\b/i.test(header)) return;
+
+    // 统计作者原文，不运行转换器、不读取脚本。大文件只扫描完整的前段行。
+    var limit = 65536, partial = content.length > limit;
+    var sample = partial ? content.slice(0, Math.max(0, content.lastIndexOf("\n", limit))) : content;
+    var urls = 0, scripts = 0, filters = 0, mitm = 0, disabled = 0, transparent = 0, rulesets = 0;
+    var echo = false, section = "", yaml = "", block = false;
+    var domains = [], seen = Object.create(null);
+    var format = stash ? "Stash" : "";
+    var source = schema.bindings?.[0]?.binding.source;
+    if (source) format = {qx:"Quantumult X", surge:"Surge", loon:"Loon", stash:"Stash"}[source];
+    if (values.type === "loon" || values.type === "module") format = values.type === "loon" ? "Loon" : "Surge";
+    if (!format && (/\.(lpx|plugin)$/i.test(String(resource.link || "").split(/[?#]/,1)[0]) ||
+        /^[ \t]*#!(?:raw-url|plugin-url)\s*=\s*https?:\/\/[^\s?#]+\.(?:lpx|plugin)(?:[?#]|\s|$)/im.test(header))) format = "Loon";
+    if (!format && /\.sgmodule(?:[?#]|$)/i.test(resource.link)) format = "Surge";
+    for (var raw of sample.split("\n")) {
+      var row = raw.trim();
+      // 常见原生拦截及跳转行无需再检查插件段落、脚本和主机名语法。
+      if (!block && row[0] === "^" && /^\S+\s+url\s+(?:reject(?:-[\w-]+)?|30[27])(?:\s|$)/i.test(row)) {
+        urls++;
+        continue;
+      }
+      if (!row || /^(#|;|\/\/)/.test(row)) continue;
+      if (block || row.startsWith("/*")) { block = !row.includes("*/"); continue; }
+      if (row[0] === "[") { section = row.toLowerCase(); continue; }
+      if (section === "[argument]") continue;
+      if (stash) {
+        var prop = /^(\s*)([\w-]+):/.exec(raw);
+        if (prop && (!prop[1] || /^(url-rewrite|body-rewrite|mitm|script)$/.test(prop[2]))) yaml = prop[2];
+        if (yaml === "script-providers" && prop?.[2] === "url") recordDomain(row);
+        if (!/^-\s/.test(row)) continue;
+        if (yaml === "mitm") { mitm++; continue; }
+        if (yaml === "script") { scripts++; continue; }
+        if (yaml !== "url-rewrite" && yaml !== "body-rewrite") continue;
+      }
+      row = row.replace(/^\{#.*?#\}\s*/, "");
+      if (/^hostname\s*=/i.test(row)) {
+        mitm += row.slice(row.indexOf("=") + 1).replace(/%[a-z]+%/ig, "").split(",").filter(function (v) {return v.trim();}).length;
+        continue;
+      }
+      if (/^rule-set\s*,/i.test(row)) { rulesets++; continue; }
+      if (/^(?:domain|host|ip(?:6)?|geoip|user-agent|process-name|and|or|not|final|match)(?:-[\w-]+)?\s*,/i.test(row)) { filters++; continue; }
+      if (/\s-url\s/i.test(row) || /\benabled?\s*=\s*false\b/i.test(row)) disabled++;
+      var script = /(?:\bscript-path\s*=|\bthen\s+script\(|\s+script-(?:request|response|echo)-\S+\s+)/i.exec(row);
+      if (script) {
+        scripts++;
+        recordDomain(row.slice(script.index));
+      } else if (stash || /^(?:request|response)\s+if\s+|\s(?:-?url|url-and-header)\s|\s(?:30[27]|reject(?:-[\w-]+)?|header)$/i.test(row) ||
+          /^\[(?:url rewrite|rewrite|body rewrite|map local)\]$/.test(section)) {
+        urls++;
+        if (/^\S+\s+\S+\s+header(?:\s+(?:#|;|\/\/).*)?$/i.test(row)) transparent++;
+      } else continue;
+      if (!format && /^(?:request|response)\s+if\s+/i.test(row)) format = "Loon";
+      // 完整写法的第一个 echo-response 后面是响应头，第二个后面才是正文位置。
+      var echoRef = /\surl(?:-and-header)?\s+echo-response\s+(?:\S.*?\s+echo-response(?:\s+|$))?(.*)$/i.exec(row);
+      if (echoRef) {
+        var bodyRef = echoRef[1].trim().replace(/^(['"])(.*)\1$/, "$2");
+        if (bodyRef && !/^(?:[a-z][a-z0-9+.-]*:|\/\/|[<{\[])/i.test(bodyRef)) echo = true;
+      }
+    }
+    function recordDomain(text) {
+      var url = /https?:\/\/[^\s"',)]+/i.exec(text), domain = url && host(url[0]);
+      if (domain && !seen[domain] && domains.length < 3) { seen[domain] = true; domains.push(domain); }
+    }
+    var stats = statLines([stat("重写", urls), stat("脚本", scripts, "项"), stat("分流", filters),
+      stat("主机", mitm, "个"), stat("参数", moduleCount, "项"), stat("禁用", disabled)]);
+    if (stats) notes.unshift(stats);
+    if (domains.length) notes.push("脚本来源 " + domains.join("、"));
+    if (transparent) notes.push("透明 URL 改写 " + transparent + " 条无法等价转换，已略过。");
+    if (echo) notes.push("请确认 echo-response 引用的本地响应文件已就位。");
+    if (rulesets) notes.push("规则集引用 " + rulesets + " 条，请核对是否已单独添加。");
+    if (relative && !values["script-base"]) notes.push("相对脚本地址可能受重定向影响。保存后可刷新资源或指定脚本目录。");
+    if (partial) notes.push("仅统计文件开头的规则，实际导入数量可能不同。");
+    if (build >= 993 && !values.type && !format && /^\[url rewrite\]\s*$/im.test(header) &&
+        /^\S+\s+reject(?:-200|-img|-dict|-array)?\s*$/im.test(header) && !/\.(?:sgmodule|module|snippet)(?:[?#]|$)/i.test(resource.link)) {
+      notes.push("若原文件为 Loon 插件，可在「来源格式」选定，避免仅改参数时丢失匹配方式。");
+    }
+    if (notes.length && (build >= 993 || partial || urls !== 1 || moduleCount || scripts || mitm || filters || transparent || echo || rulesets || relative || (meta.homepage && !links.homepage) || meta.category || meta.requirement || (meta.support && !links.support))) {
+      // 主机、参数不属于规则，禁用项已包含在各类规则中。
+      var total = urls + scripts + filters;
+      var summary = {type: "info", label: total ? "原始规则" : "模块说明", description: notes.join("\n")};
+      if (total) summary.value = (partial ? "已识别 " : "") + total + " 条";
+      info.push(summary);
+      if (format) info.push({type: "info", label: "资源格式", value: format});
     }
   }
 
@@ -717,19 +2034,40 @@ $parser.hashToUI = function (hash) {
 
 // uiToHash：按字段语法写入 fragment，透传未识别参数。
 $parser.uiToHash = function (values) {
-  var schema = $parser.hashSchema();
+  var schema = $parser.hashSchema("save");
   var allItems = Object.create(null);
-  schema.sections.forEach(function (g) {
+  (schema.fullSections || schema.sections).forEach(function (g) {
     g.items.forEach(function (it) { allItems[it.key] = it; });
   });
 
+  // 未修改时不把首行固化进路径。用户主动清空最后一项时，保留显式的空覆盖。
+  var localValues = typeof $resource === "object" && $resource && $resource.link &&
+    !/^(?:https?):\/\//i.test($resource.link) && !$resource.link.includes("#") && $resource.content ?
+    $parser.hashToUI("", schema) : null;
+  if (localValues && !values.__unknown &&
+      Object.keys(localValues).every(k => JSON.stringify(localValues[k]) === JSON.stringify(values[k])) &&
+      Object.keys(values).every(k => k === "__unknown" || k in localValues || k.startsWith("arg.") && allItems[k]?.value === values[k])) return "";
   var parts = [];
-  var decodedTextKeys = ["checkurl", "regex", "regout", "policy", "relay", "user-agent"];
+  var decodedTextKeys = ["script-base", "checkurl", "regex", "regout", "policy", "relay", "user-agent"];
 
-  Object.keys(values).forEach(function (k) {
+  // 面板可能按应用重排。保存时按声明顺序写回模块参数，其他字段保持原位。
+  var keys = Object.keys(values);
+  if (schema.moduleGroupCount > 1) {
+    var declared = schema.bindings.filter(function (it) {
+      return allItems[it.key] && Object.prototype.hasOwnProperty.call(values, it.key);
+    });
+    var pos = 0;
+    keys = keys.map(function (key) { return key.startsWith("arg.") && allItems[key] ? declared[pos++].key : key; });
+  }
+  keys.forEach(function (k) {
     if (k === "__unknown") return;
     var v = values[k];
     if (v == null) return;
+    if (k === "pick-policy" || k === "pick-host") {
+      var target = k === "pick-policy" ? "policy" : "inhn";
+      if (v && allItems[target] && !values[target]?.length) parts.push(target + "=" + encodeURIComponent(v));
+      return;
+    }
     if (k === "UA") {
       if (/^(?:UA=[^&]*(?:&user-agent=[^&]*)?|user-agent=[^&]*)$/.test(v)) parts.push(v);
       return;
@@ -738,7 +2076,10 @@ $parser.uiToHash = function (values) {
     var serialized;
 
     if (meta && k.startsWith("arg.")) {
-      if (v !== meta.value) parts.push(k + "=" + encodeURIComponent(String(v)));
+      if (v !== meta.value) {
+        if (meta.type === "switch" && typeof v === "boolean") v = v ? meta.onValue : meta.offValue;
+        parts.push(k + "=" + encodeURIComponent(String(v)));
+      }
       return;
     }
     if (meta && meta.type === "switch") {
@@ -749,15 +2090,18 @@ $parser.uiToHash = function (values) {
     } else {
       serialized = String(v);
       if (k === "policy" && !serialized.trim()) return;
-      if (serialized === "" && ["udp", "tfo", "aead", "user-agent"].includes(k)) return;
+      if (serialized === "" && ["udp", "tfo", "aead", "user-agent", "node-region", "node-protocol"].includes(k)) return;
       if (decodedTextKeys.includes(k)) serialized = encodeURIComponent(serialized);
     }
 
+    // cert= 兼容原有证书参数的逐值回写，显式关闭仍保留 0 或 -1。
+    if (meta && (serialized === "" && k !== "cert" || k === "hide" && serialized === "1")) return;
     // 复合字段按原语法处理，保留 + 和 @ 等分隔符。
     parts.push(k + "=" + serialized.replace(/&/g, "%26"));
   });
 
   if (typeof values.__unknown === "string" && values.__unknown) parts.push(values.__unknown);
+  if (localValues && !parts.length && Object.keys(localValues).length) return "local=0";
   return parts.join("&").replace(/[, \r\n]/g, encodeURIComponent);
 };
 
@@ -769,6 +2113,10 @@ $parser.uiToHash = function (values) {
 
 
 //
+// 面板入口独立执行。两条路径都取同一套纯函数，不在主流程里加载面板或扫描原文。
+const sourceTools = $parser.hashSchema("helpers")
+const {FlowExpiry, FlowTagFields, HostsBlockRows, NodeHostname, IsIPv4, IsBareIPv6} = sourceTools
+
 let version = typeof $environment != "undefined" && $environment ? Number(String($environment.version || "").split("build")[1]) : 0
 
 const UA_Retry= "Shadowrocket/3218 CFNetwork/3860.600.12 Darwin/25.5.0 iPhone18,1"
@@ -780,7 +2128,7 @@ let content0 = typeof $resource.content == "string" ? $resource.content : ""
 // 991+ 仅实际下载提供这两项；链接参数始终读原始 link。
 const responseHeaders = version >= 991 && $resource.headers || {}
 const responseURL = version >= 991 && typeof $resource.url == "string" ? $resource.url : ""
-let subinfo = $resource.info || responseHeaders["subscription-userinfo"]
+let subinfo = $resource.info
 var invalidParameter = false
 
 function DecodeParameter(value) {
@@ -802,7 +2150,7 @@ const subtag = typeof $resource.tag != "undefined" ? $resource.tag : "";
 
 
 // 文件路径的 hash 从 build 951 起可用；旧式本地首行参数必须以 #key= 开头，不能读取说明块中的 #。
-var firstResourceLine = content0.split("\n")[0].trim();
+var firstResourceLine = /^[^\n]*/.exec(content0)[0].trim();
 const remoteResource = /^https?:\/\//i.test(link0)
 var useLinkParameters = remoteResource || (version >= 951 && link0.includes("#"))
 var para = useLinkParameters ? link0 :
@@ -925,6 +2273,9 @@ var Phost = resourceParams.get("host") ?? ""
 var Pcsha256 = version >= 646 ? resourceParams.get("csha") ?? "" : ""
 var Ppsha256 = version >= 646 ? resourceParams.get("psha") ?? "" : ""
 var typeQ = $resource.type ? String($resource.type).toLowerCase() : "unsupported"
+const forceLoonRewrite = typeQ == "rewrite" && typeU == "loon"
+if (forceLoonRewrite) typeU = "module"
+var moduleBase, loonBody
 var PRelay = DecodeParameter(resourceParams.get("relay") ?? "")
 var PUOT = version >= 665 ? resourceParams.get("uot") ?? "" : ""
 var PcheckU = DecodeParameter(resourceParams.get("checkurl") ?? "")
@@ -1087,6 +2438,7 @@ if (nodeTarget && !useLinkParameters && (resourceParams.get("sfilter") || resour
 const nodeCounts = {filtered: 0, duplicates: 0, renamed: 0, unnamed: 0, emptyList: false}
 const noticeSeparator = " | "
 const unsupportedProtocolMessage = "Quantumult X 版本暂未支持此协议"
+const unsupportedLoonProtocolMessage = "无法等价转换此 Loon 节点协议"
 var nodeFlow = "", headerFlow = ""
 
 function ProfileSelection() {
@@ -1398,6 +2750,8 @@ var type0 = ""
 var flag = 1
 var resourceError = ""
 var moduleIssues = null
+var disabledWithoutOutput = 0
+const preserveDisabled = version >= 991 && typeQ == "rewrite"
 var rocketSubscription = nodeTarget && /^shadowrocket:\/\/add\/sub:\/\//i.test(content0.trim())
 var rocketLink = rocketSubscription && /^shadowrocket:\/\/add\/(sub:\/\/[^?#\s]+)(?:\?([^#\r\n]*))?(?:#([^\r\n]*))?$/i.exec(content0.trim())
 var subscriptionURL = SubscriptionURL(rocketLink ? rocketLink[1] : content0)
@@ -1429,49 +2783,12 @@ function FailResource(reason) {
 // 在格式识别前展开模块声明。面板与主流程共享声明，正文按来源单次替换，不执行模板代码。
 function ApplyModuleArguments(text) {
   var schema = $parser.hashSchema()
-  if (schema.version !== 2) return text
+  var stash = /^http:[ \t]*(?:#.*)?\r?$/m.test(text) && /^[ \t]+(?:url-rewrite|body-rewrite|script):/m.test(text) ||
+    /^http:[ \t]*\{[^\r\n]*\b(?:url-rewrite|body-rewrite|script)\s*:/m.test(text)
+  if (schema.version !== 2 && !stash) return text
   moduleIssues = RuleFailureLog()
-  // 参数名区分大小写，原始文本不参与节点改名宏（$type、$index 等）的预处理。
-  var overrides = new Map()
-  if (para.includes("#")) {
-    for (var pair of para.slice(para.indexOf("#") + 1).split("&")) {
-      var pos = pair.indexOf("=")
-      if (pos <= 4 || !pair.startsWith("arg.")) continue
-      var key
-      try { key = decodeURIComponent(pair.slice(4, pos)) } catch (err) { continue }
-      if (!overrides.has(key)) overrides.set(key, pair.slice(pos + 1))
-    }
-  }
-  var args = Object.create(null)
-  for (var item of schema.sections[0].items) {
-    var {name, source, spec} = item.binding
-    var raw = overrides.get(name)
-    var value = String(item.value)
-    if (raw !== undefined) {
-      try { value = decodeURIComponent(raw) }
-      catch (err) { throw new Error(item.label + " 的参数编码无效") }
-    }
-    if (/[\x00-\x1f\x7f\u0085\u2028\u2029]/.test(value)) throw new Error(item.label + " 只能填写单行内容")
-    if (item.type == "switch") {
-      if (!/^(true|false|1|0)$/i.test(value)) throw new Error(item.label + " 需要开关值")
-      value = /^(true|1)$/i.test(value) ? "true" : "false"
-    }
-    if (item.type == "select" && !item.options.some(option => option.value === value)) {
-      throw new Error("请重新选择「" + item.label + "」")
-    }
-    var numeric = /^(number|integer)$/i.test(spec["value-type"])
-    if (numeric && value && (!/^[+-]?(?:\d+\.?\d*|\.\d+)(?:e[+-]?\d+)?$/i.test(value) || !Number.isFinite(+value) ||
-        spec["value-type"] == "integer" && !Number.isSafeInteger(+value))) throw new Error(item.label + " 的数字无效")
-    if (source == "stash") {
-      var size = numeric ? Number(value) : Array.from(value).length
-      if (spec.required == "true" && !value.trim()) throw new Error("请填写「" + item.label + "」")
-      if (value && (size < Number(spec[numeric ? "minimum" : "min-length"]) ||
-          size > Number(spec[numeric ? "maximum" : "max-length"]))) throw new Error(item.label + " 超出允许范围")
-    }
-    args[name] = { source, value, numeric, toggle: item.type == "switch" }
-  }
-
-  if (schema.sections[0].items[0].binding.source == "stash") return StashModuleRewrites(text, args)
+  var args = sourceTools.argumentValues(schema.bindings || [], para)
+  if (stash) return StashModuleRewrites(text, args)
   var section = ""
   var expanded = text.split("\n").map(line => {
     var row = line.trim()
@@ -1483,27 +2800,39 @@ function ApplyModuleArguments(text) {
       row = LoonArgumentRow(row, args)
     }
     if (!row.includes("{{{")) return row === line.trim() ? line : row
-    var disabled = false, missing = false
-    var replaced = row.replace(/\{\{\{([^{}\r\n]+)\}\}\}/g, (token, key) => {
+    var disabled = false, missing = false, emptyMatch = false
+    var replaced = row.replace(/\{\{\{([^{}\r\n]+)\}\}\}/g, (token, key, offset) => {
       var arg = args[key]
       if (!arg || arg.source == "loon") { missing = true; return token }
       if (arg.toggle && arg.source == "qx") {
         if (arg.value == "false") disabled = true
         return ""
       }
+      // 不允许把缺失的匹配值展开为更宽的拦截；空的行首注释开关可以照常移除。
+      if (!arg.value) {
+        var prefix = RuleNoteBody(row.slice(0, offset)).trimStart()
+        if (prefix && !/\s/.test(prefix) || /(?:^|,)\s*pattern\s*=\s*[^,]*$/i.test(prefix) ||
+            !prefix && !/^\^/.test(row.slice(offset + token.length).trimStart())) emptyMatch = true
+      }
       return arg.value
     }).trim()
+    if (emptyMatch && !disabled) {
+      moduleIssues.push({rule: line, reason: "请填写匹配条件中的空参数", compatibility: true})
+      return ""
+    }
     if (missing) {
-      moduleIssues.push({rule: line, reason: "引用了未声明的模块参数"})
+      moduleIssues.push({rule: line, reason: "引用了未声明的模块参数", compatibility: true})
       return ""
     }
     if (!disabled) return replaced
     // 官方示例用行首开关控制整条规则。关闭后保留原生禁用行，使全部关闭仍可保存。
-    return RuleNoteMap(replaced, body => /^\S+\s+url\s+/i.test(body) ?
-      body.replace(/\s+url\s+/i, " -url ") : "")
+    if (emptyMatch) { disabledWithoutOutput++; return "" }
+    var off = DisabledRewrite(replaced)
+    if (!off) disabledWithoutOutput++
+    return off
   }).join("\n")
-  if (moduleIssues.length && expanded.split("\n").every(row => IsRuleMetadata(row) || /^\[.*\]$/.test(row.trim()))) {
-    throw new Error("引用了未声明的模块参数")
+  if ((moduleIssues.length || disabledWithoutOutput) && expanded.split("\n").every(row => IsRuleMetadata(row) || /^\[.*\]$/.test(row.trim()))) {
+    throw new Error(moduleIssues.groups[0]?.reason || "已全部关闭，无法保留带条件的禁用规则。请至少开启一条重写。")
   }
   return expanded
 }
@@ -1512,20 +2841,19 @@ function ApplyModuleArguments(text) {
 function LoonArgumentRow(row, args) {
   if (!row.includes("${")) return row
   var disabled = false
-  row = row.replace(/^((?:request|response)\s+if\s+)\$\{([\w.-]+)\}(?:\s*==\s*(true|false))?\s*&&\s*/i,
-    (all, prefix, key, expected) => {
-      var arg = args[key]
-      if (arg?.source != "loon" || !arg.toggle) return all
-      disabled = arg.value !== (expected || "true").toLowerCase()
-      return prefix
-    })
-  row = row.replace(/^((?:request|response)\s+if\s+\$\{url\}\s*~=\s*\/(?:\\.|[^/\\])+\/i?)\s*&&\s*\$\{([\w.-]+)\}(?:\s*==\s*(true|false))?(?=\s+then\s)/i,
-    (all, prefix, key, expected) => {
-      var arg = args[key]
-      if (arg?.source != "loon" || !arg.toggle) return all
-      disabled ||= arg.value !== (expected || "true").toLowerCase()
-      return prefix
-    })
+  // 只剥离简单的 && 开关，保留 URL、请求头、或条件和未声明变量。
+  var before
+  do {
+    before = row
+    row = row.replace(/^((?:request|response)\s+if\s+)(!)?\$\{([\w.-]+)\}(?:\s*==\s*(true|false))?\s*&&\s*/i, gate)
+    row = row.replace(/^((?:request|response)\s+if\s+\$\{url\}\s*~=\s*\/(?:\\.|[^/\\])+\/i?)\s*&&\s*(!)?\$\{([\w.-]+)\}(?:\s*==\s*(true|false))?(?=\s+(?:then\s|&&))/i, gate)
+  } while (row.length < before.length && !row.includes("||"))
+  function gate(all, prefix, negate, key, expected) {
+    var arg = args[key]
+    if (arg?.source != "loon" || !arg.toggle || row.includes("||")) return all
+    if ((arg.value === (expected || "true").toLowerCase()) === !!negate) disabled = true
+    return prefix
+  }
   // 不触碰匹配表达式中的 url、请求头等运行时变量。
   var then = /\s+then\s+/i.exec(row)
   if (!then && !/^http-(?:request|response)\b/i.test(row)) return row
@@ -1541,27 +2869,48 @@ function LoonArgumentRow(row, args) {
   row = row.slice(0, start) + action
   if (!disabled) return row
   try { return LoonRewrite2QX(row, "modern").replace(" url ", " -url ") }
-  catch (err) { return "" }
+  catch (err) { disabledWithoutOutput++; return "" }
 }
 
 // 先解析 YAML，再替换标量，参数里的冒号、#、逗号不会生成额外字段。
 function StashModuleRewrites(text, args) {
-  var config = new YAML().parse(text)
+  var config
+  try { config = new YAML().parse(text) }
+  catch (err) {
+    // 无关段落损坏时单独读取 http 和它依赖的脚本提供者。
+    var blocks = text.split(/^(?=[^ \t\r\n#])/m).filter(block => /^(?:http|script-providers):/.test(block))
+    config = new YAML().parse(blocks.join("\n"))
+  }
   var http = config?.http
   if (!http || typeof http != "object") return text
-  function expand(s) {
-    return s.replace(/(\$?)\$\{args\.([\w-]+)\}/g, (token, escape, key) => {
+  function expand(s, match = false) {
+    return s.replace(/(\$?)\$\{args\.([\w.-]+)\}/g, (token, escape, key, offset) => {
       if (escape) return token.slice(1)
-      if (!args[key]) throw new Error("未声明模块参数「" + key + "」")
-      return args[key].value
+      var arg = args[key]
+      if (!arg) throw new Error("未声明模块参数「" + key + "」")
+      if (arg.error) {
+        var failure = new Error(arg.error)
+        failure.explicit = arg.explicit
+        throw failure
+      }
+      if (!arg.value && (match === true || match === "rule" && !/\s/.test(s.slice(0, offset).trimStart()))) {
+        throw new Error("请填写匹配条件中的「" + key + "」")
+      }
+      return arg.value
     })
+  }
+  function skip(rule, err) {
+    // 修改已参与转换的参数时指出无效输入，来源中其它缺项只影响引用它的条目。
+    if (err.explicit && cachedRewrite) throw err
+    moduleIssues.push({rule, reason: err.message, compatibility: true})
   }
   var rows = []
   for (var key of ["url-rewrite", "body-rewrite"]) {
     if (!Array.isArray(http[key])) continue
     for (var rule of http[key]) {
       if (typeof rule != "string" || /[\r\n]/.test(rule)) continue
-      var row = expand(rule).trim()
+      try { var row = expand(rule, "rule").trim() }
+      catch (err) { skip(rule, err); continue }
       if (key == "body-rewrite") row = row.replace(/^(\S+)\s+(request|response)-jq\s+/, "$1 $2-body-json-jq ")
       rows.push(row)
     }
@@ -1570,14 +2919,16 @@ function StashModuleRewrites(text, args) {
   if (Array.isArray(http.script)) {
     for (var script of http.script) {
       if (!script || typeof script != "object") continue
-      var provider = config["script-providers"]?.[expand(String(script.name ?? ""))]
-      var url = ModuleScriptURL(expand(String(provider?.url ?? "")))
-      var pattern = expand(String(script.match ?? ""))
-      var phase = expand(String(script.type ?? ""))
-      var body = expand(String(script["require-body"] ?? "false"))
+      try {
+        var provider = config["script-providers"]?.[expand(String(script.name ?? ""), true)]
+        var url = ModuleScriptURL(expand(String(provider?.url ?? ""), true))
+        var pattern = expand(String(script.match ?? ""), true)
+        var phase = expand(String(script.type ?? "")).toLowerCase()
+        var body = expand(String(script["require-body"] ?? "false")).toLowerCase()
+      } catch (err) { skip(String(script.match || script.name || ""), err); continue }
       if (!/^https?:\/\/[^\s<>"']+$/i.test(url) || !/^\S+$/.test(pattern) ||
           !/^(request|response)$/.test(phase) || !/^(true|false)$/.test(body) ||
-          Object.keys(script).some(key => !/^(name|type|match|require-body|timeout|max-size|binary-mode)$/.test(key))) {
+          Object.keys(script).some(key => !IgnoreScriptRuntimeOption(key) && !/^(name|type|match|require-body)$/.test(key))) {
         moduleIssues.push({rule: pattern, reason: "Stash 脚本地址、匹配条件或运行参数无法完整转换"})
         continue
       }
@@ -1589,7 +2940,12 @@ function StashModuleRewrites(text, args) {
     return text
   }
   if (Array.isArray(http.mitm)) {
-    var hosts = http.mitm.filter(host => typeof host == "string" && !/[\r\n]/.test(host)).map(expand)
+    var hosts = []
+    for (var host of http.mitm) {
+      if (typeof host != "string" || /[\r\n]/.test(host)) continue
+      try { hosts.push(expand(host, true)) }
+      catch (err) { skip(host, err) }
+    }
     if (hosts.length) rows.push("hostname = " + hosts.join(", "))
   }
   return "[URL Rewrite]\n" + rows.join("\n")
@@ -1597,7 +2953,7 @@ function StashModuleRewrites(text, args) {
 
 
 function Parser() {
-  if (nodeTarget && subinfo) {
+  if (nodeTarget && (subinfo || responseHeaders["subscription-userinfo"])) {
     headerFlow = SubFlow()
     if (Pinfo) nodeFlow = headerFlow
   }
@@ -1613,9 +2969,17 @@ function Parser() {
     if (/^https?:\/\/(?:www\.)?github\.com\//i.test(link0) && IsHTML(content0)) {
       content0 = ToRaw(content0)
     }
-    if (typeQ == "rewrite" && /(?:#!arg|\[\s*argument\s*\]|^arguments-version:)/im.test(content0)) {
-      try { content0 = ApplyModuleArguments(content0) }
+    if (typeQ == "rewrite" && /(?:#!arg|\[\s*argument\s*\]|^\uFEFF?(?:arguments-version|http):)/im.test(content0)) {
+      try { content0 = ApplyModuleArguments(content0.replace(/^\uFEFF/, "")) }
       catch (err) { return FailResource("模块参数无效。" + err.message) }
+    }
+    if ((typeQ === "server" || typeQ === "filter") && !PRelay && content0.includes("{{{")) {
+      var own = sourceTools.sourceArguments(content0,typeQ === "server",para,false)
+      if (own) {
+        if (own.error) return FailResource("资源参数无效。" + own.error)
+        if (own.empty) return ""
+        content0 = own.output
+      }
     }
     var loonLink = /^(?:https?:\/\/(?:www\.)?nsloon\.com\/openloon\/|loon:\/\/)import\?(plugin|nodelist|rules|sub)=(.+)$/i.exec(link0)
     if (loonLink) {
@@ -1970,6 +3334,10 @@ function ResourceParse(body, routingRules) {
     ruleReport.duplicates = total.length - unique.length
     if (Pcdn) unique = CarryRuleChanges(unique, CDN(unique), ruleReport)
     ruleReport.warnings = RetainedRuleChanges(unique, ruleReport)
+    if (preserveDisabled && (disabledWithoutOutput || ruleReport.noDisabledForm) &&
+        !unique.some(row => !/^hostname\s*=/i.test(RuleNoteBody(row)))) {
+      return FailResource("没有可保留的重写，带条件的规则无法直接禁用。请至少保留一条重写。")
+    }
     total = unique.join("\n")
   } else if (type0 == "Rule") {
     flag = 3
@@ -2044,12 +3412,24 @@ function ResourceParse(body, routingRules) {
     if (Pinfo && !nodeFlow && reported !== null) nodeFlow = manualFlowSummary || FlowCheck(nodes)
     if (!hasTailscale && !converted && !PNS && !nodeCounts.emptyList && !clashProviderEntries.size && !loonRemote?.count &&
         RequestNodeUARetry(body)) return ""
-    if (nodes.length && (Pin0 || Pout0 || Preg || Pregout)) {
+    var region = resourceParams.get("node-region"), protocol = resourceParams.get("node-protocol");
+    if (region && !/^[A-Z]{2}$/.test(region)) region = "";
+    if (protocol && !/^(ss|ssr|trojan|vmess|vless|hy2|anytls|http|https|socks5|mieru)$/.test(protocol)) protocol = "";
+    if (nodes.length && (Pin0 || Pout0 || Preg || Pregout || region || protocol)) {
+      var labels = protocol && sourceTools.protocolNames();
       var includeName = CompileNodeKeywords(Pin0)
       var excludeName = CompileNodeKeywords(Pout0)
       nodes = filterNodes(node => {
-        if (includeName || excludeName) {
-          var name = NodeTagParts(node)[1].toUpperCase()
+        if (protocol) {
+          var kind = node.split("=",1)[0].trim().toLowerCase()
+          if (kind == "shadowsocks" && /,\s*ssr-protocol\s*=/i.test(node)) kind = "ssr"
+          if (kind == "http" && /,\s*over-tls\s*=\s*true/i.test(node)) kind = "https"
+          if (labels[kind]?.toLowerCase() !== protocol) return false
+        }
+        if (includeName || excludeName || region) {
+          var tag = NodeTagParts(node)[1]
+          if (region && sourceTools.regionCode(sourceTools.regionFlag(tag)) !== region) return false
+          var name = tag.toUpperCase()
           if (includeName && !includeName(name) || excludeName && excludeName(name)) return false
         }
         return (!Preg || Preg.test(node)) && (!Pregout || !Pregout.test(node))
@@ -2198,6 +3578,10 @@ function NoticeFailureDetails(groups, skipped, limit) {
 function NotifyNodeResult(kept, {failed = false, filteredOut = false, nextStep = "", nodeContent = "",
     adjustments = [], infoOnly = false, relay = !!PRelay} = {}) {
   var reasons = Array.from(nodeSkipped.values())
+  // 只在已有可用结果时静默协议跳过。保留实际跳过总数，避免这类详情占用其他错误的显示位置。
+  if (Pntf0 === 0 && !Pcnt && kept > 0 && !failed && !infoOnly && reasons.length) {
+    reasons = reasons.filter(item => item.reason !== unsupportedProtocolMessage && item.reason !== unsupportedLoonProtocolMessage)
+  }
   var showSummary = Pntf0 == 1
   var showDetails = showSummary || Pcnt
   if (!showDetails) adjustments = []
@@ -2249,7 +3633,8 @@ function NotifyNodeResult(kept, {failed = false, filteredOut = false, nextStep =
   details.push(...LoonRemoteDetails(action))
 
   var limit = noticeDetailLimit - Number(!!nodeFlow)
-  details.push(...NoticeFailureDetails(reasons.concat(adjustments), PNS + adjusted, limit - details.length))
+  var detailCount = reasons.reduce((sum, item) => sum + item.count, adjusted)
+  details.push(...NoticeFailureDetails(reasons.concat(adjustments), detailCount, limit - details.length))
   details.push(...issues.slice(0, limit - details.length))
   if (showSummary) {
     if (nodeCounts.unnamed) details.push("补全 " + nodeCounts.unnamed + " 个空节点名。")
@@ -2268,23 +3653,27 @@ function NotifyNodeResult(kept, {failed = false, filteredOut = false, nextStep =
 
 // 响应头信息只读取数值和日期，缺失或无效字段不影响节点解析。
 function SubFlow() {
-  if (typeof subinfo != "string") return ""
-  var values = Object.create(null)
-  var info = subinfo.replace(/^\s*subscription-userinfo\s*:\s*/i, "")
-  for (var part of info.split(/[;,]/)) {
-    var field = /^\s*(upload|download|total|expire)\s*=\s*(.*?)\s*$/i.exec(part)
-    if (field) {
+  function fields(source) {
+    var data = Object.create(null)
+    if (typeof source != "string") return data
+    for (var part of source.replace(/^\s*subscription-userinfo\s*:\s*/i, "").split(/[;,]/)) {
+      var field = /^\s*(upload|download|total|expire)\s*=\s*(.*?)\s*$/i.exec(part)
+      if (!field) continue
       var key = field[1].toLowerCase()
       var value = /^\d+$/.test(field[2]) ? Number(field[2]) : NaN
-      values[key] = Number.isSafeInteger(value) && (!(key in values) || values[key] == value) ? value : NaN
+      data[key] = Number.isSafeInteger(value) && (!(key in data) || data[key] == value) ? value : NaN
+    }
+    return data
+  }
+  var values = fields(subinfo)
+  var fallback = fields(responseHeaders["subscription-userinfo"])
+  for (var key of ["upload", "download", "total", "expire"]) {
+    if (!Number.isFinite(values[key]) || key == "total" && values[key] === 0 ||
+        key == "expire" && !Number.isFinite(new Date(values[key] * 1000).getTime())) {
+      if (Number.isFinite(fallback[key])) values[key] = fallback[key]
     }
   }
   return FlowSummary(values.total, (values.upload === undefined ? 0 : values.upload) + values.download, values.expire)
-}
-
-function FlowExpiry(value) {
-  var date = new Date(value + "T00:00:00Z")
-  return Number.isFinite(date.getTime()) && date.toISOString().slice(0, 10) == value ? date.getTime() / 1000 : NaN
 }
 
 function FlowSummary(total, used, expires, details = []) {
@@ -2305,55 +3694,13 @@ function FlowSummary(total, used, expires, details = []) {
 
 // 从流量信息节点的名称中仅提取可识别的容量和日期。
 function NodeFlowInfo(nodes) {
-  var values = {}, conflict = false
-  function add(key, value) {
-    if (!Number.isSafeInteger(value) || value < 0) { conflict = true; return }
-    if (key in values && values[key] != value) conflict = true
-    values[key] = value
-  }
+  var flow = sourceTools.flow()
   for (var row of nodes) {
     if (!/流量|剩[余餘]|[到过過]期|有效期|traffic|bandwidth|data|expir/i.test(row)) continue
-    var tag = NodeTagParts(row)[1]
-    var fields = FlowTagFields(tag)
-    if (fields) for (var [key,value] of fields) add(key,value)
+    flow.read(NodeTagParts(row)[1])
   }
-  var {used, remaining, total, expiry} = values
-  if (conflict || remaining > total || used > total ||
-      (used !== undefined && remaining !== undefined && total !== undefined &&
-       Math.abs(used + remaining - total) > 1)) return null
-  return FlowInfo(used, remaining, total, expiry)
-}
-
-function FlowTagFields(tag) {
-  if (!tag || tag.length > 256) return
-  var parts = tag.split(/[|｜;；]/)
-  var fields = []
-  for (var part of parts) {
-    var text = part.trim().replace(/^[^\p{L}\p{N}]+/u, "")
-    var date = /^(?:到期(?:时间|時間|日期)?|[过過]期(?:时间|時間|日期)|有效期至|套餐到期|订阅到期|訂閱到期|expires?(?:\s+(?:on|at|date))?|expiry(?:\s+date)?)\s*[:：]?\s*(\d{4})[-/.](\d{1,2})[-/.](\d{1,2})(?:[ T](\d\d?):(\d\d)(?::(\d\d))?)?$/i.exec(text)
-    if (date) {
-      var day = [date[1],date[2].padStart(2,"0"),date[3].padStart(2,"0")].join("-")
-      var expiry = FlowExpiry(day)
-      if (!Number.isFinite(expiry)) return
-      if (date[4]) {
-        if (+date[4] > 23 || +date[5] > 59 || +date[6] > 59) return
-        expiry = new Date(+date[1], +date[2]-1, +date[3], +date[4], +date[5], +(date[6] || 0)).getTime() / 1000
-      }
-      fields.push(["expiry",expiry])
-      continue
-    }
-    var capacity = /^(剩[余餘]流量|流量剩[余餘]|已用流量|流量已用|[总總]流量|套餐流量|流量[总總]量|(?:remaining|used|total)\s+(?:traffic|data|bandwidth)|(?:traffic|data|bandwidth)\s+(?:left|remaining|used))\s*[:：]?\s*(\d+(?:\.\d+)?)\s*([KMGT]i?B|B)(?:\s*\/\s*(\d+(?:\.\d+)?)\s*([KMGT]i?B|B))?$/i.exec(text)
-    if (!capacity) return
-    var key = /已用|used/i.test(capacity[1]) ? "used" : /剩|remaining|left/i.test(capacity[1]) ? "remaining" : "total"
-    if (key == "total" && capacity[4]) return
-    fields.push([key,FlowBytes(capacity[2],capacity[3])])
-    if (capacity[4]) fields.push(["total",FlowBytes(capacity[4],capacity[5])])
-  }
-  return fields
-}
-
-function FlowBytes(value, unit) {
-  return Math.round(Number(value) * 1024 ** "BKMGT".indexOf(unit[0].toUpperCase()))
+  var values = flow.result()
+  return values && FlowInfo(values.used, values.remaining, values.total, values.expiry)
 }
 
 function FlowCheck(nodes) {
@@ -2523,7 +3870,7 @@ function Type_Check(subs) {
     const ProfileCheck = (item) => subs.indexOf(item) != -1; //是否为quanx配置文件
     var subsn = subs.split("\n")
     function hasRewriteAction() {
-      if (moduleIssues && /[ \t]-url[ \t]/.test(subs)) return true
+      if ((moduleIssues || preserveDisabled) && /[ \t]-url[ \t]/i.test(subs)) return true
       if (typeQ == "rewrite" && (rewriteProfileSection.test(subs) ||
           subsn.some(row => /\bscript[-_]path\s*=/i.test(row) || NativeRewriteSpacing(row) != row || /^["']?\^?https?/i.test(row.trim()) && ShortReject(row)))) return true
       if (!RewriteK.some(RewriteCheck)) return false
@@ -3485,7 +4832,14 @@ function ShadowrocketRedirect(row) {
 }
 
 function IsLoonPlugin() {
-  if (/\.(?:lpx|plugin)(?:[?#]|$)/i.test(link0)) return true
+  if (forceLoonRewrite) return true
+  if (typeQ === "rewrite" && resourceParams.get("type") === "module") return false
+  // 下载时的文件名在缓存重解析中不可见。只将明确的插件标记当作依据。
+  if (typeQ == "rewrite") {
+    if (loonBody === undefined) loonBody = /^[ \t\uFEFF]*(?:\[\s*argument\s*\]|#!(?:raw-url|plugin-url)\s*=\s*https?:\/\/[^\s?#]+\.(?:lpx|plugin)(?:[?#]|\s|$)|(?:request|response)\s+if\s+.*\$\{url\}\s*~=)/im.test($resource.content)
+    if (loonBody) return true
+  }
+  if (/\.(?:lpx|plugin)$/i.test(link0.split(/[?#]/,1)[0])) return true
   if (typeQ != "rewrite" || !remoteResource || /\.(?:sgmodule|snippet|module)$/i.test(link0.split(/[?#]/)[0])) return false
   return /\.(?:lpx|plugin)$/i.test(responseURL.split(/[?#]/)[0]) || /\.(?:lpx|plugin)$/i.test(ResponseFilename())
 }
@@ -3513,9 +4867,33 @@ function LoonRewritePattern(pattern, ignoreCase) {
 }
 
 // 仅外部模块中明确写成 ./ 或 ../ 的脚本地址按远程路径补全。原生脚本及裸文件名仍走本地。
+function ModuleScriptBase() {
+  // 固定目录只读用户设置。仅在没有最终下载地址时参考同源的 raw-url。
+  var manual = resourceParams.get("script-base")
+  var safe = /^(https?:\/\/(?:\[[a-f\d:]+\]|[a-z0-9._-]+)(?::\d+)?)(\/[^?#\\\s,<>"']*)?$/i
+  if (manual && typeQ == "rewrite") {
+    var dir
+    try { dir = decodeURIComponent(manual).trim() } catch (_) {}
+    if (!dir || !safe.test(dir) || /[\x00-\x1f\x7f]/.test(dir)) NodeInvalid("请检查 script-base，需填写完整的 HTTP(S) 目录地址")
+    return dir.endsWith("/") ? dir : dir + "/"
+  }
+  // 真实下载的最终位置优先，避免同名声明把可用的 CDN 地址改回跳转入口。
+  if (responseURL) return responseURL
+  var link = safe.exec(link0.split(/[?#]/)[0])
+  var lines = String($resource.content || "").slice(0, 16384).split(/\r?\n/)
+  for (var line of lines) {
+    if (!/^\s*(?:[#;]|\/\/|$)/.test(line)) break
+    var hint = /^\s*#!raw-url\s*=\s*(\S+)\s*$/i.exec(line)
+    var canonical = hint && safe.exec(hint[1].split(/[?#]/,1)[0])
+    if (link && canonical && canonical[2] && canonical[1].toLowerCase() == link[1].toLowerCase()) return canonical[0]
+  }
+  return link0
+}
+
 function ModuleScriptURL(path) {
   if (!remoteResource || !(version >= 991) || !/^\.\.?\//.test(path) || /[\s\x00-\x1f\x7f<>"\\]/.test(path)) return path
-  var base = /^(https?:\/\/[^/?#@\\\s]+)(\/[^?#\\\s]*)?(?:[?#]|$)/i.exec(responseURL || link0)
+  if (moduleBase === undefined) moduleBase = ModuleScriptBase()
+  var base = /^(https?:\/\/[^/?#@\\\s]+)(\/[^?#\\\s]*)?(?:[?#]|$)/i.exec(moduleBase)
   if (!base || /[,<>"]/.test(base[0])) return path
   var parts = (base[2] || "/").split("/")
   parts.pop()
@@ -3543,7 +4921,7 @@ function IgnoreScriptRuntimeOption(key) {
 
 function LoonScriptRewrite(phase, pattern, url, options) {
   var enabled = NodeBool(options.enable ?? options.enabled, true)
-  if (!enabled && !moduleIssues) return ""
+  if (!enabled && !moduleIssues && !preserveDisabled) return ""
   if (Object.keys(options).some(key => !IgnoreScriptRuntimeOption(key) &&
       !/^(?:enable|enabled|tag|img[-_]url|script-path|requires[-_]body|debug)$/.test(key)) || NodeBool(options.debug, false)) {
     NodeInvalid("无法等价保留 Loon 脚本参数或运行选项")
@@ -3709,7 +5087,7 @@ function SurgeHTTPScript(row, original, note, report) {
     if (!phase || !pattern || !path || /[\s\x00-\x1f\x7f]|^["']|["']$/.test(pattern) ||
         /[\s\x00-\x1f\x7f<>"']/.test(path)) NodeInvalid("Surge 脚本缺少可用的 URL 正则或脚本地址")
     var enabled = NodeBool(options.enabled ?? options.enable, true)
-    if (!enabled && !moduleIssues) return []
+    if (!enabled && !moduleIssues && !preserveDisabled) return []
     var body = NodeBool(options["requires-body"], false)
     var converted = RuleNoteJoin(note, pattern + " url script-" + phase + "-" + (body ? "body" : "header") + " " + path)
     if (!enabled) return [RuleNoteMap(converted, body => body.replace(" url ", " -url "))]
@@ -3777,6 +5155,14 @@ function SGMD2QX(subs, failures, raw) {
 }
 
 //Rewrite过滤，使用+连接多个关键词(逻辑"或"):in 为保留，out 为排除
+function DisabledRewrite(row) {
+  // 只转换原生 url 分隔符。url-and-header 无已确认的禁用语法，绝不能丢掉请求头条件。
+  return RuleNoteMap(row, body => {
+    var action = /^(\S+)[ \t]+-?url[ \t]+(\S+.*)$/i.exec(body)
+    return action ? action[1] + " -url " + action[2] : ""
+  })
+}
+
 function Rewrite_Filter(subs, Pin, Pout, report) {
     var Nlist = [];
     var noteK = ["//", "#", ";"];
@@ -3786,7 +5172,7 @@ function Rewrite_Filter(subs, Pin, Pout, report) {
     for (var i = 0; i < subs.length; i++) {
         var noteParts = RuleNoteSplit(subs[i].trim());
         subi = noteParts.body;
-        if (moduleIssues && /^\S+\s+-url\s+\S+/.test(subi)) {
+        if ((moduleIssues || preserveDisabled) && /^\S+\s+-url\s+\S+/.test(subi)) {
             Nlist.push(subs[i])
             continue
         }
@@ -3801,7 +5187,10 @@ function Rewrite_Filter(subs, Pin, Pout, report) {
                 var inflag = Rcheck(subi, Pin);
                 var outflag = Rcheck(subi, Pout);
                 if (outflag == 1 || inflag == 0) {
-                    dwrite.push(RuleNoteJoin(noteParts.note, /^[a-z][\w-]*\s*,/i.test(subi) ? "-" + subi : subi.replace(" url "," - ").replace(" url-and-header "," - "))); // 混合分流也需禁用，hide=0 不能恢复为有效规则
+                    // 混合分流沿用独立禁用语法；带请求头条件的条目不能简化成短 reject。
+                    var mixed = /^[a-z][\w-]*\s*,/i.test(subi)
+                    if (preserveDisabled && !mixed) dwrite.push(DisabledRewrite(subs[i]))
+                    else dwrite.push(RuleNoteJoin(noteParts.note, mixed ? "-" + subi : subi.replace(" url "," - ").replace(" url-and-header "," - ")))
                 } else if (outflag == 0 && inflag != 0) { //out 未命中 && in 未排除
                     Nlist.push(RuleNoteJoin(noteParts.note, subi));
                 } else if (outflag == 2 && inflag != 0) { //无 out 参数 && in 未排除
@@ -3812,11 +5201,28 @@ function Rewrite_Filter(subs, Pin, Pout, report) {
     }
 
     var beforeRegex = Nlist.length
-    Nlist = FilterRuleRegex(Nlist)
+    var filtered = FilterRuleRegex(Nlist)
+    if (preserveDisabled && (dwrite.length || filtered.length < beforeRegex) &&
+        !filtered.some(row => /\s-?url(?:-and-header)?\s/i.test(RuleNoteBody(row)))) {
+      // 正常筛选仍删除。仅在重写将被全部删空时，按原顺序保留可禁用的规则。
+      var disabled = subs.map(DisabledRewrite).filter(Boolean)
+      if (disabled.length) report.disabledFallback = disabled
+      else if (!filtered.length && subs.some(row => /\surl-and-header\s/i.test(row))) report.noDisabledForm = true
+    }
+    Nlist = filtered
     report.filtered += dwrite.length + beforeRegex - Nlist.length
     var hostname = MergeRewriteHostnames(hostnameRows, report)
     if (hostname) Nlist.push(hostname)
-    return Phide == 1 ? Nlist : [...dwrite, ...Nlist]
+    if (report.disabledFallback) {
+      if (Phide != 1) Nlist = dwrite.filter(row => /^-[a-z][\w-]*\s*,/i.test(RuleNoteBody(row))).concat(Nlist)
+      return report.disabledFallback.concat(Nlist)
+    }
+    if (Phide == 1) return Nlist
+    if (preserveDisabled) {
+      dwrite = dwrite.filter(Boolean)
+      report.filtered -= dwrite.filter(row => /^\S+\s+-url\s+/.test(RuleNoteBody(row))).length
+    }
+    return [...dwrite, ...Nlist]
 }
 
 // 只回退到最后一个星号，不将外部通配符拼成多段贪婪正则。
@@ -5277,27 +6683,6 @@ function ClashRoutingRows(config, report) {
   return rows
 }
 
-function HostsBlockRows(text) {
-  if (!/^[ \t]*(?:0\.0\.0\.0|127\.0\.0\.1|::)[ \t]+\S/m.test(text)) return
-  var result = [], mapped = new Set()
-  for (var line of text.split("\n")) {
-    var body = line.split("#", 1)[0].trim()
-    if (!body || body.startsWith(";")) continue
-    var [address, ...names] = body.split(/\s+/)
-    if (!names.length || !(IsIPv4(address) || address.includes(":") && IsBareIPv6(address))) return
-    if (!["0.0.0.0","127.0.0.1","::"].includes(address)) {
-      for (var name of names) mapped.add(name.toLowerCase())
-      continue
-    }
-    for (var name of names) {
-      if (!name.includes(".") || /(?:^|\.)localhost\.?$|^localhost\.localdomain\.?$/i.test(name) ||
-          !NodeHostname(name) || IsIPv4(name)) continue
-      result.push(name)
-    }
-  }
-  if (result.length) return result.filter(name => !mapped.has(name.toLowerCase())).map(name => "host," + name + ",reject")
-}
-
 function FlowMapKeys(text) {
   var tokens = /"(?:\\[\s\S]|[^"\\])*"|'(?:''|[^'])*'|[\[\]{},]|[a-z][\w-]*(?=\s*:)/gi
   var separator = /\s*:\s*/y
@@ -5581,22 +6966,6 @@ function HY2Loon(line) {
     ports: options["server-ports"]?.replace(/:/g, "-"), interval: options["hop-interval"], down: options["download-bandwidth"]}
 }
 
-function IsBareIPv6(host) {
-  var tail = host.slice(host.lastIndexOf(":") + 1)
-  if (tail.includes(".")) {
-    var octets = tail.split(".")
-    if (octets.length != 4 || octets.some(octet => !/^(?:0|[1-9]\d{0,2})$/.test(octet) || Number(octet) > 255)) {
-      return false
-    }
-    host = host.slice(0, -tail.length) + "0:0"
-  }
-  var halves = host.split("::")
-  if (halves.length > 2) return false
-  var groups = halves.filter(Boolean).flatMap(half => half.split(":"))
-  return groups.every(group => /^[0-9a-f]{1,4}$/i.test(group)) &&
-    (halves.length == 2 ? groups.length < 8 : groups.length == 8)
-}
-
 function HY2QuanX(line) {
   // 原生节点允许不加方括号的 IPv6，最后一个冒号后的数字为端口。
   var m = line.match(/^hysteria2\s*=\s*([^,\s]+):(\d+)\s*,\s*(.*)$/i)
@@ -5623,15 +6992,6 @@ function NodePort(value) {
   if ((typeof value != "number" && typeof value != "string") || !/^\d{1,5}$/.test(value) || Number(value) < 1 || Number(value) > 65535) NodeInvalid("端口超出有效范围")
   return Number(value)
 }
-function NodeHostname(value) {
-  return typeof value == "string" && /^(?=.{1,254}$)(?:[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\.)*[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\.?$/i.test(value)
-}
-
-function IsIPv4(host) {
-  var octets = host.split(".")
-  return octets.length == 4 && octets.every(octet => /^(?:0|[1-9]\d{0,2})$/.test(octet) && Number(octet) <= 255)
-}
-
 function NodeHost(host) {
   if (NodeHostname(host) && (!/^\d+(?:\.\d+){3}$/.test(host) || IsIPv4(host))) return host
   var bare = typeof host == "string" ? host.replace(/^\[([^\]]+)\]$/, "$1") : ""
@@ -6274,6 +7634,7 @@ function RuleNoticeLabel(row) {
   if (filter) return filter[1].toUpperCase()
   var jq = /(?:^|\s)(http-(?:request|response)-jq|(?:request|response)-body-json-(?:jq|del|replace))(?=\s|$)/i.exec(body)
   if (jq) return jq[1].toLowerCase()
+  if (/^\S+\s+-url\s+/.test(body)) return "禁用" + noticeSeparator + RuleNoticeLabel(body.replace(/\s+-url\s+/, " url "))
   var rewrite = /\s(?:url(?:-and-header)?|-)\s+(302|307|reject(?:-200|-dict|-array|-img)?|echo-response|script-(?:echo-response|(?:request|response)-(?:header|body))|(?:request|response)-(?:body|header)|jsonjq-(?:request|response)-body)(?=\s|$)/i.exec(body)
   if (rewrite) return rewrite[1].toLowerCase()
   if (/\bscript-path\s*=/i.test(body)) return "Surge Script"
@@ -6282,7 +7643,7 @@ function RuleNoticeLabel(row) {
 
 function NotifyRuleResult(kind, rows, report, emptyList) {
   var hostnameCount = 0
-  var kept = 0
+  var kept = 0, disabled = kind == "重写" ? disabledWithoutOutput : 0
   var preview = []
   var nonEmptyRows = 0
   for (var i = 0; i < rows.length; i++) {
@@ -6294,14 +7655,14 @@ function NotifyRuleResult(kind, rows, report, emptyList) {
     }
     if (/^hostname\s*=/.test(body)) {
       hostnameCount += body.slice(body.indexOf("=") + 1).split(",").filter(host => host.trim()).length
-    } else if (moduleIssues && /^\S+\s+-url\s+/.test(body)) {
-      report.filtered++
+    } else if ((moduleIssues || preserveDisabled) && /^\S+\s+-url\s+/.test(body)) {
+      disabled++
     } else if (!/^-|^\S+\s+-\s+/.test(body)) {
       kept++
     }
   }
 
-  var hasOutput = kept > 0 || hostnameCount > 0
+  var hasOutput = kept > 0 || hostnameCount > 0 || disabled > 0
   var filteredOut = !hasOutput && (report.filtered > 0 || report.hostnameFiltered > 0)
   var hasResult = hasOutput || emptyList || filteredOut
   var showPreview = preview.length > 0
@@ -6326,8 +7687,10 @@ function NotifyRuleResult(kind, rows, report, emptyList) {
   if (!ShouldNotifyResult(hasResult, skipped, critical, showPreview || (Pcnt && filteredOut))) return
 
   var skipInTitle = hasOutput && skipped > 0
-  var counts = ["保留 " + kept + " 条"]
-  if (report.filtered) counts.push("筛除 " + report.filtered + " 条")
+  var counts = [(disabled ? "启用 " : "保留 ") + kept + " 条"]
+  if (disabled) counts.push("禁用 " + disabled + " 条")
+  var removed = Math.max(0, report.filtered - (report.disabledFallback?.length || 0))
+  if (removed) counts.push("筛除 " + removed + " 条")
   if (skipped && !skipInTitle) counts.push("跳过 " + skipped + " 条")
   if (compatibleCount) counts.push("兼容跳过 " + compatibleCount + " 条")
   if (changed) counts.push("行为变化 " + changed + " 条")
@@ -6422,6 +7785,9 @@ function isQuanXRewrite(content, report) {
       var cnti = originalRewrite.trim()
       var noteParts = RuleNoteSplit(cnti)
       cnti = NativeRewriteSpacing(RuleAlias(noteParts.body))
+      if (preserveDisabled && /^\S+\s+-url\s+/i.test(cnti)) {
+        cnti = cnti.replace(/^(\S+)\s+-url\s+(\S+)/i, (_, pattern, action) => pattern + " -url " + action.toLowerCase())
+      }
       if (!noteParts.note && /^\{#/.test(cnti)) { continue } // 未闭合说明不作为重写正文透传。
       if (!cnti || /^(?:#|;|\/\/)/.test(cnti)) { continue }
       // ⟦2026-09-16 16:36 +08⟧ 注释内的配置区段仅在该注释中有效，不延续到脚本正文。
@@ -6437,7 +7803,7 @@ function isQuanXRewrite(content, report) {
         continue
       }
       if (surgeProfile && !rewriteProfileSection.test(section)) continue
-      if (moduleIssues && /^\S+\s+-url\s+\S+/.test(cnti)) {
+      if ((moduleIssues || preserveDisabled) && /^\S+\s+-url\s+\S+/.test(cnti)) {
         cnt0.push(RuleNoteJoin(noteParts.note, cnti))
         continue
       }
@@ -6494,7 +7860,8 @@ function isQuanXRewrite(content, report) {
       if (redirect) {
         if (redirect.action == "header" || /\s/.test(redirect.pattern)) {
           failures.push({rule: originalRewrite, reason: redirect.action == "header" ?
-            "HEADER 无法等价转换为 Quantumult X 的请求重写" : "重定向正则包含无法表示的空白", critical: true})
+            "HEADER 无法等价转换为 Quantumult X 的请求重写" : "重定向正则包含无法表示的空白",
+            compatibility: version >= 991 && redirect.action == "header", critical: true})
         } else {
           cnt0.push(RuleNoteJoin(noteParts.note, redirect.pattern + " url " + redirect.action + " " + redirect.target))
         }
@@ -6590,13 +7957,21 @@ function isQuanXRewrite(content, report) {
       }
       if (cnti!="" && cnti.trim()[0]!="[" && !/^RULE-SET\s*,/i.test(cnti) && !/cronexp\=|type\=cron/.test(cnti.replace(/ /g,""))) { //&& !RuleK.some(RuleCheck)
         if (!(/\;$/.test(cnti))) { // 某些特殊情形 let url = xxx;
-        // 原生/转换后的 echo-response 也排除内联 JSON、HTML、远程 URL 和空文件名，保留本地文件引用。
+        // build 291 起，Quantumult X 可自行下载和缓存 HTTP(S) 正文。保留原始响应头及地址。
         var echo = cnti.match(/\surl(?:-and-header)?\s+echo-response\s+\S[\s\S]*?\s+echo-response(?:\s+([\s\S]*))?$/i)
-        var echoBody = echo ? (echo[1] || "").trim().replace(/^(['"])([\s\S]*)\1$/, "$2") : ""
-        if (echo && (!echoBody || /^(?:\{[\s\S]*\}|\[[\s\S]*\]|<[\s\S]*>)$|^(?:[a-z][a-z0-9+.-]*:|\/\/)/i.test(echoBody))) {
-          var echoReason = !echoBody ? "echo-response 缺少本地正文文件名" : /^(?:[a-z][a-z0-9+.-]*:|\/\/)/i.test(echoBody) ? "echo-response 需要本机 Data 目录中的正文文件，不能直接引用 URL/URI" : "echo-response 不接受内联正文，需要本机 Data 目录中的正文文件"
-          failures.push({rule: originalRewrite, reason: echoReason, critical: !!echoBody})
-          continue
+        if (echo) {
+          var echoBody = (echo[1] || "").trim().replace(/^(['"])([\s\S]*)\1$/, "$2")
+          var echoReason = ""
+          if (!echoBody) echoReason = "echo-response 缺少正文文件名或 HTTP(S) 地址"
+          else if (/^(?!https?:\/\/)(?:[a-z][a-z0-9+.-]*:|\/\/)/i.test(echoBody)) {
+            echoReason = "echo-response 的正文需要是本机 Data 目录中的文件或 HTTP(S) 地址"
+          } else if (/^(?:\{[\s\S]*\}|\[[\s\S]*\]|<[\s\S]*>)$/.test(echoBody)) {
+            echoReason = "echo-response 不接受内联正文，请使用本机 Data 文件或 HTTP(S) 地址"
+          }
+          if (echoReason) {
+            failures.push({rule: originalRewrite, reason: echoReason, critical: !!echoBody})
+            continue
+          }
         }
         cnt0.push(RuleNoteJoin(noteParts.note, RewritePatternQuoteFix(cnti))) // 说明仅在正文通过检查后回附
         //$notify(cnti,"已经写入")
@@ -7347,7 +8722,7 @@ function LoonTLSFields(options, tls, server, sni, fields) {
 function Loon2QX(line, source) {
   var protocol = /^[^=]+=\s*([\w-]+)/.exec(line)?.[1].toLowerCase()
   if (["wireguard", "snell", "custom"].includes(protocol)) {
-    return NodeSkip(protocol, "无法等价转换此 Loon 节点协议", true, source)
+    return NodeSkip(protocol, unsupportedLoonProtocolMessage, true, source)
   }
   var {type, name, host, port, auth, options} = ReadLoonNode(line)
   if (type == "anytls" && !(version >= 914)) return NodeSkip(type, "需要 Quantumult X build 914+", true, source)
